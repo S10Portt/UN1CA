@@ -28,11 +28,15 @@ fi
 AVBINFO="$(avbtool info_image --image "$VBIMG")"
 AVBSIZE="$(awk '/Block:/ {sum+=$3} END {print sum}' <<< "$AVBINFO")"
 read -r PK_OFFSET PK_SIZE < <(PUB_KEY_ADDR_EXTRACT "$VBIMG")
+VB_DIGEST="$(dd if="$VBIMG" bs=1 count="$AVBSIZE" 2> /dev/null | sha256sum | awk '{print $1}')"
+PK_DIGEST="$(dd if="$VBIMG" bs=1 skip="$PK_OFFSET" count="$PK_SIZE" 2> /dev/null | sha256sum | awk '{print $1}')"
 
 sed -i \
     -e "s|VB_SIZE|$AVBSIZE|g" \
     -e "s|PK_OFFSET|$PK_OFFSET|g" \
     -e "s|PK_SIZE|$PK_SIZE|g" \
+    -e "s|VB_DIGEST|$VB_DIGEST|g" \
+    -e "s|PK_DIGEST|$PK_DIGEST|g" \
     "$WORK_DIR/system/system/bin/prophide.sh"
 
 SEPOLICY="$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil"
@@ -65,6 +69,8 @@ cat <<'EOF' >> "$SEPOLICY"
 (allow prophide init (process (transition)))
 (allow prophide init (process (noatsecure rlimitinh siginh)))
 ; block access
+(allow prophide block_device (dir (search)))
+(allow prophide block_device (lnk_file (read getattr)))
 (allow prophide block_device (blk_file (read open getattr ioctl)))
 (allow prophide emmcblk_device (blk_file (read open getattr ioctl)))
 ; allow calling init_exec by escalating when needed
@@ -75,7 +81,12 @@ cat <<'EOF' >> "$SEPOLICY"
 (allow prophide system_file (file (read open execute getattr map execute_no_trans)))
 (allow prophide toolbox_exec (file (read open execute getattr map execute_no_trans)))
 (allow prophide prophide_exec (file (entrypoint read open execute getattr map)))
+; allow init (pif_prop_sync) to stage and bind-mount /dev/__properties__/appcompat_override
+(allow init properties_device (dir (mounton)))
+(allow init properties_device (file (relabelfrom)))
+(allow init properties_serial (file (create setattr unlink rename)))
+(allow init property_info (file (write create setattr unlink rename)))
 EOF
 
-unset VBIMG AVBINFO AVBSIZE PK_OFFSET PK_SIZE SEPOLICY
+unset VBIMG AVBINFO AVBSIZE PK_OFFSET PK_SIZE VB_DIGEST PK_DIGEST SEPOLICY
 unset -f PUB_KEY_ADDR_EXTRACT

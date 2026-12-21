@@ -4,5 +4,21 @@ service prophide /system/bin/prophide.sh
     disabled
     oneshot
 
+service pif_prop_sync /system/bin/pif_prop_sync
+    user root
+    group root
+    seclabel u:r:init:s0
+    disabled
+    oneshot
+
 on property:service.bootanim.exit=1
     start prophide
+
+on property:persist.sys.pif.fingerprint=*
+    start pif_prop_sync
+
+on property:persist.sys.unica.pif=*
+    start pif_prop_sync
+
+on property:persist.sys.unica.keybox=*
+    start pif_prop_sync

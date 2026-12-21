@@ -1,0 +1,258 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+package io.mesalabs.unica;
+
+import android.app.ActivityThread;
+import android.app.Application;
+import android.hardware.security.keymint.KeyParameter;
+import android.os.Build;
+import android.os.Process;
+import android.os.RemoteException;
+import android.system.keystore2.IKeystoreSecurityLevel;
+import android.system.keystore2.KeyDescriptor;
+import android.system.keystore2.KeyMetadata;
+import android.util.Log;
+import java.io.ByteArrayInputStream;
+import java.math.BigInteger;
+import java.security.KeyPair;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.security.cert.CertificateFactory;
+import java.security.cert.X509Certificate;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+
+/**
+ * Scoped Keystore2 attestation hook matching the ColorOS/Evo keybox architecture:
+ * - Restricted to GMS DroidGuard (com.google.android.gms.unstable) and Play Store (com.android.vending[:*]).
+ * - Supports both dual-algorithm and single-algorithm (RKP EC-only / RSA-only) keyboxes.
+ * - Hardware-first attempt: re-signs hardware key with active keybox if TEE succeeds,
+ *   or imports a software-attested key directly into real Android Keystore2 on TEE failure.
+ */
+public final class KeyboxImitationHooks {
+    private static final String TAG = "KeyboxImitationHooks";
+    private static final ThreadLocal<Boolean> IN_HOOK = new ThreadLocal<>();
+
+    private KeyboxImitationHooks() {}
+
+    public static void setSecurityLevel(IKeystoreSecurityLevel securityLevel, int type) {
+        PifRequestPolicy.recordSecurityLevel(securityLevel, type);
+    }
+
+    static boolean isScopedProcess(String packageName, String processName) {
+        if (packageName == null || packageName.isEmpty()) return false;
+        switch (packageName) {
+            case "com.google.android.gms":
+            case "com.android.vending":
+            case "com.google.android.gsf":
+            case "com.google.android.contactkeys":
+            case "com.google.android.ims":
+            case "com.google.android.safetycore":
+            case "com.google.android.apps.walletnfcrel":
+            case "com.google.android.apps.nbu.paisa.user":
+            case "io.github.vvb2060.keyattestation":
+            case "io.github.qwq233.keyattestation":
+                return processName != null && !processName.isEmpty();
+            default:
+                return false;
+        }
+    }
+
+    private static boolean isCurrentProcessScoped() {
+        try {
+            String processName = Application.getProcessName();
+            String packageName = ActivityThread.currentPackageName();
+            return isScopedProcess(packageName, processName);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static KeyMetadata onGenerateKey(
+            IKeystoreSecurityLevel security,
+            KeyDescriptor descriptor,
+            KeyDescriptor attestationKey,
+            KeyParameter[] params,
+            int flags,
+            byte[] entropy) throws RemoteException {
+        if (Boolean.TRUE.equals(IN_HOOK.get())) return null;
+        if (security == null || descriptor == null || params == null) return null;
+        if (!isCurrentProcessScoped()) return null;
+        if (!KeyProviderManager.isKeyboxAvailable()) return null;
+        // Keep app-specified attestation keys and non-zero flags on the stock Keystore path.
+        if (attestationKey != null || flags != 0) return null;
+
+        List<KeyParameter> paramList = Arrays.asList(params);
+        if (!PifRequestPolicy.allows(security, descriptor, paramList)) return null;
+
+        IN_HOOK.set(Boolean.TRUE);
+        try {
+            KeyMetadata hwMetadata = null;
+            Throwable hwFailure = null;
+            try {
+                hwMetadata = security.generateKey(descriptor, attestationKey, params, flags, entropy);
+            } catch (Throwable t) {
+                hwFailure = t;
+            }
+
+            if (hwFailure == null && hwMetadata != null) {
+                if (!PifRequestPolicy.allowsMetadata(hwMetadata)) {
+                    return hwMetadata;
+                }
+                if (hwMetadata.certificate != null && hwMetadata.certificate.length > 0) {
+                    try {
+                        return resignHardwareMetadata(hwMetadata, descriptor, paramList);
+                    } catch (Exception e) {
+                        Log.w(TAG, "Hardware certificate re-signing failed");
+                        return hwMetadata;
+                    }
+                }
+            }
+
+            if (hwFailure != null && !PifRequestPolicy.mayFallbackAfter(hwFailure)) {
+                rethrow(hwFailure);
+            }
+
+            if (!PifRequestPolicy.allowsFallback(paramList)) {
+                if (hwFailure != null) rethrow(hwFailure);
+                return null;
+            }
+
+            return generateAndImportSoftwareKey(security, descriptor, paramList);
+        } catch (RemoteException | RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            Log.w(TAG, "Software attestation fallback failed");
+            return null;
+        } finally {
+            IN_HOOK.remove();
+        }
+    }
+
+    private static KeyMetadata resignHardwareMetadata(
+            KeyMetadata hwMetadata,
+            KeyDescriptor descriptor,
+            List<KeyParameter> paramList) throws Exception {
+        int algorithm = PifSoftwareKey.algorithm(paramList);
+        IssuerMaterial issuer = loadIssuer(algorithm);
+        if (PifCertificatePolicy.existingChain(hwMetadata.certificate, issuer.chain) != null) {
+            return hwMetadata;
+        }
+        X509Certificate hwLeaf = (X509Certificate) CertificateFactory.getInstance("X.509")
+                .generateCertificate(new ByteArrayInputStream(hwMetadata.certificate));
+        PublicKey publicKey = hwLeaf.getPublicKey();
+        BigInteger serial = PifSoftwareKey.optionalSerial(paramList);
+        if (serial == null) serial = hwLeaf.getSerialNumber();
+        byte[] subject = PifSoftwareKey.subject(paramList);
+        if (subject == null) subject = hwLeaf.getSubjectX500Principal().getEncoded();
+        Date notBefore = PifSoftwareKey.optionalNotBefore(paramList);
+        if (notBefore == null) notBefore = hwLeaf.getNotBefore();
+        Date notAfter = PifSoftwareKey.optionalNotAfter(paramList);
+        if (notAfter == null) notAfter = hwLeaf.getNotAfter();
+        byte[] challenge = PifSoftwareKey.challenge(paramList);
+        byte[][] root = PifAttestation.resolveBootRoot(hwMetadata.certificate, issuer.chain.get(0));
+        byte[] appId = PifApplicationId.current(Process.myUid());
+        byte[] extDer = PifAttestation.build(
+                paramList,
+                Build.VERSION.SDK_INT,
+                PifAttestation.securityPatch(),
+                System.currentTimeMillis(),
+                root[0],
+                root[1],
+                challenge,
+                appId,
+                PifAttestation.spoofedIdentity(),
+                PifAttestation.firstApiLevel(),
+                PifAttestation.runtimeHalVersion());
+        byte[] leafDer = X509CertBuilder.buildAttestedLeaf(
+                publicKey,
+                serial,
+                subject,
+                notBefore,
+                notAfter,
+                issuer.chain.get(0),
+                issuer.privateKey,
+                PifSoftwareKey.keyUsageMask(paramList),
+                extDer);
+        byte[] chainDer = PifSoftwareKey.encodeChain(issuer.chain);
+        PifSoftwareKey.persistCertificates(hwMetadata, descriptor, leafDer, chainDer);
+        return hwMetadata;
+    }
+
+    private static KeyMetadata generateAndImportSoftwareKey(
+            IKeystoreSecurityLevel security,
+            KeyDescriptor descriptor,
+            List<KeyParameter> paramList) throws Exception {
+        int algorithm = PifSoftwareKey.algorithm(paramList);
+        int keySize = PifSoftwareKey.keySize(paramList);
+        IssuerMaterial issuer = loadIssuer(algorithm);
+        KeyPair pair = PifSoftwareKey.generateKeyPair(algorithm, keySize);
+        BigInteger serial = PifSoftwareKey.serial(paramList);
+        byte[] subject = PifSoftwareKey.subject(paramList);
+        Date notBefore = PifSoftwareKey.optionalNotBefore(paramList);
+        if (notBefore == null) notBefore = new Date();
+        Date notAfter = PifSoftwareKey.optionalNotAfter(paramList);
+        if (notAfter == null) notAfter = issuer.chain.get(0).getNotAfter();
+        byte[] challenge = PifSoftwareKey.challenge(paramList);
+        byte[][] root = PifAttestation.resolveBootRoot(null, issuer.chain.get(0));
+        byte[] appId = PifApplicationId.current(Process.myUid());
+        byte[] extDer = PifAttestation.build(
+                paramList,
+                Build.VERSION.SDK_INT,
+                PifAttestation.securityPatch(),
+                System.currentTimeMillis(),
+                root[0],
+                root[1],
+                challenge,
+                appId,
+                PifAttestation.spoofedIdentity(),
+                PifAttestation.firstApiLevel(),
+                PifAttestation.runtimeHalVersion());
+        byte[] leafDer = X509CertBuilder.buildAttestedLeaf(
+                pair.getPublic(),
+                serial,
+                subject,
+                notBefore,
+                notAfter,
+                issuer.chain.get(0),
+                issuer.privateKey,
+                PifSoftwareKey.keyUsageMask(paramList),
+                extDer);
+        byte[] chainDer = PifSoftwareKey.encodeChain(issuer.chain);
+        return (KeyMetadata) PifSoftwareKey.importGenerated(
+                security, descriptor, paramList, pair, leafDer, chainDer);
+    }
+
+    private static IssuerMaterial loadIssuer(int leafAlgorithm) throws Exception {
+        IKeyboxProvider provider = KeyProviderManager.getProvider();
+        String privPem = leafAlgorithm == 3 ? provider.getEcPrivateKey() : provider.getRsaPrivateKey();
+        String[] chainPem = leafAlgorithm == 3 ? provider.getEcCertificateChain() : provider.getRsaCertificateChain();
+        if (privPem == null || chainPem == null || chainPem.length == 0) {
+            throw new IllegalStateException("Keybox issuer material unavailable");
+        }
+        List<X509Certificate> chain = new ArrayList<>(chainPem.length);
+        for (String pem : chainPem) chain.add(X509CertBuilder.parseCertificate(pem));
+        PrivateKey key = X509CertBuilder.parsePrivateKey(privPem, chain.get(0));
+        return new IssuerMaterial(key, chain);
+    }
+
+    private static void rethrow(Throwable failure) throws RemoteException {
+        if (failure instanceof RemoteException) throw (RemoteException) failure;
+        if (failure instanceof RuntimeException) throw (RuntimeException) failure;
+        if (failure instanceof Error) throw (Error) failure;
+        throw new RuntimeException(failure);
+    }
+
+    private static final class IssuerMaterial {
+        final PrivateKey privateKey;
+        final List<X509Certificate> chain;
+
+        IssuerMaterial(PrivateKey privateKey, List<X509Certificate> chain) {
+            this.privateKey = privateKey;
+            this.chain = chain;
+        }
+    }
+}

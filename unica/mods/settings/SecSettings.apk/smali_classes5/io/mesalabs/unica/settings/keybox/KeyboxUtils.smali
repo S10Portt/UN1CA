@@ -1,0 +1,930 @@
+.class public final Lio/mesalabs/unica/settings/keybox/KeyboxUtils;
+.super Ljava/lang/Object;
+.source "KeyboxUtils.java"
+
+
+# static fields
+.field private static final REVOCATION_LIST_URL:Ljava/lang/String; = "https://android.googleapis.com/attestation/status"
+
+.field private static final STATUS_ERROR:I = 0x1
+
+.field private static final STATUS_ERROR_XML:I = 0x2
+
+.field private static final STATUS_LOADED:I = 0x0
+
+.field private static final STATUS_NOT_VALID:I = 0x3
+
+.field private static final TAG:Ljava/lang/String; = "KeyboxUtils"
+
+
+# direct methods
+.method private constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+.method public static hasKeyboxData(Landroid/content/Context;)Z
+    .locals 1
+
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object p0
+
+    const-string v0, "unica_keybox_data"
+
+    invoke-static {p0, v0}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p0
+
+    if-eqz p0, :cond_18
+
+    invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Ljava/lang/String;->isEmpty()Z
+
+    move-result p0
+
+    if-nez p0, :cond_18
+
+    const/4 p0, 0x1
+
+    goto :goto_19
+
+    :cond_18
+    const/4 p0, 0x0
+
+    :goto_19
+    return p0
+.end method
+
+.method public static isKeyboxInstallable()Z
+    .locals 1
+
+    :try_start_0
+    const-string v0, "io.mesalabs.unica.KeyboxImitationHooks"
+
+    invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+    :try_end_5
+    .catch Ljava/lang/ClassNotFoundException; {:try_start_0 .. :try_end_5} :catch_7
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :catch_7
+    move-exception v0
+
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method public static isKeyboxSpoofEnabled()Z
+    .locals 2
+
+    const-string v0, "persist.sys.unica.keybox"
+
+    const/4 v1, 0x0
+
+    invoke-static {v0, v1}, Landroid/os/SemSystemProperties;->getBoolean(Ljava/lang/String;Z)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method static synthetic lambda$setKeyboxPrefSummary$0(ILandroidx/preference/Preference;Landroid/content/Context;)V
+    .locals 5
+
+    const-string v0, "unica_keybox_status_loaded"
+
+    const-string v1, "string"
+
+    invoke-static {v1, v0}, Lio/mesalabs/unica/utils/Utils;->getResourceId(Ljava/lang/String;Ljava/lang/String;)I
+
+    move-result v0
+
+    const-string v2, "sec_widget_color_primary"
+
+    const-string v3, "color"
+
+    invoke-static {v3, v2}, Lio/mesalabs/unica/utils/Utils;->getResourceId(Ljava/lang/String;Ljava/lang/String;)I
+
+    move-result v2
+
+    if-nez p0, :cond_19
+
+    const-string p0, "unica_keybox_status_valid"
+
+    invoke-static {v1, p0}, Lio/mesalabs/unica/utils/Utils;->getResourceId(Ljava/lang/String;Ljava/lang/String;)I
+
+    move-result v0
+
+    goto :goto_28
+
+    :cond_19
+    const/4 v4, 0x1
+
+    if-ne p0, v4, :cond_28
+
+    const-string p0, "unica_keybox_status_revoked"
+
+    invoke-static {v1, p0}, Lio/mesalabs/unica/utils/Utils;->getResourceId(Ljava/lang/String;Ljava/lang/String;)I
+
+    move-result v0
+
+    const-string p0, "sesl_date_picker_sunday_number_text_color_light"
+
+    invoke-static {v3, p0}, Lio/mesalabs/unica/utils/Utils;->getResourceId(Ljava/lang/String;Ljava/lang/String;)I
+
+    move-result v2
+
+    :cond_28
+    :goto_28
+    if-eqz p1, :cond_38
+
+    invoke-virtual {p2, v0}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-virtual {p1, p0}, Landroidx/preference/Preference;->setSummary(Ljava/lang/CharSequence;)V
+
+    invoke-virtual {p2, v2}, Landroid/content/Context;->getColor(I)I
+
+    move-result p0
+
+    invoke-virtual {p1, p0}, Landroidx/preference/Preference;->seslSetSummaryColor(I)V
+
+    :cond_38
+    return-void
+.end method
+
+.method static synthetic lambda$setKeyboxPrefSummary$1(Landroid/content/Context;Landroid/os/Handler;Landroidx/preference/Preference;)V
+    .locals 2
+
+    invoke-static {p0}, Lio/mesalabs/unica/settings/keybox/KeyboxUtils;->verifyKeybox(Landroid/content/Context;)I
+
+    move-result v0
+
+    new-instance v1, Lio/mesalabs/unica/settings/keybox/KeyboxUtils$$ExternalSyntheticLambda1;
+
+    invoke-direct {v1, v0, p2, p0}, Lio/mesalabs/unica/settings/keybox/KeyboxUtils$$ExternalSyntheticLambda1;-><init>(ILandroidx/preference/Preference;Landroid/content/Context;)V
+
+    invoke-virtual {p1, v1}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
+
+    return-void
+.end method
+
+.method private static parseCertificate(Ljava/lang/String;)Ljava/security/cert/X509Certificate;
+    .locals 3
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/lang/Exception;
+        }
+    .end annotation
+
+    nop
+
+    const-string v0, "-----BEGIN [^-]+-----"
+
+    const-string v1, ""
+
+    invoke-virtual {p0, v0, v1}, Ljava/lang/String;->replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p0
+
+    const-string v0, "-----END [^-]+-----"
+
+    invoke-virtual {p0, v0, v1}, Ljava/lang/String;->replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p0
+
+    const-string v0, "\\s+"
+
+    invoke-virtual {p0, v0, v1}, Ljava/lang/String;->replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p0
+
+    const-string v0, "X.509"
+
+    invoke-static {v0}, Ljava/security/cert/CertificateFactory;->getInstance(Ljava/lang/String;)Ljava/security/cert/CertificateFactory;
+
+    move-result-object v0
+
+    new-instance v1, Ljava/io/ByteArrayInputStream;
+
+    const/4 v2, 0x0
+
+    invoke-static {p0, v2}, Landroid/util/Base64;->decode(Ljava/lang/String;I)[B
+
+    move-result-object p0
+
+    invoke-direct {v1, p0}, Ljava/io/ByteArrayInputStream;-><init>([B)V
+
+    invoke-virtual {v0, v1}, Ljava/security/cert/CertificateFactory;->generateCertificate(Ljava/io/InputStream;)Ljava/security/cert/Certificate;
+
+    move-result-object p0
+
+    check-cast p0, Ljava/security/cert/X509Certificate;
+
+    return-object p0
+.end method
+
+.method private static readBounded(Ljava/io/InputStream;)[B
+    .locals 5
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/lang/Exception;
+        }
+    .end annotation
+
+    new-instance v0, Ljava/io/ByteArrayOutputStream;
+
+    invoke-direct {v0}, Ljava/io/ByteArrayOutputStream;-><init>()V
+
+    const/16 v1, 0x1000
+
+    new-array v1, v1, [B
+
+    :goto_9
+    invoke-virtual {p0, v1}, Ljava/io/InputStream;->read([B)I
+
+    move-result v2
+
+    const/4 v3, -0x1
+
+    if-eq v2, v3, :cond_28
+
+    invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->size()I
+
+    move-result v3
+
+    add-int/2addr v3, v2
+
+    const/high16 v4, 0x20000
+
+    if-gt v3, v4, :cond_1e
+
+    const/4 v3, 0x0
+
+    invoke-virtual {v0, v1, v3, v2}, Ljava/io/ByteArrayOutputStream;->write([BII)V
+
+    goto :goto_9
+
+    :cond_1e
+    new-instance p0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
+
+    const-string v0, "K01"
+
+    const-string v1, "Keybox exceeds 128 KiB limit"
+
+    invoke-direct {p0, v0, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+
+    throw p0
+
+    :cond_28
+    invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
+.method public static setKeyboxData(Landroid/content/Context;Landroid/net/Uri;)V
+    .locals 4
+
+    const-string v0, "KeyboxUtils"
+
+    const/4 v1, 0x1
+
+    :try_start_3
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v2
+
+    invoke-virtual {v2, p1}, Landroid/content/ContentResolver;->openInputStream(Landroid/net/Uri;)Ljava/io/InputStream;
+
+    move-result-object p1
+    :try_end_b
+    .catch Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid; {:try_start_3 .. :try_end_b} :catch_6d
+    .catch Ljava/lang/Exception; {:try_start_3 .. :try_end_b} :catch_4a
+
+    if-nez p1, :cond_16
+
+    :try_start_d
+    invoke-static {p0, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxUtils;->showToast(Landroid/content/Context;I)V
+    :try_end_10
+    .catchall {:try_start_d .. :try_end_10} :catchall_3e
+
+    if-eqz p1, :cond_15
+
+    :try_start_12
+    invoke-virtual {p1}, Ljava/io/InputStream;->close()V
+    :try_end_15
+    .catch Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid; {:try_start_12 .. :try_end_15} :catch_6d
+    .catch Ljava/lang/Exception; {:try_start_12 .. :try_end_15} :catch_4a
+
+    :cond_15
+    return-void
+
+    :cond_16
+    :try_start_16
+    invoke-static {p1}, Lio/mesalabs/unica/settings/keybox/KeyboxUtils;->readBounded(Ljava/io/InputStream;)[B
+
+    move-result-object v2
+    :try_end_1a
+    .catchall {:try_start_16 .. :try_end_1a} :catchall_3e
+
+    if-eqz p1, :cond_1f
+
+    :try_start_1c
+    invoke-virtual {p1}, Ljava/io/InputStream;->close()V
+
+    :cond_1f
+    invoke-static {v2}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->decode([B)Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-static {p1, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->normalize(Ljava/lang/String;Z)Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v2
+
+    const-string v3, "unica_keybox_data"
+
+    invoke-static {v2, v3, p1}, Landroid/provider/Settings$Secure;->putString(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)Z
+
+    const/4 p1, 0x0
+
+    invoke-static {p0, p1}, Lio/mesalabs/unica/settings/keybox/KeyboxUtils;->showToast(Landroid/content/Context;I)V
+
+    invoke-static {p0}, Lio/mesalabs/unica/settings/pif/PIFUtils;->killGMS(Landroid/content/Context;)V
+
+    const-string p1, "unica_keybox_wipe_playstore_message"
+
+    invoke-static {p0, p1}, Lio/mesalabs/unica/settings/pif/PIFUtils;->confirmClearPlayStore(Landroid/content/Context;Ljava/lang/String;)V
+    :try_end_3c
+    .catch Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid; {:try_start_1c .. :try_end_3c} :catch_6d
+    .catch Ljava/lang/Exception; {:try_start_1c .. :try_end_3c} :catch_4a
+
+    goto/16 :goto_b8
+
+    :catchall_3e
+    move-exception v2
+
+    if-eqz p1, :cond_49
+
+    :try_start_41
+    invoke-virtual {p1}, Ljava/io/InputStream;->close()V
+    :try_end_44
+    .catchall {:try_start_41 .. :try_end_44} :catchall_45
+
+    goto :goto_49
+
+    :catchall_45
+    move-exception p1
+
+    :try_start_46
+    invoke-virtual {v2, p1}, Ljava/lang/Throwable;->addSuppressed(Ljava/lang/Throwable;)V
+
+    :cond_49
+    :goto_49
+    throw v2
+    :try_end_4a
+    .catch Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid; {:try_start_46 .. :try_end_4a} :catch_6d
+    .catch Ljava/lang/Exception; {:try_start_46 .. :try_end_4a} :catch_4a
+
+    :catch_4a
+    move-exception p1
+
+    invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    move-result-object p1
+
+    invoke-virtual {p1}, Ljava/lang/Class;->getSimpleName()Ljava/lang/String;
+
+    move-result-object p1
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "Keybox import failed: "
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
+    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-static {v0, p1}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
+
+    invoke-static {p0, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxUtils;->showToast(Landroid/content/Context;I)V
+
+    goto :goto_b9
+
+    :catch_6d
+    move-exception p1
+
+    iget-object v1, p1, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;->code:Ljava/lang/String;
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "Keybox validation failed: "
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v0, v1}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
+
+    const-string v0, "K02"
+
+    iget-object v1, p1, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;->code:Ljava/lang/String;
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_b4
+
+    const-string v0, "K03"
+
+    iget-object v1, p1, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;->code:Ljava/lang/String;
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_b4
+
+    const-string v0, "K04"
+
+    iget-object v1, p1, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;->code:Ljava/lang/String;
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_b4
+
+    const-string v0, "K14"
+
+    iget-object p1, p1, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;->code:Ljava/lang/String;
+
+    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p1
+
+    if-eqz p1, :cond_af
+
+    goto :goto_b4
+
+    :cond_af
+    const/4 p1, 0x3
+
+    invoke-static {p0, p1}, Lio/mesalabs/unica/settings/keybox/KeyboxUtils;->showToast(Landroid/content/Context;I)V
+
+    goto :goto_b8
+
+    :cond_b4
+    :goto_b4
+    const/4 p1, 0x2
+
+    invoke-static {p0, p1}, Lio/mesalabs/unica/settings/keybox/KeyboxUtils;->showToast(Landroid/content/Context;I)V
+
+    :goto_b8
+    nop
+
+    :goto_b9
+    return-void
+.end method
+
+.method public static setKeyboxPrefSummary(Landroid/content/Context;Landroidx/preference/Preference;)V
+    .locals 2
+
+    invoke-static {}, Lcom/android/settingslib/utils/ThreadUtils;->getUiThreadHandler()Landroid/os/Handler;
+
+    move-result-object v0
+
+    new-instance v1, Lio/mesalabs/unica/settings/keybox/KeyboxUtils$$ExternalSyntheticLambda0;
+
+    invoke-direct {v1, p0, v0, p1}, Lio/mesalabs/unica/settings/keybox/KeyboxUtils$$ExternalSyntheticLambda0;-><init>(Landroid/content/Context;Landroid/os/Handler;Landroidx/preference/Preference;)V
+
+    invoke-static {v1}, Lcom/android/settingslib/utils/ThreadUtils;->postOnBackgroundThread(Ljava/lang/Runnable;)Lcom/google/common/util/concurrent/ListenableFuture;
+
+    return-void
+.end method
+
+.method private static showToast(Landroid/content/Context;I)V
+    .locals 1
+
+    packed-switch p1, :pswitch_data_22
+
+    return-void
+
+    :pswitch_4
+    nop
+
+    const-string p1, "unica_keybox_toast_not_valid"
+
+    goto :goto_13
+
+    :pswitch_8
+    nop
+
+    const-string p1, "unica_keybox_toast_error_xml"
+
+    goto :goto_13
+
+    :pswitch_c
+    nop
+
+    const-string p1, "unica_keybox_toast_error"
+
+    goto :goto_13
+
+    :pswitch_10
+    nop
+
+    const-string p1, "unica_keybox_toast_loaded"
+
+    :goto_13
+    const-string v0, "string"
+
+    invoke-static {v0, p1}, Lio/mesalabs/unica/utils/Utils;->getResourceId(Ljava/lang/String;Ljava/lang/String;)I
+
+    move-result p1
+
+    const/4 v0, 0x0
+
+    invoke-static {p0, p1, v0}, Landroid/widget/Toast;->makeText(Landroid/content/Context;II)Landroid/widget/Toast;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Landroid/widget/Toast;->show()V
+
+    return-void
+
+    :pswitch_data_22
+    .packed-switch 0x0
+        :pswitch_10
+        :pswitch_c
+        :pswitch_8
+        :pswitch_4
+    .end packed-switch
+.end method
+
+.method private static verifyKeybox(Landroid/content/Context;)I
+    .locals 7
+
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object p0
+
+    const-string v0, "unica_keybox_data"
+
+    invoke-static {p0, v0}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p0
+
+    const/4 v0, -0x1
+
+    if-eqz p0, :cond_10f
+
+    invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_19
+
+    goto/16 :goto_10f
+
+    :cond_19
+    sget-object v1, Ljava/util/Locale;->ROOT:Ljava/util/Locale;
+
+    invoke-virtual {p0, v1}, Ljava/lang/String;->toUpperCase(Ljava/util/Locale;)Ljava/lang/String;
+
+    move-result-object v1
+
+    const-string v2, "<!DOCTYPE"
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v2
+
+    if-nez v2, :cond_10e
+
+    const-string v2, "<!ENTITY"
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_31
+
+    goto/16 :goto_10e
+
+    :cond_31
+    new-instance v1, Ljava/util/ArrayList;
+
+    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
+
+    :try_start_36
+    invoke-static {}, Lorg/xmlpull/v1/XmlPullParserFactory;->newInstance()Lorg/xmlpull/v1/XmlPullParserFactory;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Lorg/xmlpull/v1/XmlPullParserFactory;->newPullParser()Lorg/xmlpull/v1/XmlPullParser;
+
+    move-result-object v2
+
+    new-instance v3, Ljava/io/StringReader;
+
+    invoke-direct {v3, p0}, Ljava/io/StringReader;-><init>(Ljava/lang/String;)V
+
+    invoke-interface {v2, v3}, Lorg/xmlpull/v1/XmlPullParser;->setInput(Ljava/io/Reader;)V
+
+    invoke-interface {v2}, Lorg/xmlpull/v1/XmlPullParser;->getEventType()I
+
+    move-result p0
+
+    :goto_4a
+    const/4 v3, 0x1
+
+    if-eq p0, v3, :cond_78
+
+    const/4 v3, 0x2
+
+    if-ne p0, v3, :cond_73
+
+    const-string p0, "Certificate"
+
+    invoke-interface {v2}, Lorg/xmlpull/v1/XmlPullParser;->getName()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {p0, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p0
+
+    if-eqz p0, :cond_73
+
+    invoke-interface {v2}, Lorg/xmlpull/v1/XmlPullParser;->nextText()Ljava/lang/String;
+
+    move-result-object p0
+
+    if-eqz p0, :cond_73
+
+    invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v3
+
+    if-nez v3, :cond_73
+
+    invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-interface {v1, p0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    :cond_73
+    invoke-interface {v2}, Lorg/xmlpull/v1/XmlPullParser;->next()I
+
+    move-result p0
+    :try_end_77
+    .catch Ljava/lang/Exception; {:try_start_36 .. :try_end_77} :catch_10c
+
+    goto :goto_4a
+
+    :cond_78
+    nop
+
+    invoke-interface {v1}, Ljava/util/List;->isEmpty()Z
+
+    move-result p0
+
+    if-eqz p0, :cond_80
+
+    return v0
+
+    :cond_80
+    :try_start_80
+    new-instance p0, Ljava/net/URL;
+
+    const-string v2, "https://android.googleapis.com/attestation/status"
+
+    invoke-direct {p0, v2}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {p0}, Ljava/net/URL;->openConnection()Ljava/net/URLConnection;
+
+    move-result-object p0
+
+    check-cast p0, Ljava/net/HttpURLConnection;
+
+    const-string v2, "GET"
+
+    invoke-virtual {p0, v2}, Ljava/net/HttpURLConnection;->setRequestMethod(Ljava/lang/String;)V
+
+    const/16 v2, 0xbb8
+
+    invoke-virtual {p0, v2}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
+
+    invoke-virtual {p0, v2}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
+
+    const-string v2, "User-Agent"
+
+    const-string v4, "UN1CA Settings"
+
+    invoke-virtual {p0, v2, v4}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
+
+    const-string v2, "Cache-Control"
+
+    const-string v4, "no-cache, no-store, no-transform, max-age=0"
+
+    invoke-virtual {p0, v2, v4}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_a8
+    .catch Ljava/lang/Exception; {:try_start_80 .. :try_end_a8} :catch_10a
+
+    :try_start_a8
+    invoke-virtual {p0}, Ljava/net/HttpURLConnection;->getInputStream()Ljava/io/InputStream;
+
+    move-result-object v2
+    :try_end_ac
+    .catchall {:try_start_a8 .. :try_end_ac} :catchall_105
+
+    :try_start_ac
+    new-instance v4, Ljava/lang/String;
+
+    invoke-virtual {v2}, Ljava/io/InputStream;->readAllBytes()[B
+
+    move-result-object v5
+
+    sget-object v6, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
+
+    invoke-direct {v4, v5, v6}, Ljava/lang/String;-><init>([BLjava/nio/charset/Charset;)V
+    :try_end_b7
+    .catchall {:try_start_ac .. :try_end_b7} :catchall_f9
+
+    if-eqz v2, :cond_bc
+
+    :try_start_b9
+    invoke-virtual {v2}, Ljava/io/InputStream;->close()V
+    :try_end_bc
+    .catchall {:try_start_b9 .. :try_end_bc} :catchall_105
+
+    :cond_bc
+    :try_start_bc
+    invoke-virtual {p0}, Ljava/net/HttpURLConnection;->disconnect()V
+
+    nop
+
+    new-instance p0, Lorg/json/JSONObject;
+
+    invoke-direct {p0, v4}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
+
+    const-string v2, "entries"
+
+    invoke-virtual {p0, v2}, Lorg/json/JSONObject;->getJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
+
+    move-result-object p0
+
+    invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v1
+
+    :goto_cf
+    invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v2
+
+    if-eqz v2, :cond_f7
+
+    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v2
+
+    check-cast v2, Ljava/lang/String;
+
+    invoke-static {v2}, Lio/mesalabs/unica/settings/keybox/KeyboxUtils;->parseCertificate(Ljava/lang/String;)Ljava/security/cert/X509Certificate;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/security/cert/X509Certificate;->getSerialNumber()Ljava/math/BigInteger;
+
+    move-result-object v2
+
+    const/16 v4, 0x10
+
+    invoke-virtual {v2, v4}, Ljava/math/BigInteger;->toString(I)Ljava/lang/String;
+
+    move-result-object v2
+
+    sget-object v4, Ljava/util/Locale;->ROOT:Ljava/util/Locale;
+
+    invoke-virtual {v2, v4}, Ljava/lang/String;->toLowerCase(Ljava/util/Locale;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {p0, v2}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
+
+    move-result-object v2
+    :try_end_f3
+    .catch Ljava/lang/Exception; {:try_start_bc .. :try_end_f3} :catch_10a
+
+    if-eqz v2, :cond_f6
+
+    return v3
+
+    :cond_f6
+    goto :goto_cf
+
+    :cond_f7
+    const/4 p0, 0x0
+
+    return p0
+
+    :catchall_f9
+    move-exception v1
+
+    if-eqz v2, :cond_104
+
+    :try_start_fc
+    invoke-virtual {v2}, Ljava/io/InputStream;->close()V
+    :try_end_ff
+    .catchall {:try_start_fc .. :try_end_ff} :catchall_100
+
+    goto :goto_104
+
+    :catchall_100
+    move-exception v2
+
+    :try_start_101
+    invoke-virtual {v1, v2}, Ljava/lang/Throwable;->addSuppressed(Ljava/lang/Throwable;)V
+
+    :cond_104
+    :goto_104
+    throw v1
+    :try_end_105
+    .catchall {:try_start_101 .. :try_end_105} :catchall_105
+
+    :catchall_105
+    move-exception v1
+
+    :try_start_106
+    invoke-virtual {p0}, Ljava/net/HttpURLConnection;->disconnect()V
+
+    throw v1
+    :try_end_10a
+    .catch Ljava/lang/Exception; {:try_start_106 .. :try_end_10a} :catch_10a
+
+    :catch_10a
+    move-exception p0
+
+    return v0
+
+    :catch_10c
+    move-exception p0
+
+    return v0
+
+    :cond_10e
+    :goto_10e
+    return v0
+
+    :cond_10f
+    :goto_10f
+    return v0
+.end method

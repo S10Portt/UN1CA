@@ -1,0 +1,209 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+package io.mesalabs.unica;
+
+import android.app.ActivityThread;
+import android.content.Context;
+import android.os.SemSystemProperties;
+import android.provider.Settings;
+import android.util.Log;
+import android.util.Xml;
+import java.io.StringReader;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import org.xmlpull.v1.XmlPullParser;
+
+/**
+ * Loads keybox XML from Settings.Secure.unica_keybox_data.
+ * Supports both dual-algorithm (EC+RSA) and single-algorithm (RKP EC-only / RSA-only) keyboxes.
+ */
+public final class KeyProviderManager {
+    private static final String TAG = "KeyProviderManager";
+    private static final String KEYBOX_SETTING = "unica_keybox_data";
+    private static volatile IKeyboxProvider sInstance;
+
+    private KeyProviderManager() {}
+
+    public static IKeyboxProvider getProvider() {
+        IKeyboxProvider current = sInstance;
+        if (current != null && current.hasKeybox()) return current;
+        synchronized (KeyProviderManager.class) {
+            current = sInstance;
+            if (current != null && current.hasKeybox()) return current;
+            DefaultKeyboxProvider loaded = new DefaultKeyboxProvider();
+            sInstance = loaded;
+            return loaded;
+        }
+    }
+
+    public static boolean isKeyboxAvailable() {
+        if (!SemSystemProperties.getBoolean("persist.sys.unica.keybox", false)) return false;
+        return getProvider().hasKeybox();
+    }
+
+    static IKeyboxProvider parseXml(String xml) {
+        DefaultKeyboxProvider provider = new DefaultKeyboxProvider(false);
+        provider.loadXml(xml);
+        return provider;
+    }
+
+    private static Context getApplicationContext() {
+        try {
+            Context app = ActivityThread.currentApplication();
+            if (app != null) return app;
+            ActivityThread thread = ActivityThread.currentActivityThread();
+            return thread != null ? thread.getSystemContext() : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    static final class DefaultKeyboxProvider implements IKeyboxProvider {
+        private final Map<String, String> privateKeys = new HashMap<>();
+        private final Map<String, List<String>> certChains = new HashMap<>();
+
+        DefaultKeyboxProvider() {
+            this(true);
+        }
+
+        DefaultKeyboxProvider(boolean autoLoad) {
+            if (!autoLoad) return;
+            Context context = getApplicationContext();
+            if (context == null) {
+                Log.w(TAG, "Application context unavailable");
+                return;
+            }
+            try {
+                String xml = Settings.Secure.getString(context.getContentResolver(), KEYBOX_SETTING);
+                loadXml(xml);
+            } catch (Exception e) {
+                Log.w(TAG, "Failed to read keybox setting");
+            }
+        }
+
+        void loadXml(String xml) {
+            privateKeys.clear();
+            certChains.clear();
+            if (xml == null) return;
+            String trimmed = xml.trim();
+            if (trimmed.isEmpty()) return;
+            if (trimmed.startsWith("\ufeff")) trimmed = trimmed.substring(1).trim();
+            String upper = trimmed.toUpperCase(Locale.ROOT);
+            if (upper.contains("<!DOCTYPE") || upper.contains("<!ENTITY")) return;
+
+            try {
+                XmlPullParser parser = Xml.newPullParser();
+                parser.setInput(new StringReader(trimmed));
+                String currentAlg = null;
+                List<String> currentCerts = null;
+                String currentPriv = null;
+                int keyboxCount = 0;
+
+                for (int event = parser.getEventType(); event != XmlPullParser.END_DOCUMENT; event = parser.next()) {
+                    if (event == XmlPullParser.START_TAG) {
+                        String tag = parser.getName();
+                        if ("Keybox".equals(tag)) {
+                            if (++keyboxCount > 1) {
+                                privateKeys.clear();
+                                certChains.clear();
+                                return;
+                            }
+                        } else if ("Key".equals(tag)) {
+                            String alg = parser.getAttributeValue(null, "algorithm");
+                            currentAlg = canonicalAlgorithm(alg);
+                            currentPriv = null;
+                            currentCerts = currentAlg == null ? null : new ArrayList<>();
+                        } else if ("PrivateKey".equals(tag) && currentAlg != null) {
+                            String format = parser.getAttributeValue(null, "format");
+                            if (format != null && !"pem".equalsIgnoreCase(format.trim())) {
+                                currentAlg = null;
+                                currentCerts = null;
+                                continue;
+                            }
+                            String text = parser.nextText();
+                            if (text != null && !text.trim().isEmpty()) currentPriv = text.trim();
+                        } else if ("Certificate".equals(tag) && currentAlg != null && currentCerts != null) {
+                            String format = parser.getAttributeValue(null, "format");
+                            if (format != null && !"pem".equalsIgnoreCase(format.trim())) {
+                                currentAlg = null;
+                                currentCerts = null;
+                                continue;
+                            }
+                            String text = parser.nextText();
+                            if (text != null && !text.trim().isEmpty()) currentCerts.add(text.trim());
+                        }
+                    } else if (event == XmlPullParser.END_TAG && "Key".equals(parser.getName())) {
+                        if (currentAlg != null && currentPriv != null
+                                && currentCerts != null && !currentCerts.isEmpty() && currentCerts.size() <= 9) {
+                            privateKeys.put(currentAlg, currentPriv);
+                            certChains.put(currentAlg, new ArrayList<>(currentCerts));
+                        }
+                        currentAlg = null;
+                        currentPriv = null;
+                        currentCerts = null;
+                    }
+                }
+            } catch (Exception e) {
+                privateKeys.clear();
+                certChains.clear();
+                Log.w(TAG, "XML keybox parse failed");
+            }
+        }
+
+        private static String canonicalAlgorithm(String alg) {
+            if (alg == null) return null;
+            String lower = alg.trim().toLowerCase(Locale.ROOT);
+            if ("ec".equals(lower) || "ecdsa".equals(lower)) return "EC";
+            if ("rsa".equals(lower)) return "RSA";
+            return null;
+        }
+
+        private boolean hasAlgorithm(String alg) {
+            List<String> chain = certChains.get(alg);
+            return privateKeys.containsKey(alg) && chain != null && !chain.isEmpty();
+        }
+
+        private String resolveAlgorithm(String requested) {
+            if (hasAlgorithm(requested)) return requested;
+            String other = "EC".equals(requested) ? "RSA" : "EC";
+            return hasAlgorithm(other) ? other : null;
+        }
+
+        @Override
+        public boolean hasKeybox() {
+            return hasAlgorithm("EC") || hasAlgorithm("RSA");
+        }
+
+        @Override
+        public String getEcPrivateKey() {
+            String alg = resolveAlgorithm("EC");
+            return alg == null ? null : privateKeys.get(alg);
+        }
+
+        @Override
+        public String[] getEcCertificateChain() {
+            String alg = resolveAlgorithm("EC");
+            if (alg == null) return new String[0];
+            List<String> chain = certChains.get(alg);
+            return chain.toArray(new String[0]);
+        }
+
+        @Override
+        public String getRsaPrivateKey() {
+            String alg = resolveAlgorithm("RSA");
+            return alg == null ? null : privateKeys.get(alg);
+        }
+
+        @Override
+        public String[] getRsaCertificateChain() {
+            String alg = resolveAlgorithm("RSA");
+            if (alg == null) return new String[0];
+            List<String> chain = certChains.get(alg);
+            return chain.toArray(new String[0]);
+        }
+    }
+}
