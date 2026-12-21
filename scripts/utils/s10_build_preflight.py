@@ -25,9 +25,9 @@ def kernel(repo):
 
 
 def inputs(repo, fw):
-    expected = {'SOURCE_FIRMWARE': 'SM-S901B/EUX', 'TARGET_FIRMWARE': 'SM-G973F/AUT',
+    expected = {'SOURCE_FIRMWARE': 'SM-S942N/KOO', 'TARGET_FIRMWARE': 'SM-G973F/AUT',
                 'SOURCE_FIRMWARE_OFFLINE': 'true', 'TARGET_FIRMWARE_OFFLINE': 'true',
-                'SOURCE_EXTRA_FIRMWARES': '', 'TARGET_EXTRA_FIRMWARES': '',
+                'SOURCE_EXTRA_FIRMWARES': 'SM-S901B/EUX', 'TARGET_EXTRA_FIRMWARES': '',
                 'TARGET_OS_FILE_SYSTEM_TYPE': 'erofs', 'TARGET_USE_DYNAMIC_PARTITIONS': 'false'}
     for key, value in expected.items():
         if os.environ.get(key, '') != value:
@@ -38,9 +38,8 @@ def inputs(repo, fw):
                     *[f'TARGET_{k}_PARTITION_SIZE='+os.environ.get(f'TARGET_{k}_PARTITION_SIZE','') for k in keys]], check=True)
     kernel(repo)
     verify_auxiliary(Path(os.environ["OUT_DIR"]) / "inputs/s10-auxiliary", repo)
-    for name in ('SM-S901B_EUX', 'SM-G973F_AUT'):
+    for name in ('SM-S942N_KOO', 'SM-S901B_EUX', 'SM-G973F_AUT'):
         verify(fw / name)
-    verify_apex(fw.parent / 'apex-inputs/gzh3-bluetooth')
 
 
 def work(root):

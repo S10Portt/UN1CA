@@ -73,7 +73,11 @@ def prop(file, key, expected):
 
 
 def identity(root):
-    if root.name == 'SM-S901B_EUX':
+    if root.name == 'SM-S942N_KOO':
+        prop(root / 'system/system/build.prop', 'ro.build.version.incremental', 'S942NKSS7BZL5')
+        prop(root / 'system/system/build.prop', 'ro.build.version.sdk', '37')
+        parts = ('system', 'system_ext', 'product', 'vendor', 'odm', 'vendor_dlkm', 'system_dlkm')
+    elif root.name == 'SM-S901B_EUX':
         prop(root / 'system/system/build.prop', 'ro.build.version.incremental', 'S901BXXSOGZH3')
         prop(root / 'system/system/build.prop', 'ro.build.version.sdk', '36')
         parts = PARTITIONS
@@ -254,6 +258,8 @@ def main():
     p = sub.add_parser('import-hwc1')
     p.add_argument('source', type=Path)
     p.add_argument('destination', type=Path)
+    p = sub.add_parser('register')
+    p.add_argument('root', type=Path)
     p = sub.add_parser('verify')
     p.add_argument('root', type=Path)
     args = parser.parse_args()
@@ -261,6 +267,9 @@ def main():
         import_tar(args.archive, args.destination)
     elif args.action == 'import-hwc1':
         import_hwc1(args.source, args.destination)
+    elif args.action == 'register':
+        register(args.root)
+        verify(args.root)
     else:
         verify(args.root)
     print('Offline firmware input verified')
