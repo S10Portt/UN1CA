@@ -140,10 +140,10 @@ Subject: [PATCH] Introduce PlayIntegrityHooks
 
 UN1CA: this patch is not complete! Please check unica/mods/pif/customize.sh for more info.
 ---
-diff --git a/smali_classes3/android/security/keystore2/AndroidKeyStoreSpi.smali b/smali_classes3/android/security/keystore2/AndroidKeyStoreSpi.smali
+diff --git a/smali_classes2/android/security/keystore2/AndroidKeyStoreSpi.smali b/smali_classes2/android/security/keystore2/AndroidKeyStoreSpi.smali
 index c724b464..0579bc5c 100644
---- a/smali_classes3/android/security/keystore2/AndroidKeyStoreSpi.smali
-+++ b/smali_classes3/android/security/keystore2/AndroidKeyStoreSpi.smali
+--- a/smali_classes2/android/security/keystore2/AndroidKeyStoreSpi.smali
++++ b/smali_classes2/android/security/keystore2/AndroidKeyStoreSpi.smali
 @@ -3223,6 +3223,8 @@
  .method public whitelist test-api engineGetCertificateChain(Ljava/lang/String;)[Ljava/security/cert/Certificate;
      .locals 4
@@ -188,10 +188,10 @@ index 80753521..217b4e3c 100644
  
      return-object v0
  .end method
-diff --git a/smali_classes3/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali b/smali_classes3/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali
+diff --git a/smali_classes4/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali b/smali_classes4/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali
 index 3f9a0c3e..09d89d0b 100644
---- a/smali_classes3/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali
-+++ b/smali_classes3/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali
+--- a/smali_classes4/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali
++++ b/smali_classes4/android/system/keystore2/IKeystoreSecurityLevel$Stub$Proxy.smali
 @@ -307,6 +307,15 @@
          }
      .end annotation

@@ -5,10 +5,10 @@ Subject: [PATCH] Introduce PlayIntegrityHooks
 
 UN1CA: this patch is not complete! Please check unica/mods/pif/customize.sh for more info.
 ---
-diff --git a/smali_classes3/android/security/keystore2/AndroidKeyStoreSpi.smali b/smali_classes3/android/security/keystore2/AndroidKeyStoreSpi.smali
+diff --git a/smali_classes2/android/security/keystore2/AndroidKeyStoreSpi.smali b/smali_classes2/android/security/keystore2/AndroidKeyStoreSpi.smali
 index c724b464..0579bc5c 100644
---- a/smali_classes3/android/security/keystore2/AndroidKeyStoreSpi.smali
-+++ b/smali_classes3/android/security/keystore2/AndroidKeyStoreSpi.smali
+--- a/smali_classes2/android/security/keystore2/AndroidKeyStoreSpi.smali
++++ b/smali_classes2/android/security/keystore2/AndroidKeyStoreSpi.smali
 @@ -3223,6 +3223,8 @@
  .method public whitelist test-api engineGetCertificateChain(Ljava/lang/String;)[Ljava/security/cert/Certificate;
      .locals 4
@@ -780,7 +780,7 @@ new file mode 100644
 index 00000000..11111111
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/PlayIntegrityHooks.smali
-@@ -0,0 +1,2424 @@
+@@ -0,0 +1,2456 @@
 +.class public final Lio/mesalabs/unica/PlayIntegrityHooks;
 +.super Ljava/lang/Object;
 +.source "PlayIntegrityHooks.java"
@@ -2542,7 +2542,7 @@ index 00000000..11111111
 +.end method
 +
 +.method public static setProps(Landroid/content/Context;)V
-+    .locals 2
++    .locals 3
 +
 +    if-nez p0, :cond_3
 +
@@ -2551,49 +2551,81 @@ index 00000000..11111111
 +    :cond_3
 +    invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
 +
-+    move-result-object p0
++    move-result-object v0
 +
 +    invoke-static {}, Landroid/app/Application;->getProcessName()Ljava/lang/String;
 +
-+    move-result-object v0
++    move-result-object v1
 +
-+    if-eqz p0, :cond_36
++    if-eqz v0, :cond_4c
 +
-+    if-eqz v0, :cond_36
++    if-eqz v1, :cond_4c
 +
-+    invoke-virtual {p0}, Ljava/lang/String;->isEmpty()Z
++    invoke-virtual {v0}, Ljava/lang/String;->isEmpty()Z
 +
-+    move-result v1
++    move-result v2
 +
-+    if-eqz v1, :cond_16
++    if-eqz v2, :cond_16
 +
-+    goto :goto_36
++    goto :goto_4c
 +
 +    :cond_16
-+    sput-object v0, Lio/mesalabs/unica/PlayIntegrityHooks;->sProcessName:Ljava/lang/String;
++    sput-object v1, Lio/mesalabs/unica/PlayIntegrityHooks;->sProcessName:Ljava/lang/String;
 +
 +    invoke-static {}, Lio/mesalabs/unica/PlayIntegrityHooks;->isPIFEnabled()Z
 +
-+    move-result v0
++    move-result v1
 +
-+    if-nez v0, :cond_1f
++    if-nez v1, :cond_1f
 +
 +    return-void
 +
 +    :cond_1f
-+    const-string v0, "com.google.android.gms"
++    nop
 +
-+    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    :try_start_20
++    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object p0
++
++    const-string v1, "device_provisioned"
++
++    const/4 v2, 0x1
++
++    invoke-static {p0, v1, v2}, Landroid/provider/Settings$Global;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
 +
 +    move-result p0
 +
-+    if-eqz p0, :cond_35
++    if-nez p0, :cond_33
++
++    const-string p0, "Device not yet provisioned; skipping GMS spoof"
++
++    invoke-static {p0}, Lio/mesalabs/unica/PlayIntegrityHooks;->dlog(Ljava/lang/String;)V
++    :try_end_32
++    .catchall {:try_start_20 .. :try_end_32} :catchall_34
++
++    return-void
++
++    :cond_33
++    goto :goto_35
++
++    :catchall_34
++    move-exception p0
++
++    :goto_35
++    const-string p0, "com.google.android.gms"
++
++    invoke-virtual {p0, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result p0
++
++    if-eqz p0, :cond_4b
 +
 +    invoke-static {}, Lio/mesalabs/unica/PlayIntegrityHooks;->shouldTryToCertifyDevice()Z
 +
 +    move-result p0
 +
-+    if-eqz p0, :cond_35
++    if-eqz p0, :cond_4b
 +
 +    const-string p0, "Spoofing build for GMS unstable process"
 +
@@ -2601,11 +2633,11 @@ index 00000000..11111111
 +
 +    invoke-static {}, Lio/mesalabs/unica/PlayIntegrityHooks;->spoofBuildGms()V
 +
-+    :cond_35
++    :cond_4b
 +    return-void
 +
-+    :cond_36
-+    :goto_36
++    :cond_4c
++    :goto_4c
 +    return-void
 +.end method
 +

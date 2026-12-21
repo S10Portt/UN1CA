@@ -68,6 +68,16 @@ public final class PlayIntegrityHooks {
         sProcessName = processName;
         if (!isPIFEnabled()) return;
 
+        // Skip GMS spoofing during Setup Wizard / FRP so initial Google sign-in succeeds on Android 17.
+        try {
+            if (android.provider.Settings.Global.getInt(
+                    context.getContentResolver(), "device_provisioned", 1) == 0) {
+                dlog("Device not yet provisioned; skipping GMS spoof");
+                return;
+            }
+        } catch (Throwable ignored) {
+        }
+
         // Only spoof Build and SystemProperties in DroidGuard (com.google.android.gms.unstable).
         // Play Store (com.android.vending) keeps its stock Build fields while
         // attestation reads the stored PIF profile directly.

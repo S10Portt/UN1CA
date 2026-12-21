@@ -38,24 +38,27 @@ SMALI_PATCH "system" "system/framework/framework.jar" \
     > /dev/null
 APPLY_PATCH "system" "system/framework/services.jar" \
     "$MODPATH/services.jar/0001-Introduce-PlayIntegrityHooks.patch"
-SMALI_PATCH "system" "system/framework/services.jar" \
-    "smali/com/android/server/am/ProcessList.smali" "replace" \
-    'startProcess(Lcom/android/server/am/HostingRecord;Lcom/android/server/am/ProcessRecord;I[IIIILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)Landroid/os/Process$ProcessStartResult;' \
-    'iget-object v10, v10, Lcom/android/server/am/ActiveServices;->mAppStateTracker:Lcom/android/server/AppStateTracker;' \
-    '    if-nez v15, :cond_pif_sysprop\n\n    iget-object v11, v2, Lcom/android/server/am/ProcessRecord;->processName:Ljava/lang/String;\n\n    invoke-static {v11}, Lio/mesalabs/unica/PlayIntegrityHooks;->shouldOverrideSysprops(Ljava/lang/String;)Z\n\n    move-result v15\n\n    :cond_pif_sysprop\n    iget-object v10, v10, Lcom/android/server/am/ActiveServices;->mAppStateTracker:Lcom/android/server/AppStateTracker;' \
-    > /dev/null
 
-# Skip Zygote MountInitOverride (/system/etc/init tmpfs mount) which fails SELinux on user builds,
-# and guard ReloadBuildJavaConstant against NULL prop_info (e.g. unset ro.hardware.sku on Samsung)
-# while preserving BindMountSyspropOverride (/dev/__properties__/appcompat_override -> /dev/__properties__).
-HEX_PATCH "$WORK_DIR/system/system/lib64/libandroid_runtime.so" \
-    "e00316aae10315aae20316aac3018052e40317aa051701941f04003141090054" \
-    "e00316aae10315aae20316aac3018052e40317aa000080521f04003141090054" \
-    > /dev/null
-HEX_PATCH "$WORK_DIR/system/system/lib64/libandroid_runtime.so" \
-    "8ede00941f2003d5212a0010e2030191ff7f04a9ff2b00f98cde0094" \
-    "8ede0094201400b4212a0010e2030191ff7f04a9ff2b00f98cde0094" \
-    > /dev/null
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
+    SMALI_PATCH "system" "system/framework/services.jar" \
+        "smali/com/android/server/am/ProcessList.smali" "replace" \
+        'startProcess(Lcom/android/server/am/HostingRecord;Lcom/android/server/am/ProcessRecord;I[IIIILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)Landroid/os/Process$ProcessStartResult;' \
+        'iget-object v10, v10, Lcom/android/server/am/ActiveServices;->mAppStateTracker:Lcom/android/server/AppStateTracker;' \
+        '    if-nez v15, :cond_pif_sysprop\n\n    iget-object v11, v2, Lcom/android/server/am/ProcessRecord;->processName:Ljava/lang/String;\n\n    invoke-static {v11}, Lio/mesalabs/unica/PlayIntegrityHooks;->shouldOverrideSysprops(Ljava/lang/String;)Z\n\n    move-result v15\n\n    :cond_pif_sysprop\n    iget-object v10, v10, Lcom/android/server/am/ActiveServices;->mAppStateTracker:Lcom/android/server/AppStateTracker;' \
+        > /dev/null
+
+    # Skip Zygote MountInitOverride (/system/etc/init tmpfs mount) which fails SELinux on user builds,
+    # and guard ReloadBuildJavaConstant against NULL prop_info (e.g. unset ro.hardware.sku on Samsung)
+    # while preserving BindMountSyspropOverride (/dev/__properties__/appcompat_override -> /dev/__properties__).
+    HEX_PATCH "$WORK_DIR/system/system/lib64/libandroid_runtime.so" \
+        "e00316aae10315aae20316aac3018052e40317aa051701941f04003141090054" \
+        "e00316aae10315aae20316aac3018052e40317aa000080521f04003141090054" \
+        > /dev/null
+    HEX_PATCH "$WORK_DIR/system/system/lib64/libandroid_runtime.so" \
+        "8ede00941f2003d5212a0010e2030191ff7f04a9ff2b00f98cde0094" \
+        "8ede0094201400b4212a0010e2030191ff7f04a9ff2b00f98cde0094" \
+        > /dev/null
+fi
 
 if [ ! -f "$APKTOOL_DIR/system/framework/framework.jar/smali_classes6/io/mesalabs/unica/KeyboxImitationHooks.smali" ]; then
     SMALI_PATCH "system" "system/framework/framework.jar" \
