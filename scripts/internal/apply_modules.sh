@@ -141,6 +141,8 @@ elif [ ! -d "$1" ]; then
     exit 1
 fi
 
+cd "$SRC_DIR" || exit 1
+
 while IFS= read -r f; do
     APPLY_MODULE "$f"
 done < <(find "$1" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)

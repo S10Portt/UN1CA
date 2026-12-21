@@ -31,6 +31,9 @@ BUILD()
     mkdir -p "$OUTPUT_PATH/build/apk"
     cp -a "$OUTPUT_PATH/original/META-INF" "$OUTPUT_PATH/build/apk/META-INF"
 
+    # Rebalance smali dirs before building to avoid 64K DEX reference overflow
+    EVAL "python3 -B \"$SRC_DIR/scripts/rebalance_dex.py\" \"$OUTPUT_PATH\"" || exit 1
+
     # Build APK with --shorten-resource-paths (https://developer.android.com/tools/aapt2#optimize_options)
     EVAL "apktool -JXmx${HEAP_SIZE}m b -j \"$THREAD_COUNT\" -p \"$FRAMEWORK_DIR\" -srp \"$OUTPUT_PATH\"" || exit 1
 
