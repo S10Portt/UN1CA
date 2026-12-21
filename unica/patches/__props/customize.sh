@@ -50,3 +50,20 @@ SET_PROP "system" "ro.unica.fingerprint" "$FINGERPRINT"
 EVAL "echo \"ro.unica.fingerprint u:object_r:build_prop:s0 exact string\" >> \"$WORK_DIR/system/system/etc/selinux/plat_property_contexts\""
 
 unset FINGERPRINT
+
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    # Legacy kernels lack CONFIG_VSOCKETS; remove donor's VM relay listener so
+    # libperfetto/traced does not abort with EAFNOSUPPORT in a restart loop.
+    if [ "$TARGET_PLATFORM_SDK_VERSION" -lt 36 ]; then
+        SET_PROP "product" "traced.relay_producer_port" --delete
+        # Disable dm-linear fiemap on legacy kernels so Play System Updates use loop devices.
+        SET_PROP "system" "apexd.config.use_fiemap" "false"
+        # RescueParty moved to crashrecovery Mainline CAPEX on SDK 37.
+        SET_PROP "system" "persist.sys.disable_rescue" "true"
+    fi
+    if [ "$TARGET_PLATFORM" = "exynos9820" ]; then
+        # One UI 9 moved GPU driver package properties to /product with ex2600 values.
+        SET_PROP "product" "ro.gfx.driver.0" "com.samsung.gamedriver.ex9820"
+        SET_PROP "product" "ro.gfx.driver.1" "com.samsung.pregpudriver.ex9820"
+    fi
+fi

@@ -1,3 +1,69 @@
+NFC_ANTENNA()
+{
+    python3 -B - "$@" <<'PY'
+import json
+from pathlib import Path
+import re
+import sys
+import zipfile
+
+decoded = Path(sys.argv[1])
+target_apk = Path(sys.argv[2])
+position = sys.argv[3]
+
+resources = {
+    "0": "center", "1": "center", "2": "above", "3": "bottom", "4": "above_mid",
+    "5": "right_top", "6": "left", "7": "right", "8": "above", "9": "above_mid",
+    "10": "flex", "11": "right_center", "12": "bottom", "13": "flip",
+    "14": "right_top_port_tab", "15": "left_dcm", "16": "right_top_port",
+    "17": "right_center_delta", "18": "center_tab", "19": "flip_b5",
+    "20": "flip_b6", "21": "flex_q6", "22": "active5pro", "27": "antenna_animation",
+}
+if position not in resources:
+    raise SystemExit(f"Unsupported target NFC antenna position: {position}")
+
+base = decoded / "smali_classes3/com/samsung/android/settings/nfc"
+owners = {
+    "NfcSettings": "populateViewForOrientation(Lcom/android/settingslib/widget/LayoutPreference;)V",
+    "NfcAntennaGuideDialog": "onCreate(Landroid/os/Bundle;)V",
+}
+for owner, sig in owners.items():
+    path = base / f"{owner}.smali"
+    text = path.read_text()
+    m = re.search(rf"(\.method[^\n]*\b{re.escape(sig)}\n.*?^\.end method)", text, re.S | re.M)
+    if not m:
+        raise SystemExit(f"Missing NFC method {owner}.{sig}")
+    body = m.group(1)
+    new_body, count = re.subn(
+        rf'^    const-string v1, "(?:27|{re.escape(position)})"$',
+        f'    const-string v1, "{position}"',
+        body,
+        flags=re.M,
+    )
+    if count != 1:
+        raise SystemExit(f"Expected 1 NFC antenna constant in {owner}.{sig}, got {count}")
+    path.write_text(text.replace(body, new_body, 1))
+
+# Copy target Lottie animation only if target SecSettings ships one (API 31 targets may not).
+if target_apk.is_file():
+    anim_name = "sec_nfc_antenna_animation.json" if position == "27" else f"sec_nfc_ant_{resources[position]}.json"
+    with zipfile.ZipFile(target_apk) as zf:
+        members = set(zf.namelist())
+        for q in ("raw", "raw-night"):
+            candidates = [f"res/{q}/{anim_name}"]
+            if q == "raw-night":
+                candidates.append(f"res/raw-night-v8/{anim_name}")
+            found = [c for c in candidates if c in members]
+            if len(found) == 1:
+                data = zf.read(found[0])
+                j = json.loads(data)
+                if isinstance(j, dict) and all(k in j for k in ("v", "fr", "w", "h", "layers")):
+                    dest = decoded / "res" / q / "sec_nfc_antenna_animation.json"
+                    if dest.parent.is_dir():
+                        dest.write_bytes(data)
+PY
+}
+
 # [
 _LOG() { if $DEBUG; then LOGW "$1"; else ABORT "$1"; fi }
 # ]
@@ -15,121 +81,21 @@ else
     DELETE_FROM_WORK_DIR "system" "system/etc/libnfc-nci_temp.conf"
 fi
 
-if [ "$(GET_PROP "vendor" "ro.vendor.nfc.feature.chipname")" ]; then
-    if [[ "$(GET_PROP "vendor" "ro.vendor.nfc.feature.chipname")" == "NXP_PN553" ]]; then
-        SET_PROP "vendor" "ro.vendor.nfc.feature.chipname" "NXP_SN100U"
+# Android 17 ships a complete modular NFC APEX (com.android.nfcservices.capex)
+# whose adaptation still supports HIDL INfc@1.0/1.1/1.2 (both NXP and SLSI).
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    LOG "- Retaining modular One UI 9 NFC APEX for target HIDL NFC HAL"
+    NFC_ANTENNA_POSITION="$(GET_PROP "vendor" "ro.vendor.nfc.info.antpos")"
+    if [[ "$NFC_ANTENNA_POSITION" =~ ^[0-9]+$ ]]; then
+        DECODE_APK "system" "system/priv-app/SecSettings/SecSettings.apk" || return 1
+        NFC_ANTENNA "$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk" \
+            "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/priv-app/SecSettings/SecSettings.apk" \
+            "$NFC_ANTENNA_POSITION" || return 1
     fi
-    if ! [[ "$(GET_PROP "vendor" "ro.vendor.nfc.feature.chipname")" =~ NXP_SN100U|SLSI|STM_ST21 ]]; then
-        _LOG "Unknown NFC chip name: $(GET_PROP "vendor" "ro.vendor.nfc.feature.chipname")"
-        return 0
-    fi
-fi
-
-# SEC_PRODUCT_FEATURE_NFC_CHIP_NAME:=NXP_SN100U/NXP_PN553
-# - API 35 and below: libnfc_nxpsn_jni.so/libnfc_nxppn_jni.so
-# - API 36: libnfc_nci_jni.so
-#
-# Use NXP_SN100U blobs for devices with legacy NXP_PN553 impl.
-if [ -f "$WORK_DIR/system/system/lib/libnfc_nci_jni.so" ]; then
-    if [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib/libnfc_nci_jni.so" ] && \
-            [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_nxppn_jni.so" ] && \
-            [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_nxpsn_jni.so" ] && \
-            [ ! -f "$WORK_DIR/vendor/lib/nfc_nci_nxpsn.so" ] && \
-            [ ! -f "$WORK_DIR/vendor/lib/nfc_nci_nxp.so" ] && \
-            [ ! -f "$WORK_DIR/vendor/lib64/nfc_nci_nxpsn.so" ] && \
-            [ ! -f "$WORK_DIR/vendor/lib64/nfc_nci_nxp.so" ]; then
-        DELETE_FROM_WORK_DIR "system" "system/lib/libnfc_nci_jni.so"
-        DELETE_FROM_WORK_DIR "system" "system/lib/libnfc_prop_extn.so"
-        DELETE_FROM_WORK_DIR "system" "system/lib/libnfc_vendor_extn.so"
-    fi
-elif [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib/libnfc_nci_jni.so" ]; then
-    ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib/libnfc_nci_jni.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib/libnfc_prop_extn.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib/libnfc_vendor_extn.so" 0 0 644 "u:object_r:system_lib_file:s0"
-elif [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_nxpsn_jni.so" ]; then
-    # TODO
-    _LOG "Missing prebuilt blobs for NXP_SN100U NFC chip"
+    unset NFC_ANTENNA_POSITION TARGET_FIRMWARE_PATH
+    unset -f _LOG NFC_ANTENNA
     return 0
-fi
-if [ -f "$WORK_DIR/system/system/lib64/libnfc_nci_jni.so" ]; then
-    if [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_nci_jni.so" ] && \
-            [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_nxppn_jni.so" ] && \
-            [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_nxpsn_jni.so" ] && \
-            [ ! -f "$WORK_DIR/vendor/lib64/nfc_nci_nxpsn.so" ] && \
-            [ ! -f "$WORK_DIR/vendor/lib64/nfc_nci_nxp.so" ]; then
-        DELETE_FROM_WORK_DIR "system" "system/lib64/libnfc_nci_jni.so"
-        DELETE_FROM_WORK_DIR "system" "system/lib64/libnfc_prop_extn.so"
-        DELETE_FROM_WORK_DIR "system" "system/lib64/libnfc_vendor_extn.so"
-    fi
-elif [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_nci_jni.so" ]; then
-    ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib64/libnfc_nci_jni.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib64/libnfc_prop_extn.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib64/libnfc_vendor_extn.so" 0 0 644 "u:object_r:system_lib_file:s0"
-elif [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_nxpsn_jni.so" ]; then
-    # TODO
-    _LOG "Missing prebuilt blobs for NXP_SN100U NFC chip"
-    return 0
-fi
-
-# SEC_PRODUCT_FEATURE_NFC_CHIP_NAME:=STM_ST21
-# - API 35 and below: libnfc_st_jni.so
-# - API 36: libstnfc_nci_jni.so
-if [ -f "$WORK_DIR/system/system/lib/libstnfc_nci_jni.so" ]; then
-    if [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib/libstnfc_nci_jni.so" ] && \
-            [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_st_jni.so" ]; then
-        DELETE_FROM_WORK_DIR "system" "system/lib/libnfc_vendor_extn_st.so"
-        DELETE_FROM_WORK_DIR "system" "system/lib/libstnfc_nci_jni.so"
-    fi
-elif [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib/libstnfc_nci_jni.so" ]; then
-    ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib/libnfc_vendor_extn_st.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib/libstnfc_nci_jni.so" 0 0 644 "u:object_r:system_lib_file:s0"
-elif [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_st_jni.so" ]; then
-    ADD_TO_WORK_DIR "a17xxx" "system" "system/lib/libnfc_vendor_extn_st.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    ADD_TO_WORK_DIR "a17xxx" "system" "system/lib/libstnfc_nci_jni.so" 0 0 644 "u:object_r:system_lib_file:s0"
-fi
-if [ -f "$WORK_DIR/system/system/lib64/libstnfc_nci_jni.so" ]; then
-    if [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libstnfc_nci_jni.so" ] && \
-            [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_st_jni.so" ]; then
-        DELETE_FROM_WORK_DIR "system" "system/lib64/libnfc_vendor_extn_st.so"
-        DELETE_FROM_WORK_DIR "system" "system/lib64/libstnfc_nci_jni.so"
-    fi
-elif [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libstnfc_nci_jni.so" ]; then
-    ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib64/libnfc_vendor_extn_st.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib64/libstnfc_nci_jni.so" 0 0 644 "u:object_r:system_lib_file:s0"
-elif [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_st_jni.so" ]; then
-    ADD_TO_WORK_DIR "a17xxx" "system" "system/lib64/libnfc_vendor_extn_st.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    ADD_TO_WORK_DIR "a17xxx" "system" "system/lib64/libstnfc_nci_jni.so" 0 0 644 "u:object_r:system_lib_file:s0"
-fi
-
-# SEC_PRODUCT_FEATURE_NFC_CHIP_NAME:=SLSI
-# - Same lib name as before, check for TARGET_PLATFORM_SDK_VERSION instead
-if [ -f "$WORK_DIR/system/system/lib/libnfc_sec_jni.so" ]; then
-    if [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib/libnfc_sec_jni.so" ] && \
-            [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_sec_jni.so" ] && \
-            [ ! -f "$WORK_DIR/vendor/lib/nfc_nci_sec.so" ] && \
-            [ ! -f "$WORK_DIR/vendor/lib64/nfc_nci_sec.so" ]; then
-        DELETE_FROM_WORK_DIR "system" "system/lib/libnfc_sec_jni.so"
-    fi
-elif [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib/libnfc_sec_jni.so" ] || \
-        [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_sec_jni.so" ]; then
-    if [ "$TARGET_PLATFORM_SDK_VERSION" -ge "36" ]; then
-        ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib/libnfc_sec_jni.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    else
-        ADD_TO_WORK_DIR "r11sxxx" "system" "system/lib/libnfc_sec_jni.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    fi
-fi
-if [ -f "$WORK_DIR/system/system/lib64/libnfc_sec_jni.so" ]; then
-    if [ ! -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_sec_jni.so" ] && \
-            [ ! -f "$WORK_DIR/vendor/lib64/nfc_nci_sec.so" ]; then
-        DELETE_FROM_WORK_DIR "system" "system/lib64/libnfc_sec_jni.so"
-    fi
-elif [ -f "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64/libnfc_sec_jni.so" ]; then
-    if [ "$TARGET_PLATFORM_SDK_VERSION" -ge "36" ]; then
-        ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib64/libnfc_sec_jni.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    else
-        ADD_TO_WORK_DIR "r11sxxx" "system" "system/lib64/libnfc_sec_jni.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    fi
 fi
 
 unset TARGET_FIRMWARE_PATH
-unset -f _LOG
+unset -f _LOG NFC_ANTENNA

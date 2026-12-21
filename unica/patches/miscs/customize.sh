@@ -1,27 +1,11 @@
 SET_PROP_IF_DIFF "vendor" "ro.oem_unlock_supported" "0"
 
-# Better device/model detection in CoreRune
-SMALI_PATCH "system" "system/framework/framework.jar" \
-    "smali_classes6/com/samsung/android/rune/CoreRune.smali" "replace" \
-    '<clinit>()V' \
-    'ro.product.model' \
-    'ro.product.vendor.model'
-SMALI_PATCH "system" "system/framework/framework.jar" \
-    "smali_classes6/com/samsung/android/rune/CoreRune.smali" "replace" \
-    '<clinit>()V' \
-    'ro.product.device' \
-    'ro.product.vendor.device'
-
-# shellcheck disable=SC2016
-# Disable RescueParty
-SMALI_PATCH "system" "system/framework/services.jar" \
-    "smali/com/android/server/RescueParty.smali" "return" \
-    '-$$Nest$smisDisabled()Z' \
-    'true'
-
-# Better model detection in FreecessController
-SMALI_PATCH "system" "system/framework/services.jar" \
-    "smali/com/android/server/am/FreecessController.smali" "replace" \
-    '<clinit>()V' \
-    'ro.product.model' \
-    'ro.product.vendor.model'
+# On SDK 37, RescueParty moved into Mainline com.google.android.crashrecovery;
+# __props sets persist.sys.disable_rescue=true instead of patching services.jar.
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
+    # shellcheck disable=SC2016
+    SMALI_PATCH "system" "system/framework/services.jar" \
+        "smali/com/android/server/RescueParty.smali" "return" \
+        '-$$Nest$smisDisabled()Z' \
+        'true'
+fi
