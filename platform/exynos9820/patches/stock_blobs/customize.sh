@@ -1,6 +1,12 @@
 # Selected from the reference stock_blobs module; see target/beyond1lte/README.md
 # Hotword and 32-bit WFD replacements still need base-specific validation.
 LOG_STEP_IN "- Replacing GameDriver"
+if [ -d "$WORK_DIR/system/system/priv-app/GameDriver-EX2600" ]; then
+    DELETE_FROM_WORK_DIR "system" "system/priv-app/GameDriver-EX2600"
+fi
+if [ -d "$WORK_DIR/system/system/priv-app/DevGPUDriver-EX2600" ]; then
+    DELETE_FROM_WORK_DIR "system" "system/priv-app/DevGPUDriver-EX2600"
+fi
 ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/priv-app/GameDriver-EX9820/GameDriver-EX9820.apk" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/priv-app/DevGPUDriver-EX9820/DevGPUDriver-EX9820.apk" 0 0 644 "u:object_r:system_file:s0"
 LOG_STEP_OUT
@@ -9,10 +15,14 @@ if [[ "$TARGET_CODENAME" == "beyond1lte" ]]; then
     # Match the SoundBooster library generation to HWC1 vendor parameter files.
     LOG_STEP_IN "- Replacing stock SoundBooster libs with the HWC1 (SM-G973F) donor's own matched version"
     ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib/lib_SoundBooster_ver1000.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    DELETE_FROM_WORK_DIR "system" "system/lib/lib_SoundBooster_ver1100.so"
+    if [ -f "$WORK_DIR/system/system/lib/lib_SoundBooster_ver1100.so" ]; then
+        DELETE_FROM_WORK_DIR "system" "system/lib/lib_SoundBooster_ver1100.so"
+    fi
     ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib/libsamsungSoundbooster_plus_legacy.so" 0 0 644 "u:object_r:system_lib_file:s0"
     ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib64/lib_SoundBooster_ver1000.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    DELETE_FROM_WORK_DIR "system" "system/lib64/lib_SoundBooster_ver1100.so"
+    if [ -f "$WORK_DIR/system/system/lib64/lib_SoundBooster_ver1100.so" ]; then
+        DELETE_FROM_WORK_DIR "system" "system/lib64/lib_SoundBooster_ver1100.so"
+    fi
     ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib64/libsamsungSoundbooster_plus_legacy.so" 0 0 644 "u:object_r:system_lib_file:s0"
     LOG_STEP_OUT
 

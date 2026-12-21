@@ -68,6 +68,20 @@ if ! grep -q -E '^/dev/jsqz[[:space:]]+0660[[:space:]]+mediacodec[[:space:]]+cam
     echo "/dev/jsqz                 0660   mediacodec     camera" >> "$WORK_DIR/vendor/ueventd.rc"
 fi
 
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ] && \
+        [ -f "$WORK_DIR/vendor/etc/seccomp_policy/samsung.software.media.c2-base-policy" ]; then
+    C2_SECCOMP="$WORK_DIR/vendor/etc/seccomp_policy/samsung.software.media.c2-base-policy"
+    if ! grep -q "MREMAP_MAYMOVE" "$C2_SECCOMP"; then
+        LOG "- Allowing MREMAP_MAYMOVE in Codec2 seccomp policy for Android 17"
+        if grep -q "^mremap:" "$C2_SECCOMP"; then
+            sed -i 's|^mremap:.*|mremap: arg3 == 3 \|\| arg3 == MREMAP_MAYMOVE|' "$C2_SECCOMP"
+        else
+            echo "mremap: arg3 == 3 || arg3 == MREMAP_MAYMOVE" >> "$C2_SECCOMP"
+        fi
+    fi
+    unset C2_SECCOMP
+fi
+
 LOG "- Adding legacy vendor property compatibility attributes"
 # The Android 16 system_ext mapping references these versioned attributes.
 # Base perf_prop/qb_id_prop types are already supplied by system_ext policy.

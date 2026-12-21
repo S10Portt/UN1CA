@@ -1,0 +1,10 @@
+# Ensure /data/system/locksettings.db is owned by system:system (I-224).
+# Never "write" this file here: that empties the user's screen lock.
+on post-fs-data
+    chown system system /data/system/locksettings.db
+    chmod 0600 /data/system/locksettings.db
+    restorecon /data/system/locksettings.db
+
+on property:sys.user.0.ce_available=true
+    chown system system /data/system/locksettings.db
+    chmod 0600 /data/system/locksettings.db

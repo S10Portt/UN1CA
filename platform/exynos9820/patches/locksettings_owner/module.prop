@@ -1,0 +1,4 @@
+id=locksettings_owner
+name=LockSettings DB ownership guard
+author=UN1CA
+description=Ensures /data/system/locksettings.db stays owned by system:system (0600) to prevent EACCES bootloops.

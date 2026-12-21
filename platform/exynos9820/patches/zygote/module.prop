@@ -1,0 +1,4 @@
+id=zygote
+name=Exynos 9820 Android 17 Zygote capability compatibility
+author=UN1CA
+description=Bounds libcap_rust.dylib.so cap_get_bound queries to Linux 4.14 cap_last_cap (37).
