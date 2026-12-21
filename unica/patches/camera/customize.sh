@@ -349,8 +349,10 @@ fi
 while IFS= read -r f; do
     HEX_PATCH "$f" "726f2e70726f647563742e6d6f64656c00" "726f2e626f6f742e656d2e6d6f64656c00"
 done < <(grep -r -w -l "ro.product.model" "$WORK_DIR/vendor" | grep "camera")
-HEX_PATCH "$WORK_DIR/system/system/lib/libstagefright.so" \
-    "726f2e70726f647563742e6d6f64656c00" "726f2e626f6f742e656d2e6d6f64656c00"
+if [ -f "$WORK_DIR/system/system/lib/libstagefright.so" ]; then
+    HEX_PATCH "$WORK_DIR/system/system/lib/libstagefright.so" \
+        "726f2e70726f647563742e6d6f64656c00" "726f2e626f6f742e656d2e6d6f64656c00"
+fi
 HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
     "726f2e70726f647563742e6d6f64656c00" "726f2e626f6f742e656d2e6d6f64656c00"
 
@@ -376,8 +378,8 @@ if [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "essi" ]]; then
     fi
 fi
 
-# GZH3 has the same encoder code as GZD7; validate its own whole-file hash.
-if [[ "$TARGET_CODENAME" == "beyond1lte" ]]; then
+# GZH3 has the same encoder code as GZD7; validate its own whole-file hash on SDK < 37.
+if [[ "$TARGET_CODENAME" == "beyond1lte" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
     python3 -B "$MODPATH/s10_stagefright.py" \
         "$WORK_DIR/system/system/lib64/libstagefright.so" || return 1
 fi

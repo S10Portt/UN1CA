@@ -88,12 +88,21 @@ for e in $DUPLICATES; do
         # the problematic entry is currently present in system_ext, check if we need to remove it
         if grep -q "^$e.*" "$WORK_DIR/vendor/etc/selinux/vendor_property_contexts"; then
             PATCHED=true
-            # the problematic entry is found in target vendor
-            LOG "- \"$e\" SELinux duplicate entry found. Removing"
-            sed -i "s/^$e/#SEC_DUPLICATE: $e/g" "$WORK_DIR/vendor/etc/selinux/vendor_property_contexts"
+            # Retain vendor's own context label (e.g. vendor_wvkprov_prop) by dropping duplicate in system_ext
+            LOG "- \"$e\" SELinux duplicate entry found. Removing from system_ext"
+            sed -i "/^$e[[:space:]]/d" "$WORK_DIR/$(GET_SYSTEM_EXT)/etc/selinux/system_ext_property_contexts"
         fi
     fi
 done
+
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ] && [ "$TARGET_PLATFORM" = "exynos9820" ]; then
+    PATCHED=true
+    if ! grep -q "^/dev/ion[[:space:]]" "$WORK_DIR/system/system/etc/selinux/plat_file_contexts"; then
+        LOG "- Restoring /dev/ion SELinux file context for legacy Exynos 9820 vendor"
+        echo "/dev/ion                u:object_r:ion_device:s0" >> "$WORK_DIR/system/system/etc/selinux/plat_file_contexts"
+    fi
+    python3 -B "$SRC_DIR/scripts/utils/s10_sepolicy_31_mappings.py" "$WORK_DIR" || return 1
+fi
 
 if ! $PATCHED; then
     LOG "\033[0;33m! Nothing to do\033[0m"
