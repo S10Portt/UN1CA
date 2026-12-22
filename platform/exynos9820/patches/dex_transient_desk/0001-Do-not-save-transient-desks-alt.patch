@@ -1,0 +1,68 @@
+Subject: [PATCH] Do not save transient desks
+---
+diff --git a/smali_classes4/com/android/wm/shell/desktopmode/data/DesktopRepository.smali b/smali_classes4/com/android/wm/shell/desktopmode/data/DesktopRepository.smali
+--- a/smali_classes4/com/android/wm/shell/desktopmode/data/DesktopRepository.smali
++++ b/smali_classes4/com/android/wm/shell/desktopmode/data/DesktopRepository.smali
+@@ -4494,7 +4494,7 @@
+ .end method
+ 
+ .method public final updatePersistentRepository(I)V
+-    .locals 6
++    .locals 7
+ 
+     const-wide/16 v0, 0x1000
+ 
+@@ -4560,21 +4560,45 @@
+ 
+     invoke-virtual {p1}, Lcom/android/wm/shell/desktopmode/data/DesktopRepository$MultiDesktopData;->desksSequence()Lkotlin/sequences/FlatteningSequence;
+ 
+-    move-result-object p1
++    move-result-object v2
+ 
+-    new-instance v2, Lcom/android/wm/shell/desktopmode/data/DesktopRepository$$ExternalSyntheticLambda0;
++    # MinsOS I-217: never persist a transient desk (restored for a missing display, then removed). deepCopy() resets
++    # transientDesk to false, so the check has to come before it; the stock lambda only did deepCopy().
++    new-instance p1, Ljava/util/ArrayList;
+ 
+-    const/4 v5, 0x2
++    invoke-direct {p1}, Ljava/util/ArrayList;-><init>()V
+ 
+-    invoke-direct {v2, v5}, Lcom/android/wm/shell/desktopmode/data/DesktopRepository$$ExternalSyntheticLambda0;-><init>(I)V
++    invoke-virtual {v2}, Lkotlin/sequences/FlatteningSequence;->iterator()Ljava/util/Iterator;
+ 
+-    new-instance v5, Lkotlin/sequences/TransformingSequence;
++    move-result-object v5
+ 
+-    invoke-direct {v5, p1, v2}, Lkotlin/sequences/TransformingSequence;-><init>(Lkotlin/sequences/Sequence;Lkotlin/jvm/functions/Function1;)V
++    :goto_minsos_i217
+ 
+-    invoke-static {v5}, Lkotlin/sequences/SequencesKt___SequencesKt;->toList(Lkotlin/sequences/Sequence;)Ljava/util/List;
++    invoke-interface {v5}, Ljava/util/Iterator;->hasNext()Z
+ 
+-    move-result-object p1
++    move-result v2
++
++    if-eqz v2, :cond_minsos_i217
++
++    invoke-interface {v5}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v2
++
++    check-cast v2, Lcom/android/wm/shell/desktopmode/data/Desk;
++
++    iget-boolean v6, v2, Lcom/android/wm/shell/desktopmode/data/Desk;->transientDesk:Z
++
++    if-nez v6, :goto_minsos_i217
++
++    invoke-virtual {v2}, Lcom/android/wm/shell/desktopmode/data/Desk;->deepCopy()Lcom/android/wm/shell/desktopmode/data/Desk;
++
++    move-result-object v2
++
++    invoke-virtual {p1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
++
++    goto :goto_minsos_i217
++
++    :cond_minsos_i217
+ 
+     iget-object v2, p0, Lcom/android/wm/shell/desktopmode/data/DesktopRepository;->persistentUpdateQueue:Lcom/android/wm/shell/common/WorkSerializer;
+ 

@@ -306,3 +306,16 @@ for dq_path in dq_matches:
         print(f"Patched {dq_path.relative_to(svc_dir)}: waitForService -> checkService")
 PY
 LOG_STEP_OUT
+
+if [ -f "$MODPATH/framework.jar/0001-Do-not-advertise-detached-Surface-support.patch" ]; then
+    LOG_STEP_IN "- Disabling unsupported detached-surface feature on legacy OMX (framework.jar)"
+    DECODE_APK "system" "system/framework/framework.jar" || return 1
+    if LC_ALL=C git apply --check --directory="$APKTOOL_DIR/system/framework/framework.jar" --unsafe-paths \
+            "$MODPATH/framework.jar/0001-Do-not-advertise-detached-Surface-support.patch" 2>/dev/null; then
+        APPLY_PATCH "system" "system/framework/framework.jar" \
+            "$MODPATH/framework.jar/0001-Do-not-advertise-detached-Surface-support.patch" || return 1
+    else
+        LOGW "0001-Do-not-advertise-detached-Surface-support.patch does not fit this donor, skipping"
+    fi
+    LOG_STEP_OUT
+fi

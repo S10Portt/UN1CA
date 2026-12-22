@@ -1,0 +1,6 @@
+id=dex_transient_desk
+name=No extra DeX desktop after every reboot
+version=v1
+versionCode=1
+author=MinsOS
+description=SystemUI saves the temporary desktop it creates at boot for a display that is not connected, so every reboot adds one more. Leave temporary desktops out of the saved list (I-217).

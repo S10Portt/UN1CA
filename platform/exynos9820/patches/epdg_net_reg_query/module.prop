@@ -1,0 +1,6 @@
+id=epdg_net_reg_query
+name=EpdgService answers the Android 13 RIL's data registration query
+version=v1
+versionCode=1
+author=MinsOS
+description=The vendor RIL asks EpdgService about data registration on carriers with ePDG. The One UI 9 service answers with an error, so the RIL drops the modem's valid answer and mobile data fails. Restore the stock answer (I-129, I-147, I-174).
