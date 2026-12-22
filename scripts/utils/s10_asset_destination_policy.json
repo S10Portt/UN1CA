@@ -181,7 +181,7 @@
       "module": "platform/exynos9820/patches/vendor",
       "key": "vendor/etc/fstab.exynos9820",
       "kind": "file",
-      "asset_sha256": "f337ea7ab8f7b6cafeb0ae314918c526eebb20ebe11ee96ea3de9685c15c7cda",
+      "asset_sha256": "5e0ea616164e80f8e45899d0bb8ec0edda4db3f11fdd7eac43a5e3f00a3f9acf",
       "expected_fs": [
         0,
         0,
