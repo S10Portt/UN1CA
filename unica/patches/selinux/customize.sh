@@ -101,6 +101,44 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ] && [ "$TARGET_PLATFORM" = "exynos98
         LOG "- Restoring /dev/ion SELinux file context for legacy Exynos 9820 vendor"
         echo "/dev/ion                u:object_r:ion_device:s0" >> "$WORK_DIR/system/system/etc/selinux/plat_file_contexts"
     fi
+    LOG "- Restoring Exynos 9820 Enforcing property contexts (Wi-Fi AP, RIL, security patch)"
+    python3 -B - "$WORK_DIR/system/system/etc/selinux/plat_property_contexts" \
+        "$WORK_DIR/$(GET_SYSTEM_EXT)/etc/selinux/system_ext_property_contexts" <<'PY' || return 1
+from pathlib import Path
+import sys
+
+plat_pc = Path(sys.argv[1])
+sext_pc = Path(sys.argv[2])
+
+plat_entries = [
+    "ro.vendor.build.security_patch u:object_r:vendor_security_patch_level_prop:s0 exact string",
+    "vendor.sec.rild.libpath u:object_r:vendor_default_prop:s0 exact string",
+    "vendor.rild.libargs u:object_r:vendor_default_prop:s0 exact string",
+]
+plat_txt = plat_pc.read_text(encoding="utf-8")
+plat_add = [e for e in plat_entries if e.split()[0] not in plat_txt]
+if plat_add:
+    plat_pc.write_text(plat_txt.rstrip("\n") + "\n" + "\n".join(plat_add) + "\n", encoding="utf-8")
+
+wifi_ap_names = (
+    "11acmode 5gbandcountry 5gindoor 6gbandcountry MacAclMode "
+    "autohotspot.btadapterenable autohotspot.btadapterenable.smartd2dclient "
+    "autohotspot.btadapterenable.smartgattclient autohotspot.btadapterenable.smartmhs "
+    "axmode country debug.BridgedApSta debug.channel debug.dualap debug.maxclient "
+    "defaultmaxclient first_api_level force.mdefamily force.safamily guest.toast "
+    "guest_mode_enabled guest_mode_isolation guest_mode_passsword ih.enable kernel.datausage "
+    "l4s.bottleneck.speed l4s.graph_display l4s.public_ip l4s.target maxclient newUX nsd.service "
+    "owe_security pmf provisioning.backup provisioning.disable simcheck.disable twt vendorie "
+    "wifiprofileshare.autohotspot wifisharinglite"
+).split()
+sext_entries = ["vendor.wifi.dualconcurrent.interface u:object_r:exported_wifi_prop:s0 exact string"] + [
+    f"vendor.wifiap.{n} u:object_r:exported_wifi_prop:s0 exact string" for n in sorted(wifi_ap_names)
+]
+sext_txt = sext_pc.read_text(encoding="utf-8")
+sext_add = [e for e in sext_entries if e.split()[0] not in sext_txt]
+if sext_add:
+    sext_pc.write_text(sext_txt.rstrip("\n") + "\n" + "\n".join(sext_add) + "\n", encoding="utf-8")
+PY
     python3 -B "$SRC_DIR/scripts/utils/s10_sepolicy_31_mappings.py" "$WORK_DIR" || return 1
 fi
 

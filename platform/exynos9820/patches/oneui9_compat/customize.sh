@@ -1,0 +1,308 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# shellcheck disable=SC2034
+SKIPUNZIP=1
+
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
+    return 0
+fi
+
+LOG_STEP_IN "- Patching Mali-G76 libui.so and swcodec mapper@2.0/3.0 fallback"
+python3 -B - "$WORK_DIR/system/system" <<'PY' || return 1
+import hashlib
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+sys_dir = Path(sys.argv[1])
+
+def patch_libui(data: bytes, expected_sha: str, sites: list[tuple[str, str, str]], label: str) -> bytes:
+    parsed = [(name, bytes.fromhex(old), bytes.fromhex(new)) for name, old, new in sites]
+    if all(data.count(new) == 1 and data.count(old) == 0 for _, old, new in parsed):
+        print(f"{label}: already patched")
+        return data
+    actual = hashlib.sha256(data).hexdigest()
+    if actual != expected_sha:
+        raise SystemExit(f"{label}: unexpected SHA-256 {actual} (expected {expected_sha})")
+    out = data
+    for name, old, new in parsed:
+        if out.count(old) != 1:
+            raise SystemExit(f"{label}: pattern mismatch at {name}")
+        out = out.replace(old, new, 1)
+    print(f"{label}: patched {len(parsed)} mapper fallback sites")
+    return out
+
+# 1. System 64-bit libui.so
+ui64 = sys_dir / "lib64/libui.so"
+ui64_sites = [
+    ("constructor", "1f8c0071ac03005400028052", "1f8c00711f2003d500028052"),
+    ("inlined_graphic_buffer", "1f8c0071ac05005400028052", "1f8c00711f2003d500028052"),
+    ("preload", "1f8c00716c000054f0a1ff97", "1f8c00711f2003d5f0a1ff97"),
+]
+ui64.write_bytes(patch_libui(
+    ui64.read_bytes(),
+    "466dffbd2087a5a0c18b84717437e7204128af9343a9ec42657ba9839a309d0f",
+    ui64_sites,
+    "system/lib64/libui.so",
+))
+
+# 2. Mainline swcodec APEX libui.so overlay (keeps signed APEX archive intact)
+swcodec_candidates = [
+    sys_dir / "apex/com.google.android.media.swcodec_compressed.apex",
+    sys_dir / "apex/com.android.media.swcodec.capex",
+]
+swcodec_apex = next((p for p in swcodec_candidates if p.is_file()), None)
+if swcodec_apex is None:
+    raise SystemExit("Missing swcodec APEX archive in system/apex")
+
+with tempfile.TemporaryDirectory(prefix="s10-swcodec-") as td:
+    td_path = Path(td)
+    with zipfile.ZipFile(swcodec_apex) as z1:
+        if "original_apex" in z1.namelist():
+            orig = td_path / "original.apex"
+            with z1.open("original_apex") as src, orig.open("wb") as dst:
+                shutil.copyfileobj(src, dst, 4 * 1024 * 1024)
+            apex_zip = orig
+        else:
+            apex_zip = swcodec_apex
+    payload = td_path / "apex_payload.img"
+    with zipfile.ZipFile(apex_zip) as z2, z2.open("apex_payload.img") as src, payload.open("wb") as dst:
+        shutil.copyfileobj(src, dst, 4 * 1024 * 1024)
+    raw_sw_ui = subprocess.check_output(["debugfs", "-R", "cat /lib64/libui.so", str(payload)])
+
+sw_profiles = {
+    "239ac5067f9b2df8e1aa59a156ab2253b168423a36550f515e3b66583461f80c": [
+        ("constructor", "1f8c0071ac03005400028052", "1f8c00711f2003d500028052"),
+        ("inlined_graphic_buffer", "1f8c0071ac05005400028052", "1f8c00711f2003d500028052"),
+        ("preload", "1f8c00716c000054929aff97", "1f8c00711f2003d5929aff97"),
+    ],
+    "1ba2b7348b2235e0cbd604fc6dc4ad587682150585ffe1601b426c9538c94b71": [
+        ("constructor", "1f8c0071ac03005400028052", "1f8c00711f2003d500028052"),
+        ("inlined_graphic_buffer", "1f8c0071ac05005400028052", "1f8c00711f2003d500028052"),
+        ("preload", "1f8c00716c000054149cff97", "1f8c00711f2003d5149cff97"),
+    ],
+}
+sw_sha = hashlib.sha256(raw_sw_ui).hexdigest()
+if sw_sha not in sw_profiles:
+    raise SystemExit(f"Unsupported swcodec libui.so SHA-256: {sw_sha}")
+
+patched_sw_ui = patch_libui(raw_sw_ui, sw_sha, sw_profiles[sw_sha], "swcodec/lib64/libui.so")
+out_dir = sys_dir / "lib64/s10-swcodec"
+out_dir.mkdir(parents=True, exist_ok=True)
+out_lib = out_dir / "libui.so"
+out_lib.write_bytes(patched_sw_ui)
+out_lib.chmod(0o644)
+
+init_rc = sys_dir / "etc/init/hw/init.rc"
+rc_text = init_rc.read_text(encoding="utf-8")
+marker = "    wait_for_prop keystore.module_hash.sent true\n    perform_apex_config\n"
+binding = (
+    "    # Bind patched mapper fallback over signed swcodec APEX libui.so.\n"
+    "    mount none /system/lib64/s10-swcodec/libui.so "
+    "/apex/com.android.media.swcodec/lib64/libui.so bind\n"
+)
+if "/system/lib64/s10-swcodec/libui.so" not in rc_text:
+    if rc_text.count(marker) != 1:
+        raise SystemExit("Unexpected init.rc perform_apex_config marker")
+    init_rc.write_text(rc_text.replace(marker, marker + binding, 1), encoding="utf-8")
+PY
+SET_METADATA "system" "system/lib64/s10-swcodec" 0 0 755 "u:object_r:system_lib_file:s0" || return 1
+SET_METADATA "system" "system/lib64/s10-swcodec/libui.so" 0 0 644 "u:object_r:system_lib_file:s0" || return 1
+SET_PROP "system" "debug.renderengine.backend" "skiaglthreaded"
+SET_PROP "system" "debug.hwui.renderer" "skiagl"
+LOG_STEP_OUT
+
+LOG_STEP_IN "- Configuring /metadata cache bind, ueventd, MediaProvider, and SurfaceFlinger cpuset"
+python3 -B - "$WORK_DIR/system/system" "$WORK_DIR/vendor" <<'PY' || return 1
+import json
+from pathlib import Path
+import sys
+
+sys_dir = Path(sys.argv[1])
+ven_dir = Path(sys.argv[2])
+
+# 1. /metadata -> /cache/oneui9-metadata early-init bind mount & file_contexts aliases
+aconfig_rc = sys_dir / "etc/init/aconfigd.rc"
+rc_text = aconfig_rc.read_text(encoding="utf-8")
+if "/cache/oneui9-metadata" not in rc_text:
+    if rc_text.count("on early-init\n") != 1:
+        raise SystemExit("Unexpected aconfigd.rc on early-init block")
+    init_block = (
+        "on early-init\n"
+        "    # Cache is mounted in first stage on S10.\n"
+        "    mkdir /cache/oneui9-metadata 0755 root system\n"
+        "    mount none /cache/oneui9-metadata /metadata bind\n"
+        "    restorecon_recursive /metadata\n"
+    )
+    aconfig_rc.write_text(rc_text.replace("on early-init\n", init_block, 1), encoding="utf-8")
+
+plat_fc = sys_dir / "etc/selinux/plat_file_contexts"
+fc_text = plat_fc.read_text(encoding="utf-8")
+if "/cache/oneui9-metadata" not in fc_text:
+    aliases = [
+        line.replace("/metadata", "/cache/oneui9-metadata", 1)
+        for line in fc_text.splitlines()
+        if line.startswith("/metadata")
+    ]
+    if not aliases or not any("aconfig_storage_metadata_file" in l for l in aliases):
+        raise SystemExit("Expected /metadata aconfig_storage_metadata_file contexts")
+    plat_fc.write_text(
+        fc_text.rstrip("\n") + "\n\n# S10 metadata backing aliases.\n" + "\n".join(aliases) + "\n",
+        encoding="utf-8",
+    )
+
+# 2. Import legacy /vendor/ueventd.rc (/dev/tzdev TEEGRIS permissions)
+ueventd = sys_dir / "etc/ueventd.rc"
+uev_text = ueventd.read_text(encoding="utf-8")
+marker = "import /vendor/etc/ueventd.rc\n"
+if "import /vendor/ueventd.rc" not in uev_text and (ven_dir / "ueventd.rc").is_file():
+    if uev_text.count(marker) != 1:
+        raise SystemExit("Unexpected system/etc/ueventd.rc import marker")
+    ueventd.write_text(uev_text.replace(marker, marker + "import /vendor/ueventd.rc\n", 1), encoding="utf-8")
+
+# 3. Mainline MediaProvider seapp context fix
+seapp = sys_dir / "etc/selinux/plat_seapp_contexts"
+seapp_text = seapp.read_text(encoding="utf-8")
+for pkg in ("com.android.providers.media.module", "com.android.providers.media.module:*"):
+    old = (
+        f"user=_app seinfo=media isPrivApp=true name={pkg} "
+        "domain=mediaprovider_app type=privapp_data_file levelFrom=all\n"
+    )
+    if old in seapp_text:
+        seapp_text = seapp_text.replace(old, old.replace(" seinfo=media", ""), 1)
+seapp.write_text(seapp_text, encoding="utf-8")
+
+# 4. SurfaceFlinger GPIS /dev/cpuset/sf creation
+sf_rc = sys_dir / "etc/init/surfaceflinger.rc"
+sf_text = sf_rc.read_text(encoding="utf-8")
+if "/dev/cpuset/sf" not in sf_text:
+    sf_block = (
+        "\non init\n"
+        "    mkdir /dev/cpuset/sf 0755 system system\n"
+        "    copy /dev/cpuset/cpus /dev/cpuset/sf/cpus\n"
+        "    copy /dev/cpuset/mems /dev/cpuset/sf/mems\n"
+        "    chown system system /dev/cpuset/sf/cpus\n"
+        "    chmod 0664 /dev/cpuset/sf/cpus\n"
+        "    chown system system /dev/cpuset/sf/tasks\n"
+        "    chmod 0664 /dev/cpuset/sf/tasks\n"
+        "    chown system system /dev/cpuset/sf/cgroup.procs\n"
+        "    chmod 0664 /dev/cpuset/sf/cgroup.procs\n"
+    )
+    sf_rc.write_text(sf_text.rstrip("\n") + "\n" + sf_block, encoding="utf-8")
+
+# 5. Mark unsupported cgroup controllers optional on Linux 4.14
+sys_cgroups = sys_dir / "etc/cgroups.json"
+if sys_cgroups.is_file():
+    available = {"cpuset", "cpu", "cpuacct", "blkio", "memory", "schedtune"}
+    cg_data = json.loads(sys_cgroups.read_text(encoding="utf-8"))
+    for entry in cg_data.get("Cgroups", []):
+        if entry.get("Controller") not in available:
+            entry["Optional"] = True
+    for entry in cg_data.get("Cgroups2", {}).get("Controllers", []):
+        if entry.get("Controller") not in available:
+            entry["Optional"] = True
+    sys_cgroups.write_text(json.dumps(cg_data, indent=2) + "\n", encoding="utf-8")
+
+# 6. Vendor SchedTune cgroups, task_profiles, and init RC for Linux 4.14
+cpu_groups = {
+    "HighEnergySaving": ("background", "background"),
+    "NormalPerformance": ("system", ""),
+    "ServicePerformance": ("system-background", "background"),
+    "HighPerformance": ("foreground", "foreground"),
+    "HighPerformanceWI": ("foreground_window", "foreground"),
+    "SystemServicePerformance": ("foreground", "foreground"),
+    "MaxPerformance": ("top-app", "top-app"),
+    "RealtimePerformance": ("rt", "top-app"),
+}
+sys_profiles = json.loads((sys_dir / "etc/task_profiles.json").read_text(encoding="utf-8"))
+overrides = []
+for name, (cpu, stune) in cpu_groups.items():
+    matches = [p for p in sys_profiles.get("Profiles", []) if p.get("Name") == name]
+    if len(matches) == 1:
+        prof = {
+            "Name": name,
+            "Actions": list(matches[0]["Actions"]) + [
+                {"Name": "JoinCgroup", "Params": {"Controller": "schedtune", "Path": stune}}
+            ],
+        }
+        overrides.append(prof)
+
+(ven_dir / "etc/cgroups.json").write_text(
+    json.dumps({"Cgroups": [{"Controller": "schedtune", "Path": "/dev/stune", "Mode": "0755", "UID": "system", "GID": "system"}]}, indent=2) + "\n",
+    encoding="utf-8",
+)
+(ven_dir / "etc/task_profiles.json").write_text(
+    json.dumps({"Profiles": overrides}, indent=2) + "\n",
+    encoding="utf-8",
+)
+stune_rc = """# Restore legacy HWC1 SchedTune groups before framework services start.
+on init
+    mkdir /dev/stune/foreground 0755 system system
+    mkdir /dev/stune/background 0755 system system
+    mkdir /dev/stune/top-app 0755 system system
+    chown system system /dev/stune/tasks
+    chown system system /dev/stune/cgroup.procs
+    chown system system /dev/stune/foreground/tasks
+    chown system system /dev/stune/foreground/cgroup.procs
+    chown system system /dev/stune/background/tasks
+    chown system system /dev/stune/background/cgroup.procs
+    chown system system /dev/stune/top-app/tasks
+    chown system system /dev/stune/top-app/cgroup.procs
+    write /dev/stune/foreground/schedtune.util_est_en 1
+    write /dev/stune/foreground/schedtune.ontime_en 1
+    write /dev/stune/top-app/schedtune.boost 5
+    write /dev/stune/top-app/schedtune.prefer_idle 1
+    write /dev/stune/top-app/schedtune.prefer_perf 0
+    write /dev/stune/top-app/schedtune.util_est_en 1
+    write /dev/stune/top-app/schedtune.ontime_en 1
+"""
+(ven_dir / "etc/init/00-s10-schedtune.rc").write_text(stune_rc, encoding="utf-8")
+PY
+SET_PROP "system" "external_storage.sdcardfs.enabled" "false"
+SET_METADATA "vendor" "etc/cgroups.json" 0 0 644 "u:object_r:vendor_configs_file:s0" || return 1
+SET_METADATA "vendor" "etc/task_profiles.json" 0 0 644 "u:object_r:vendor_configs_file:s0" || return 1
+SET_METADATA "vendor" "etc/init/00-s10-schedtune.rc" 0 0 644 "u:object_r:vendor_configs_file:s0" || return 1
+
+if [ -e "$WORK_DIR/system/system/bin/lpm" ] && [ -e "$WORK_DIR/system/system/bin/charger" ]; then
+    LOG "- Removing conflicting AOSP /system/bin/charger (keeping Samsung lpm)"
+    DELETE_FROM_WORK_DIR "system" "system/bin/charger"
+fi
+LOG_STEP_OUT
+
+LOG_STEP_IN "- Patching services.jar (tokenless CE unlock & DisplayQuality non-blocking checkService)"
+DECODE_APK "system" "system/framework/services.jar"
+python3 -B - "$APKTOOL_DIR/system/framework/services.jar" <<'PY' || return 1
+from pathlib import Path
+import re
+import sys
+
+svc_dir = Path(sys.argv[1])
+
+# 1. Tokenless CE storage unlock for SDK 37 vold (pass legacy-HAT "!" sentinel, keep p3 CE secret)
+ce_matches = list(svc_dir.glob("smali*/com/android/server/StorageManagerService$StorageManagerInternalImpl.smali"))
+if len(ce_matches) != 1:
+    raise SystemExit(f"Expected 1 StorageManagerInternalImpl.smali, found {len(ce_matches)}")
+ce_path = ce_matches[0]
+ce_text = ce_path.read_text(encoding="utf-8")
+call = "    invoke-interface {v0, p1, p2, p3, v1}, Landroid/os/IVold;->unlockCeStorage(ILjava/lang/String;[BZ)V"
+if 'const-string p2, "!"' not in ce_text:
+    method = re.search(r"^\.method public final unlockCeStorage\(I\[B\[B\)V\n.*?^\.end method$", ce_text, re.M | re.S)
+    if not method or call not in method.group(0) or ce_text.count(call) != 1:
+        raise SystemExit("Unexpected StorageManagerInternalImpl.unlockCeStorage smali")
+    replacement = '    const-string p2, "!"\n\n' + call
+    ce_path.write_text(ce_text.replace(call, replacement, 1), encoding="utf-8")
+    print("Patched StorageManagerInternalImpl.unlockCeStorage with tokenless '!' sentinel")
+
+# 2. Non-blocking DisplayQuality AIDL service check (prevents 66s watchdog stall)
+dq_matches = list(svc_dir.glob("smali*/com/samsung/android/displayquality/SemDisplayQualityAidlClient.smali"))
+for dq_path in dq_matches:
+    dq_text = dq_path.read_text(encoding="utf-8")
+    old = "Landroid/os/ServiceManager;->waitForService(Ljava/lang/String;)Landroid/os/IBinder;"
+    new = "Landroid/os/ServiceManager;->checkService(Ljava/lang/String;)Landroid/os/IBinder;"
+    if old in dq_text:
+        dq_path.write_text(dq_text.replace(old, new), encoding="utf-8")
+        print(f"Patched {dq_path.relative_to(svc_dir)}: waitForService -> checkService")
+PY
+LOG_STEP_OUT

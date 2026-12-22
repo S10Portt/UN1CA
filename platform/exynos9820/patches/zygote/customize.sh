@@ -60,3 +60,32 @@ with tempfile.TemporaryDirectory(prefix="unica-cap-", dir=lib_dir) as td:
     os.replace(cand, target)
 print("Redirected cap_get_bound -> __unica_zygote_cap_get_bound in libcap_rust.dylib.so")
 PY
+
+LOG "- Bounding libzygote.dylib.so capability drop mask to Linux 4.14 (0..37)"
+python3 -B - "$WORK_DIR/system/system/lib64/libzygote.dylib.so" <<'PY' || return 1
+import hashlib
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+data = path.read_bytes()
+before = bytes.fromhex("e9a340b2")  # mov x9, #0x1ffffffffff ((1 << 41) - 1)
+after = bytes.fromhex("e99740b2")   # mov x9, #0x3fffffffff  ((1 << 38) - 1)
+expected_sha = "167d6e02c9f6132c86620579c751260968876c6f0fc8f7305ac04e1d146a9b58"
+
+if data.count(after) >= 1 and data.count(before) == 0:
+    print("libzygote.dylib.so capability mask already bounded")
+    sys.exit(0)
+
+if hashlib.sha256(data).hexdigest() != expected_sha or data.count(before) != 1:
+    raise SystemExit(f"Unexpected libzygote.dylib.so ({hashlib.sha256(data).hexdigest()})")
+
+pos = data.index(before)
+path.write_bytes(data[:pos] + after + data[pos + 4:])
+print(f"Bounded libzygote.dylib.so capability mask at 0x{pos:x} (0..37)")
+PY
+
+if [ -f "$MODPATH/framework.jar/0001-Give-up-on-a-dead-native-app-zygote-after-12s.patch" ]; then
+    APPLY_PATCH "system" "system/framework/framework.jar" \
+        "$MODPATH/framework.jar/0001-Give-up-on-a-dead-native-app-zygote-after-12s.patch"
+fi

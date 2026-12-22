@@ -130,7 +130,10 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "34" ]; then
     PATCHED=true
     APPLY_PATCH "system" "system/framework/framework.jar" \
         "$MODPATH/camera/framework.jar/0001-Backport-legacy-CameraMetadataNative-code.patch"
-    if $TARGET_CAMERA_SUPPORT_MASS_APP_FLAVOR; then
+    if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
+        APPLY_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" \
+            "$MODPATH/camera-37/SamsungCamera.apk/0001-Backport-legacy-Scene-detection-code.patch"
+    elif $TARGET_CAMERA_SUPPORT_MASS_APP_FLAVOR; then
         APPLY_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" \
             "$MODPATH/camera_mass/SamsungCamera.apk/0001-Backport-legacy-Scene-detection-code.patch"
     else
@@ -140,7 +143,10 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "34" ]; then
 fi
 if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
     PATCHED=true
-    if $TARGET_CAMERA_SUPPORT_MASS_APP_FLAVOR; then
+    if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
+        APPLY_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" \
+            "$MODPATH/camera-37/SamsungCamera.apk/0002-Backport-SECOND_PICTURE_CONFIG.patch"
+    elif $TARGET_CAMERA_SUPPORT_MASS_APP_FLAVOR; then
         APPLY_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" \
             "$MODPATH/camera_mass/SamsungCamera.apk/0001-Backport-CONTROL_AVAILABLE_FEATURE_SECOND_PICTURE_CO.patch"
     else
@@ -149,8 +155,8 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
     fi
 fi
 
-# Support legacy Face HAL (pre-API 34)
-if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "34" ]; then
+# Support legacy Face HAL (pre-API 34, SDK < 37)
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt "37" ] && [ "$TARGET_PLATFORM_SDK_VERSION" -lt "34" ]; then
     if [ ! -f "$WORK_DIR/vendor/bin/hw/vendor.samsung.hardware.biometrics.face@3.0-service" ]; then
         PATCHED=true
         APPLY_PATCH "system" "system/framework/services.jar" \
@@ -180,9 +186,9 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "34" ]; then
     fi
 fi
 
-# Support legacy SehLights HAL (pre-API 35)
+# Support legacy SehLights HAL (pre-API 35, SDK < 37)
 # - Check for [lsr wD, wS, #0x18] to determine if the newer HAL is already in place
-if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt "37" ] && [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
     if [ -f "$WORK_DIR/vendor/bin/hw/vendor.samsung.hardware.light-service" ] && \
             ! xxd -p -c 4 "$WORK_DIR/vendor/bin/hw/vendor.samsung.hardware.light-service" | grep -q "1853$"; then
         PATCHED=true
@@ -325,9 +331,14 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
     EXTRACT_KERNEL_IMAGE
     if grep -q "Linux version 4.14" "$TMP_DIR/out/kernel"; then
         PATCHED=true
-        # [b.eq #0xXXXXXX] -> [nop]
         # - android::net::MobileBBController::hotspotOn(const std::string)
-        HEX_PATCH "$WORK_DIR/system/system/bin/netd" "1f01096be0010054" "1f01096b1f2003d5"
+        if xxd -p -c 0 "$WORK_DIR/system/system/bin/netd" | grep -q "1f010a6bc8fcff90"; then
+            HEX_PATCH "$WORK_DIR/system/system/bin/netd" "1f010a6bc8fcff90" "1f040071c8fcff90"
+        elif xxd -p -c 0 "$WORK_DIR/system/system/bin/netd" | grep -q "1f010a6bc8fdfff0"; then
+            HEX_PATCH "$WORK_DIR/system/system/bin/netd" "1f010a6bc8fdfff0" "1f040071c8fdfff0"
+        else
+            HEX_PATCH "$WORK_DIR/system/system/bin/netd" "1f01096be0010054" "1f01096b1f2003d5"
+        fi
         # - android::net::MobileBBController::isMBBPathsPresent()
         HEX_PATCH "$WORK_DIR/system/system/bin/netd" "1f01096b20010054" "1f01096b1f2003d5"
     fi
@@ -483,11 +494,13 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
     if ! find "$WORK_DIR/vendor/etc" -maxdepth 1 -type f -name "media_codecs*.xml" ! -name "*performance*" -exec cat {} + | \
             grep -q -P -z '<MediaCodec\s[^>]*name="c2\.(?!android\.|sec\.)[^"]*"(?:(?!</?MediaCodec[\s>])[\s\S])*?="video/'; then
         PATCHED=true
-        SMALI_PATCH "system" "system/app/MotionPhoto/MotionPhoto.apk" \
-            "smali/com/samsung/android/motionphoto/utils/v2/video/VideoTranscoder.smali" "replace" \
-            'configVideoEncoderParameters(Landroid/media/MediaFormat;Lcom/samsung/android/motionphoto/utils/v2/video/VideoTranscodingTask;)V' \
-            'const p2, 0x7f420888' \
-            'const p2, 0x7f000789'
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt "37" ]; then
+            SMALI_PATCH "system" "system/app/MotionPhoto/MotionPhoto.apk" \
+                "smali/com/samsung/android/motionphoto/utils/v2/video/VideoTranscoder.smali" "replace" \
+                'configVideoEncoderParameters(Landroid/media/MediaFormat;Lcom/samsung/android/motionphoto/utils/v2/video/VideoTranscodingTask;)V' \
+                'const p2, 0x7f420888' \
+                'const p2, 0x7f000789'
+        fi
         SMALI_PATCH "system" "system/app/MotionPhoto/MotionPhoto.apk" \
             "smali/com/samsung/android/sum/core/filter/EncoderFilter.smali" "replace" \
             'configCodec(Lcom/samsung/android/sum/core/message/Message;)V' \
@@ -508,6 +521,12 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
             # Camera module already applies the bounded, whole-input S10 patch.
             python3 -B "$SRC_DIR/unica/patches/camera/s10_stagefright.py" \
                 "$WORK_DIR/system/system/lib64/libstagefright.so" || return 1
+        elif xxd -p -c 0 "$WORK_DIR/system/system/lib64/libstagefright.so" | grep -q "1f090071e04600547a9a40f9"; then
+            HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
+                "1f090071e04600547a9a40f9" "1f0900711f2003d57a9a40f9"
+        elif xxd -p -c 0 "$WORK_DIR/system/system/lib64/libstagefright.so" | grep -q "1f090071204700547a9a40f9"; then
+            HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
+                "1f090071204700547a9a40f9" "1f0900711f2003d57a9a40f9"
         elif xxd -p -c 0 "$WORK_DIR/system/system/lib64/libstagefright.so" | grep -q "70690594205100347a9a40f9"; then
             HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
                 "70690594205100347a9a40f9" "706905941f2003d57a9a40f9"
@@ -533,11 +552,16 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
             'configCodec(Lcom/samsung/android/sum/core/message/Message;)V' \
             'const v4, 0x7f420888' \
             'const v4, 0x7f000789'
+        VEX_COLOR_REGISTER="v3"
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
+            VEX_COLOR_REGISTER="v2"
+        fi
         SMALI_PATCH "system" "system/priv-app/vexfwk_service/vexfwk_service.apk" \
             "smali/com/samsung/android/sum/core/filter/EncoderFilter.smali" "replace" \
             'configCodec(Lcom/samsung/android/sum/core/message/Message;)V' \
-            'const v3, 0x7f420888' \
-            'const v3, 0x7f000789'
+            "const $VEX_COLOR_REGISTER, 0x7f420888" \
+            "const $VEX_COLOR_REGISTER, 0x7f000789"
+        unset VEX_COLOR_REGISTER
     fi
 fi
 
@@ -612,16 +636,21 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "36" ]; then
             "onChange(Z)V" \
             "CLOUDY_WORK_MODE" \
             "1"
+        USB_HANDLER_CLASS="UsbHostRestrictor\$8"
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
+            USB_HANDLER_CLASS="UsbHostRestrictor\$11"
+        fi
         SMALI_PATCH "system" "system/framework/services.jar" \
-            "smali_classes2/com/android/server/usb/UsbHostRestrictor\$8.smali" "replace" \
+            "smali_classes2/com/android/server/usb/$USB_HANDLER_CLASS.smali" "replace" \
             "handleMessage(Landroid/os/Message;)V" \
             "SUNNY_WORK_MODE" \
             "0"
         SMALI_PATCH "system" "system/framework/services.jar" \
-            "smali_classes2/com/android/server/usb/UsbHostRestrictor\$8.smali" "replace" \
+            "smali_classes2/com/android/server/usb/$USB_HANDLER_CLASS.smali" "replace" \
             "handleMessage(Landroid/os/Message;)V" \
             "RAINY_RESTRICT_MODE" \
             "2"
+        unset USB_HANDLER_CLASS
         SMALI_PATCH "system" "system/framework/services.jar" \
             "smali_classes2/com/android/server/usb/UsbService\$Lifecycle.smali" "replace" \
             "onBootPhase(I)V" \
@@ -681,8 +710,14 @@ if ! grep -q "\"version\": \"4\." "$WORK_DIR/vendor/etc/midas/midas_config.json"
     fi
     if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "36" ]; then
         PATCHED=true
-        ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "vendor" \
-            "etc/midas/midas_config.json" 0 0 644 "u:object_r:vendor_configs_file:s0"
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
+            if ! grep -qF "$TARGET_CODENAME" "$WORK_DIR/vendor/etc/midas/midas_config.json"; then
+                EVAL "sed -i 's/a73xq/$TARGET_CODENAME/g' \"$WORK_DIR/vendor/etc/midas/midas_config.json\""
+            fi
+        else
+            ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "vendor" \
+                "etc/midas/midas_config.json" 0 0 644 "u:object_r:vendor_configs_file:s0"
+        fi
     fi
 fi
 

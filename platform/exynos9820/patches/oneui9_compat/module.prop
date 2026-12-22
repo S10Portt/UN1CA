@@ -1,0 +1,3 @@
+NAME=Exynos 9820 One UI 9.0 / Android 17 Compatibility
+AUTHOR=UN1CA
+DESCRIPTION=Mali-G76 libui/swcodec mapper fallback, /metadata cache bind, ueventd, MediaProvider, SchedTune, DisplayQuality, and tokenless CE unlock.
