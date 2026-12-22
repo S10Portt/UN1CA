@@ -2,23 +2,21 @@ Subject: [PATCH] Reapply S10 initial charging after MTP is ready
 
 --- a/smali_classes2/com/android/server/usb/UsbDeviceManager.smali
 +++ b/smali_classes2/com/android/server/usb/UsbDeviceManager.smali
-@@ -775,6 +775,35 @@
+@@ -1052,6 +1052,33 @@
  
-     move-result v2
+     move-result v0
  
 +    # The boot-time MTP bind may predate nativeOpenControl(). Reapply the
 +    # initial charging configuration once its control descriptor is ready.
-+    iget-object v4, v1, Lcom/android/server/usb/UsbDeviceManager$UsbHandlerLegacy;->mCurrentFunctionsStr:Ljava/lang/String;
-+
 +    const-string v5, "sec_charging"
 +
-+    invoke-virtual {v5, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    invoke-virtual {v5, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 +
-+    move-result v4
++    move-result v5
 +
-+    if-eqz v4, :s10_usb_initial_applied
++    if-eqz v5, :s10_usb_initial_applied
 +
-+    iget-object v4, v3, Lcom/android/server/usb/UsbDeviceManager;->mControlFds:Ljava/util/HashMap;
++    iget-object v2, v4, Lcom/android/server/usb/UsbDeviceManager;->mControlFds:Ljava/util/HashMap;
 +
 +    const-wide/16 v5, 0x4
 +
@@ -26,15 +24,15 @@ Subject: [PATCH] Reapply S10 initial charging after MTP is ready
 +
 +    move-result-object v5
 +
-+    invoke-virtual {v4, v5}, Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
++    invoke-virtual {v2, v5}, Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
 +
-+    move-result-object v4
++    move-result-object v2
 +
-+    if-eqz v4, :s10_usb_initial_applied
++    if-eqz v2, :s10_usb_initial_applied
 +
-+    const/4 v2, 0x0
++    const/4 v0, 0x0
 +
 +    :s10_usb_initial_applied
-     iput-boolean v2, v1, Lcom/android/server/usb/UsbDeviceManager$UsbHandler;->mCurrentFunctionsApplied:Z
+     iput-boolean v0, v1, Lcom/android/server/usb/UsbDeviceManager$UsbHandler;->mCurrentFunctionsApplied:Z
  
      goto :goto_6
