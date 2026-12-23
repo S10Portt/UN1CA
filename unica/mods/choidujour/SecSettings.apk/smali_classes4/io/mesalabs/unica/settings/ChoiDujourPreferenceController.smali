@@ -92,21 +92,36 @@
 .end method
 
 .method public getSummary()Ljava/lang/CharSequence;
-    .locals 3
+    .locals 4
 
     iget-object v0, p0, Lcom/android/settingslib/core/AbstractPreferenceController;->mContext:Landroid/content/Context;
 
-    new-instance v1, Lcom/samsung/android/settings/homepage/TopLevelSoftwareUpdatePreferenceController;
+    invoke-virtual {v0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
-    const-string v2, "top_level_software_update"
+    move-result-object v1
 
-    invoke-direct {v1, v0, v2}, Lcom/samsung/android/settings/homepage/TopLevelSoftwareUpdatePreferenceController;-><init>(Landroid/content/Context;Ljava/lang/String;)V
+    const-string v2, "sec_download_and_install"
 
-    invoke-virtual {v1}, Lcom/samsung/android/settings/homepage/TopLevelSoftwareUpdatePreferenceController;->getSummary()Ljava/lang/CharSequence;
+    const-string v3, "string"
 
-    move-result-object p0
+    const-string p0, "com.android.settings"
 
-    return-object p0
+    invoke-virtual {v1, v2, v3, p0}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+
+    move-result v1
+
+    if-eqz v1, :empty
+
+    invoke-virtual {v0, v1}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+
+    :empty
+    const-string v0, ""
+
+    return-object v0
 .end method
 
 .method public bridge synthetic getValue()Lcom/samsung/android/settings/cube/ControlValue;
