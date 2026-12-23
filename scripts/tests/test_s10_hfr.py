@@ -73,7 +73,10 @@ P
         block=self.block('# SEC_PRODUCT_FEATURE_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE_NS',
                          '# SEC_PRODUCT_FEATURE_LCD_SUPPORT_MDNIE_HW')
         self.assertIn('SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE_NS" --delete', block)
-        self.assertNotIn('LOG_MISSING_PATCHES "SOURCE_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE_NS"\n                "TARGET', block)
+        sdk37_start = block.index('if [ "$SOURCE_PLATFORM_SDK_VERSION" = "37" ]; then')
+        sdk37_end = block.index('\nelse\n    if [[ "$SOURCE_LCD_CONFIG_HFR_SUPPORTED_REFRESH_RATE_NS"', sdk37_start)
+        sdk37_branch = block[sdk37_start:sdk37_end]
+        self.assertNotIn('LOG_MISSING_PATCHES', sdk37_branch)
         with tempfile.TemporaryDirectory() as temp:
             log=Path(temp)/'log'
             script='''set -e

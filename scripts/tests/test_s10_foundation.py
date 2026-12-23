@@ -153,8 +153,13 @@ source "$1"
         self.assertEqual(module.transform(intermediate), after)
         self.assertEqual(module.transform(after), after)
         legacy = (ROOT / 'unica/patches/legacy/customize.sh').read_text()
-        self.assertNotIn('1f090071e04600547a9a40f9', legacy)
-        self.assertIn('s10_stagefright.py', legacy)
+        stage = legacy.index('s10_stagefright.py')
+        start = legacy.rindex('if [[ "$TARGET_CODENAME" == "beyond1lte" ]]; then', 0, stage)
+        fallback = legacy.index('elif xxd', stage)
+        s10_branch = legacy[start:fallback]
+        self.assertIn('s10_stagefright.py', s10_branch)
+        self.assertNotIn('HEX_PATCH', s10_branch)
+        self.assertIn('1f090071e04600547a9a40f9', legacy[fallback:])
         finalize = (ROOT / 'scripts/internal/finalize_s10.sh').read_text()
         self.assertNotIn('SOURCE_PLATFORM_SDK_VERSION', finalize)
 

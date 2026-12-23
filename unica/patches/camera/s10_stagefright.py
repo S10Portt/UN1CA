@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Apply S10 encoder caller workarounds and a bounded process-name read to exactly GZH3 libstagefright.
+"""Apply S10 encoder caller workarounds and a bounded process-name read to pinned GZH3/S26 libstagefright.
 
-This is a
-compatibility policy, not proof of encoder feature support or runtime safety.
+This is a compatibility policy, not proof of encoder feature support or runtime safety.
 """
 import hashlib
 import os
@@ -33,7 +32,7 @@ S26_CHANGES = (
     (0xec1c0, bytes.fromhex('00470034'), bytes.fromhex('1f2003d5')),
     (0xefcec, bytes.fromhex('02408052'), bytes.fromhex('c21f8052')),
 )
-# Former legacy/customize.sh HEX_PATCH(0xec1c8): cmp w0, #9; b.eq ...
+# Former legacy/customize.sh HEX_PATCH(0xec1c8 pattern -> 0xec1cc branch): cmp w0, #9; b.eq ...
 S26_LEGACY_CHANGE = (0xec1cc, bytes.fromhex('e0460054'), bytes.fromhex('1f2003d5'))
 
 
