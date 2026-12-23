@@ -1,0 +1,4 @@
+id=uicc_kor_compat
+name=Korean SIM UICC compatibility (One UI 9)
+author=MinsOS, UN1CA
+description=Guards short KOR USIM perso responses from legacy RIL and treats unknown UICC apps enablement state as enabled for mobile data.

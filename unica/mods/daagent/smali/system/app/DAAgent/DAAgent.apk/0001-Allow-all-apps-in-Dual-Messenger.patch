@@ -1,34 +1,17 @@
-From 1914932a2439b9ad762bef86b94896f4375e0c40 Mon Sep 17 00:00:00 2001
+From 11c51efcba203bafd39408087533d474625890dc Mon Sep 17 00:00:00 2001
 From: David Arsene <80218600+DavidArsene@users.noreply.github.com>
-Date: Fri, 17 Oct 2025 10:45:02 +0200
+Date: Tue, 3 Nov 2026 16:09:57 +0800
 Subject: [PATCH] Allow all apps in Dual Messenger
 
 ---
- AndroidManifest.xml                           |   5 +
- .../da/daagent/provider/DualAppProvider.smali |  60 ++----
+ .../da/daagent/provider/DualAppProvider.smali |  33 ----
  .../da/daagent/provider/WhiteListApps.smali   | 179 +++++++-----------
- .../receiver/DualAppIntentReceiver.smali      |  35 +++-
+ .../receiver/DualAppIntentReceiver.smali      |  22 ++-
  .../android/da/daagent/utils/DAUtility.smali  |  50 +----
- 5 files changed, 123 insertions(+), 206 deletions(-)
+ 4 files changed, 98 insertions(+), 186 deletions(-)
 
-diff --git a/AndroidManifest.xml b/AndroidManifest.xml
-index c1f7a87e..6b8e01bf 100644
---- a/AndroidManifest.xml
-+++ b/AndroidManifest.xml
-@@ -59,6 +59,11 @@
-                 <action android:name="android.intent.action.LOCALE_CHANGED"/>
-                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
-             </intent-filter>
-+            <intent-filter android:priority="1000">
-+                <action android:name="android.intent.action.PACKAGE_ADDED"/>
-+                <action android:name="android.intent.action.PACKAGE_REMOVED"/>
-+                <data android:scheme="package"/>
-+            </intent-filter>
-         </receiver>
-         <receiver android:enabled="true" android:exported="true" android:name="com.samsung.android.da.daagent.receiver.DualAppBackupAndRestoreReceiver" android:permission="com.wssnps.permission.COM_WSSNPS">
-             <intent-filter android:priority="1000">
 diff --git a/smali/com/samsung/android/da/daagent/provider/DualAppProvider.smali b/smali/com/samsung/android/da/daagent/provider/DualAppProvider.smali
-index 57e10d68..9c6fa69a 100644
+index 690d572..7ec4133 100644
 --- a/smali/com/samsung/android/da/daagent/provider/DualAppProvider.smali
 +++ b/smali/com/samsung/android/da/daagent/provider/DualAppProvider.smali
 @@ -519,39 +519,6 @@
@@ -72,10 +55,10 @@ index 57e10d68..9c6fa69a 100644
  
      :goto_a
 diff --git a/smali/com/samsung/android/da/daagent/provider/WhiteListApps.smali b/smali/com/samsung/android/da/daagent/provider/WhiteListApps.smali
-index ee085ab4..d0abbadf 100644
+index 6ebc52a..579323b 100644
 --- a/smali/com/samsung/android/da/daagent/provider/WhiteListApps.smali
 +++ b/smali/com/samsung/android/da/daagent/provider/WhiteListApps.smali
-@@ -4,178 +4,131 @@
+@@ -4,178 +4,135 @@
  
  
  # static fields
@@ -184,12 +167,16 @@ index ee085ab4..d0abbadf 100644
 +    move-result v2
  
 -    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
++    sget v3, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->sAppsListCount:I
  
 -    move-result-object v14
++    if-ne v2, v3, :cond_0
  
 -    const-string v0, "Y29tLmljcS5tb2JpbGUuY2xpZW50"
++    return-void
  
 -    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
++    :cond_0
 +    sput v2, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->sAppsListCount:I
  
 -    move-result-object v15
@@ -319,10 +306,10 @@ index ee085ab4..d0abbadf 100644
 +    return-void
  .end method
 diff --git a/smali/com/samsung/android/da/daagent/receiver/DualAppIntentReceiver.smali b/smali/com/samsung/android/da/daagent/receiver/DualAppIntentReceiver.smali
-index 9a86cfb9..d447f08c 100644
+index a88692b..e32099b 100644
 --- a/smali/com/samsung/android/da/daagent/receiver/DualAppIntentReceiver.smali
 +++ b/smali/com/samsung/android/da/daagent/receiver/DualAppIntentReceiver.smali
-@@ -328,6 +328,8 @@
+@@ -329,6 +329,8 @@
  
      if-eqz v0, :cond_17
  
@@ -331,20 +318,21 @@ index 9a86cfb9..d447f08c 100644
      invoke-static {v2}, Lcom/samsung/android/da/daagent/service/SendSaLogService;->schedule(Landroid/content/Context;)V
  
      invoke-static {}, Lcom/samsung/android/da/daagent/utils/DAUtility;->getDualAppProfileId()I
-@@ -747,6 +749,4 @@
+@@ -745,8 +747,6 @@
+     invoke-virtual {v0, v7, v1}, Lcom/samsung/android/da/daagent/provider/DualAppDBHelper;->writeDaLog(Ljava/lang/String;Ljava/lang/String;)V
+ 
      :cond_13
 -    invoke-static {v2}, Lcom/samsung/android/da/daagent/utils/DAUtility;->updateWhitelistAppsInSystemServer(Landroid/content/Context;)V
 -
      new-instance v1, Landroid/os/Bundle;
  
      invoke-direct {v1}, Landroid/os/Bundle;-><init>()V
-@@ -1304,8 +1304,26 @@
+@@ -1305,8 +1305,26 @@
  
      move-result v0
  
--    if-eqz v0, :cond_24
 +    if-nez v0, :dual_app_update_whitelist
- 
++
 +    const-string v0, "android.intent.action.PACKAGE_ADDED"
 +
 +    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -359,18 +347,18 @@ index 9a86cfb9..d447f08c 100644
 +
 +    move-result v0
 +
-+    if-eqz v0, :cond_24
-+
+     if-eqz v0, :cond_24
+ 
 +    :dual_app_update_whitelist
 +
      invoke-static {v2}, Lcom/samsung/android/da/daagent/utils/DAUtility;->updateWhitelistAppsInSystemServer(Landroid/content/Context;)V
  
      :cond_24
 diff --git a/smali/com/samsung/android/da/daagent/utils/DAUtility.smali b/smali/com/samsung/android/da/daagent/utils/DAUtility.smali
-index 4dc37aac..2602c907 100644
+index e128245..609ed4a 100644
 --- a/smali/com/samsung/android/da/daagent/utils/DAUtility.smali
 +++ b/smali/com/samsung/android/da/daagent/utils/DAUtility.smali
-@@ -1947,50 +1947,20 @@
+@@ -1841,50 +1841,20 @@
  
      invoke-direct {v1}, Ljava/util/HashMap;-><init>()V
  
@@ -425,7 +413,7 @@ index 4dc37aac..2602c907 100644
  
      aget-object v7, v2, v5
  
-@@ -2003,7 +1973,7 @@
+@@ -1897,7 +1867,7 @@
      :try_end_0
      .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
  
@@ -434,7 +422,7 @@ index 4dc37aac..2602c907 100644
  
      :catch_0
      move-exception v7
-@@ -2018,12 +1988,12 @@
+@@ -1912,12 +1882,12 @@
  
      invoke-virtual {v7}, Ljava/lang/Exception;->printStackTrace()V
  
@@ -450,7 +438,7 @@ index 4dc37aac..2602c907 100644
      const-string v2, "command"
  
      const-string v3, "updateWhitelistPkgs"
-@@ -2060,7 +2030,7 @@
+@@ -1954,7 +1924,7 @@
  
      move-result-object p0
  
@@ -459,7 +447,7 @@ index 4dc37aac..2602c907 100644
  
      const-string v0, "result_code"
  
-@@ -2094,6 +2064,6 @@
+@@ -1988,6 +1958,6 @@
  
      invoke-static {v6, p0}, Lcom/samsung/android/da/daagent/fwwrapper/LogWrapper;->d(Ljava/lang/String;Ljava/lang/String;)V
  
@@ -468,5 +456,5 @@ index 4dc37aac..2602c907 100644
      return-void
  .end method
 -- 
-2.51.1
+2.54.0
 

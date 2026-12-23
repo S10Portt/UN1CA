@@ -1,0 +1,6 @@
+id=call_screening
+name=Allow the call screening audio mode
+version=v1
+versionCode=1
+author=MinsOS, ssch71
+description=AudioService refuses MODE_CALL_SCREENING unless the vendor audio policy sets call_screen_mode_supported, which the S20 generation never did although its HAL knows the mode.

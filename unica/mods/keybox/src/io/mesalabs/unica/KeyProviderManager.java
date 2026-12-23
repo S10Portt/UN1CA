@@ -42,6 +42,8 @@ public final class KeyProviderManager {
 
     public static boolean isKeyboxAvailable() {
         if (!SemSystemProperties.getBoolean("persist.sys.unica.keybox", false)) return false;
+        // Secure Wi-Fi (com.samsung.android.fast) requires real keystore2 SAK attestation.
+        if ("com.samsung.android.fast".equals(ActivityThread.currentPackageName())) return false;
         return getProvider().hasKeybox();
     }
 
