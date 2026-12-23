@@ -11,6 +11,9 @@ BLOCK_END = "; UN1CA-S10: end restored 31.0 vendor type mappings"
 EXTRA_START = "; UN1CA-S10: targeted multiclientd, tethering, and remotedisplay rules"
 EXTRA_END = "; UN1CA-S10: end targeted multiclientd, tethering, and remotedisplay rules"
 
+POWER_SOUND_START = "; UN1CA-S10: samsungpowersoundplay audio service find"
+POWER_SOUND_END = "; UN1CA-S10: end samsungpowersoundplay audio service find"
+
 MULTICLIENTD_CLIENTS = (
     "at_distributor", "cameraserver", "connfwexe", "eris", "filtered_untrusted_app",
     "oneseg_mw", "platform_app", "radio", "rsudaemon", "sec_system_init_shell",
@@ -50,6 +53,9 @@ TETHERING_RULES = (
     "(allow hal_wifi_hostapd_default vendor_wifi_prop (file (read getattr map open)))",
     "(allow vendor_init exported_wifi_prop_31_0 (file (read getattr map open)))",
     "(allow vendor_init exported_wifi_prop_31_0 (property_service (set)))",
+)
+POWER_SOUND_RULES = (
+    "(allow samsungpowersoundplay_31_0 audio_service_31_0 (service_manager (find)))",
 )
 _VOLD_CONFLICT_PREFIX = "(allow remotedisplay media_rw_data_file_31_0 (dir "
 
@@ -118,6 +124,7 @@ def apply(work_dir: Path) -> None:
 
     base = strip_block(vendor_cil.read_text(encoding="utf-8"), BLOCK_START, BLOCK_END)
     base = strip_block(base, EXTRA_START, EXTRA_END)
+    base = strip_block(base, POWER_SOUND_START, POWER_SOUND_END)
 
     plat_types = set()
     has_hal_allocator = False
@@ -134,6 +141,7 @@ def apply(work_dir: Path) -> None:
 
     declared_31 = set()
     already_mapped = set(TYPEATTRSET_31_RE.findall(base))
+    pub_versioned = ""
     for p in (
         sys_dir / "etc/selinux/mapping/31.0.cil",
         sys_dir / "etc/selinux/mapping/31.0.compat.cil",
@@ -143,6 +151,8 @@ def apply(work_dir: Path) -> None:
     ):
         if p.is_file():
             txt = p.read_text(encoding="utf-8")
+            if p == ven_dir / "etc/selinux/plat_pub_versioned.cil":
+                pub_versioned = txt
             declared_31.update(TYPEATTR_31_RE.findall(txt))
             already_mapped.update(TYPEATTRSET_31_RE.findall(txt))
             if "(typeattribute hal_allocator_client)" in txt:
@@ -169,11 +179,19 @@ def apply(work_dir: Path) -> None:
     if extra_lines:
         out += "\n".join([EXTRA_START, *extra_lines, EXTRA_END]) + "\n"
 
+    has_power_sound = (
+        "(typeattribute samsungpowersoundplay_31_0)" in pub_versioned
+        and "(typeattribute audio_service_31_0)" in pub_versioned
+    )
+    if has_power_sound:
+        out += "\n".join([POWER_SOUND_START, *POWER_SOUND_RULES, POWER_SOUND_END]) + "\n"
+
     vendor_cil.write_text(out, encoding="utf-8")
     print(
         f"S10 SELinux 31.0: restored {len(accepted)} vendor type mappings, "
         f"{len(MULTICLIENTD_RULES) if 'multiclientd' in plat_types else 0} multiclientd, "
-        f"{len(TETHERING_RULES)} tethering, and {len(rd_rules)} remotedisplay rules"
+        f"{len(TETHERING_RULES)} tethering, {len(rd_rules)} remotedisplay, and "
+        f"{len(POWER_SOUND_RULES) if has_power_sound else 0} power sound rules"
     )
 
 

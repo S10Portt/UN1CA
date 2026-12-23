@@ -1,0 +1,2 @@
+# S26 SurfaceFlinger reads ro.sf.lcd_density; replace the legacy S10 420 value.
+ro.sf.lcd_density=560

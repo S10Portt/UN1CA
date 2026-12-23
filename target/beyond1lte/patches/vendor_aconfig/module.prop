@@ -1,0 +1,4 @@
+id=vendor_aconfig
+name=Galaxy S10 vendor aconfig storage
+author=UN1CA contributors
+description=Copies S26 vendor aconfig storage files so aconfigd-system can initialize vendor flags.

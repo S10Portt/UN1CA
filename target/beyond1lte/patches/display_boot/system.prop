@@ -1,0 +1,2 @@
+# Keep WMS from applying its 75% dynamic-resolution fallback at boot.
+ro.config.size_override=1440,3040

@@ -1,0 +1,4 @@
+id=display_boot
+name=Galaxy S10 native display boot
+author=UN1CA contributors
+description=Pins native WQHD density and size override so One UI 9 WMS does not force 75% resolution at boot.
