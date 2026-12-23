@@ -15,42 +15,126 @@
 
 
 # instance fields
-.field public final canary:Z
+.field public final defaultCodename:Ljava/lang/String;
 
-.field public final devices:Ljava/util/List;
+.field public final defaultInitialSdk:Ljava/lang/String;
+
+.field public final generationOrder:Ljava/util/List;
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "Ljava/util/List<",
-            "Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Device;",
+            "Ljava/lang/String;",
             ">;"
         }
     .end annotation
 .end field
 
-.field public final key:Ljava/lang/String;
+.field public final initialSdk:Ljava/util/Map;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/Map<",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
+.end field
+
+.field public final models:Ljava/util/Map;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/Map<",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
+.end field
+
+.field public final pickerOrder:Ljava/util/List;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
+.end field
+
+.field public final profiles:Ljava/util/List;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/List<",
+            "Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;",
+            ">;"
+        }
+    .end annotation
+.end field
 
 
 # direct methods
-.method public constructor <init>(ZLjava/util/List;Ljava/lang/String;)V
+.method constructor <init>(Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;)V
     .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
-            "(Z",
+            "(",
             "Ljava/util/List<",
-            "Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Device;",
+            "Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;",
             ">;",
             "Ljava/lang/String;",
-            ")V"
+            "Ljava/lang/String;",
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;",
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;",
+            "Ljava/util/Map<",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            ">;",
+            "Ljava/util/Map<",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            ">;)V"
         }
     .end annotation
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    iput-boolean p1, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->canary:Z
+    invoke-static {p1}, Ljava/util/Collections;->unmodifiableList(Ljava/util/List;)Ljava/util/List;
 
-    iput-object p2, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->devices:Ljava/util/List;
+    move-result-object p1
 
-    iput-object p3, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->key:Ljava/lang/String;
+    iput-object p1, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->profiles:Ljava/util/List;
+
+    iput-object p2, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->defaultCodename:Ljava/lang/String;
+
+    iput-object p3, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->defaultInitialSdk:Ljava/lang/String;
+
+    invoke-static {p4}, Ljava/util/Collections;->unmodifiableList(Ljava/util/List;)Ljava/util/List;
+
+    move-result-object p1
+
+    iput-object p1, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->generationOrder:Ljava/util/List;
+
+    invoke-static {p5}, Ljava/util/Collections;->unmodifiableList(Ljava/util/List;)Ljava/util/List;
+
+    move-result-object p1
+
+    iput-object p1, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->pickerOrder:Ljava/util/List;
+
+    invoke-static {p6}, Ljava/util/Collections;->unmodifiableMap(Ljava/util/Map;)Ljava/util/Map;
+
+    move-result-object p1
+
+    iput-object p1, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->models:Ljava/util/Map;
+
+    invoke-static {p7}, Ljava/util/Collections;->unmodifiableMap(Ljava/util/Map;)Ljava/util/Map;
+
+    move-result-object p1
+
+    iput-object p1, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->initialSdk:Ljava/util/Map;
 
     return-void
 .end method

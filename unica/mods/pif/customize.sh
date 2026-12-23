@@ -58,6 +58,24 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
         "8ede00941f2003d5212a0010e2030191ff7f04a9ff2b00f98cde0094" \
         "8ede0094201400b4212a0010e2030191ff7f04a9ff2b00f98cde0094" \
         > /dev/null
+else
+    # Android 17 ProcessList passes bindOverrideSysprops as the third boolean in
+    # Process.start(...). Enable it only for DroidGuard so zygote reloads the
+    # ro.appcompat_override.* properties for that process.
+    SMALI_PATCH "system" "system/framework/services.jar" \
+        "smali/com/android/server/am/ProcessList.smali" "replace" \
+        'startProcess(Lcom/android/server/am/HostingRecord;Lcom/android/server/am/ProcessRecord;I[IIIILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)Landroid/os/Process$ProcessStartResult;' \
+        'const/16 v26, 0x0' \
+        '    invoke-static {v4}, Lio/mesalabs/unica/PlayIntegrityHooks;->shouldOverrideSysprops(Ljava/lang/String;)Z\n\n    move-result v26' \
+        > /dev/null
+
+    # Zygote's BindMountSyspropOverride already reloads the property area and
+    # Build constants with the Android 17 override logic. Skip MountInitOverride
+    # (/system/etc/init tmpfs mount), which fails SELinux on user builds.
+    HEX_PATCH "$WORK_DIR/system/system/lib64/libandroid_runtime.so" \
+        "e023409100800a912b0d0094680240f9e00313aa081540f900013fd6e5fdff17" \
+        "e023409100800a911f2003d5680240f9e00313aa081540f900013fd6e5fdff17" \
+        > /dev/null
 fi
 
 if [ ! -f "$APKTOOL_DIR/system/framework/framework.jar/smali_classes6/io/mesalabs/unica/KeyboxImitationHooks.smali" ]; then

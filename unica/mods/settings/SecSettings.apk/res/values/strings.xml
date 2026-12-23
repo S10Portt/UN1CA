@@ -57,7 +57,7 @@
     <string name="unica_pif_toast_fetching_devices">Fetching Pixel device list…</string>
     <string name="unica_pif_toast_up_to_date">"You're running the latest version."</string>
     <string name="unica_pif_toast_updated">Update completed successfully.</string>
-    <string name="unica_pif_update_title">Fetch Pixel Beta / Canary profile</string>
+    <string name="unica_pif_update_title">Fetch Pixel fingerprint profile</string>
     <string name="unica_pif_wipe_confirm">Clear data</string>
     <string name="unica_pif_wipe_done">Play Store data cleared.</string>
     <string name="unica_pif_wipe_playstore_message">Applying this fingerprint works best with a fresh Play Store session. Clear Play Store app data now? This signs you out and clears its local cache and download queue.</string>

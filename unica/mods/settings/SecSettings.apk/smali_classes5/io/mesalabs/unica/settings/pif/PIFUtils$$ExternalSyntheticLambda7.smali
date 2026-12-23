@@ -7,36 +7,28 @@
 
 
 # instance fields
-.field public final synthetic f$0:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher;
+.field public final synthetic f$0:Landroid/content/Context;
 
-.field public final synthetic f$1:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;
+.field public final synthetic f$1:Landroidx/preference/Preference;
 
-.field public final synthetic f$2:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Device;
+.field public final synthetic f$2:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher;
 
-.field public final synthetic f$3:Landroid/os/Handler;
-
-.field public final synthetic f$4:Landroid/content/Context;
-
-.field public final synthetic f$5:Landroidx/preference/Preference;
+.field public final synthetic f$3:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;
 
 
 # direct methods
-.method public synthetic constructor <init>(Lio/mesalabs/unica/settings/pif/PixelBetaFetcher;Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Device;Landroid/os/Handler;Landroid/content/Context;Landroidx/preference/Preference;)V
+.method public synthetic constructor <init>(Landroid/content/Context;Landroidx/preference/Preference;Lio/mesalabs/unica/settings/pif/PixelBetaFetcher;Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;)V
     .locals 0
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    iput-object p1, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$0:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher;
+    iput-object p1, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$0:Landroid/content/Context;
 
-    iput-object p2, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$1:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;
+    iput-object p2, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$1:Landroidx/preference/Preference;
 
-    iput-object p3, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$2:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Device;
+    iput-object p3, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$2:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher;
 
-    iput-object p4, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$3:Landroid/os/Handler;
-
-    iput-object p5, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$4:Landroid/content/Context;
-
-    iput-object p6, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$5:Landroidx/preference/Preference;
+    iput-object p4, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$3:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;
 
     return-void
 .end method
@@ -44,21 +36,17 @@
 
 # virtual methods
 .method public final run()V
-    .locals 6
+    .locals 4
 
-    iget-object v0, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$0:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher;
+    iget-object v0, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$0:Landroid/content/Context;
 
-    iget-object v1, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$1:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;
+    iget-object v1, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$1:Landroidx/preference/Preference;
 
-    iget-object v2, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$2:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Device;
+    iget-object v2, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$2:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher;
 
-    iget-object v3, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$3:Landroid/os/Handler;
+    iget-object v3, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$3:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;
 
-    iget-object v4, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$4:Landroid/content/Context;
-
-    iget-object v5, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;->f$5:Landroidx/preference/Preference;
-
-    invoke-static/range {v0 .. v5}, Lio/mesalabs/unica/settings/pif/PIFUtils;->lambda$downloadAndApply$8(Lio/mesalabs/unica/settings/pif/PixelBetaFetcher;Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Device;Landroid/os/Handler;Landroid/content/Context;Landroidx/preference/Preference;)V
+    invoke-static {v0, v1, v2, v3}, Lio/mesalabs/unica/settings/pif/PIFUtils;->lambda$discoverDevices$1(Landroid/content/Context;Landroidx/preference/Preference;Lio/mesalabs/unica/settings/pif/PixelBetaFetcher;Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;)V
 
     return-void
 .end method

@@ -780,15 +780,13 @@ new file mode 100644
 index 00000000..11111111
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/PlayIntegrityHooks.smali
-@@ -0,0 +1,2456 @@
+@@ -0,0 +1,2482 @@
 +.class public final Lio/mesalabs/unica/PlayIntegrityHooks;
 +.super Ljava/lang/Object;
 +.source "PlayIntegrityHooks.java"
 +
 +
 +# static fields
-+.field private static final APPCOMPAT_OVERRIDE_PROP_INFO:Ljava/lang/String; = "/dev/__properties__/appcompat_override/property_info"
-+
 +.field private static final DEBUG:Z = false
 +
 +.field private static final GMS_ADD_ACCOUNT_ACTIVITY:Landroid/content/ComponentName;
@@ -2897,49 +2895,77 @@ index 00000000..11111111
 +.end method
 +
 +.method public static shouldOverrideSysprops(Ljava/lang/String;)Z
-+    .locals 2
++    .locals 3
 +
-+    const-string v0, "com.google.android.gms.unstable"
++    const-string v0, "null"
 +
-+    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    const-string v1, "com.google.android.gms.unstable"
++
++    invoke-virtual {v1, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 +
 +    move-result p0
 +
-+    const/4 v0, 0x0
++    const/4 v1, 0x0
 +
-+    if-nez p0, :cond_a
++    if-nez p0, :cond_c
 +
-+    return v0
++    return v1
 +
-+    :cond_a
++    :cond_c
 +    invoke-static {}, Lio/mesalabs/unica/PlayIntegrityHooks;->isPIFEnabled()Z
 +
 +    move-result p0
 +
-+    if-nez p0, :cond_11
++    if-nez p0, :cond_13
 +
-+    return v0
++    return v1
 +
-+    :cond_11
-+    :try_start_11
-+    new-instance p0, Ljava/io/File;
++    :cond_13
++    :try_start_13
++    const-string p0, "persist.sys.pif.fingerprint"
 +
-+    const-string v1, "/dev/__properties__/appcompat_override/property_info"
++    invoke-static {p0, v0}, Landroid/os/SemSystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 +
-+    invoke-direct {p0, v1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
++    move-result-object p0
 +
-+    invoke-virtual {p0}, Ljava/io/File;->isFile()Z
++    if-eqz p0, :cond_31
++
++    invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
++
++    move-result-object v2
++
++    invoke-virtual {v2}, Ljava/lang/String;->isEmpty()Z
++
++    move-result v2
++
++    if-nez v2, :cond_31
++
++    invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
++
++    move-result-object p0
++
++    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 +
 +    move-result p0
-+    :try_end_1c
-+    .catchall {:try_start_11 .. :try_end_1c} :catchall_1d
++    :try_end_2d
++    .catchall {:try_start_13 .. :try_end_2d} :catchall_33
 +
-+    return p0
++    if-nez p0, :cond_31
 +
-+    :catchall_1d
++    const/4 v1, 0x1
++
++    goto :goto_32
++
++    :cond_31
++    nop
++
++    :goto_32
++    return v1
++
++    :catchall_33
 +    move-exception p0
 +
-+    return v0
++    return v1
 +.end method
 +
 +.method private static shouldTryToCertifyDevice()Z

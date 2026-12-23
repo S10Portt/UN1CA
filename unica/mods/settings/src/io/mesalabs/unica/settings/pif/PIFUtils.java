@@ -138,30 +138,37 @@ public final class PIFUtils {
 
     public static void updatePIF(Context context, Preference togglePref) {
         if (!isUiContextAlive(context)) return;
-        String[] channels = {
-                getStringRes(context, "unica_pif_channel_beta"),
-                getStringRes(context, "unica_pif_channel_canary")
-        };
-        new AlertDialog.Builder(context)
-                .setTitle(getStringRes(context, "unica_pif_channel_title"))
-                .setItems(channels, (dialog, which) -> discoverDevices(context, togglePref, which == 1))
-                .setNegativeButton(getStringRes(context, "unica_pif_dialog_cancel"), null)
-                .show();
+        discoverDevices(context, togglePref);
     }
 
-    private static void discoverDevices(Context context, Preference togglePref, boolean canary) {
+    private static void discoverDevices(Context context, Preference togglePref) {
         showToast(context, STATUS_FETCHING_DEVICES);
         Handler uiHandler = ThreadUtils.getUiThreadHandler();
         ThreadUtils.postOnBackgroundThread(() -> {
             try {
                 PixelBetaFetcher fetcher = new PixelBetaFetcher();
-                PixelBetaFetcher.Catalog catalog = fetcher.discover(canary);
+                PixelBetaFetcher.Catalog catalog = fetcher.discover();
                 uiHandler.post(() -> showDevicePicker(context, togglePref, fetcher, catalog));
             } catch (Exception e) {
-                Log.e(TAG, "Failed to discover Pixel devices", e);
+                Log.e(TAG, "Failed to fetch Pixel fingerprint catalog", e);
                 uiHandler.post(() -> showToast(context, STATUS_ERROR));
             }
         });
+    }
+
+    private static int defaultProfileIndex(PixelBetaFetcher.Catalog catalog) {
+        String recommended = catalog.defaultCodename;
+        if (recommended != null) {
+            for (int i = 0; i < catalog.profiles.size(); i++) {
+                if (recommended.equals(catalog.profiles.get(i).codename)) return i;
+            }
+        }
+        for (String codename : catalog.generationOrder) {
+            for (int i = 0; i < catalog.profiles.size(); i++) {
+                if (codename.equals(catalog.profiles.get(i).codename)) return i;
+            }
+        }
+        return 0;
     }
 
     private static void showDevicePicker(
@@ -171,19 +178,20 @@ public final class PIFUtils {
             PixelBetaFetcher.Catalog catalog) {
         if (!isUiContextAlive(context)) return;
         String recommended = getStringRes(context, "unica_pif_recommended");
-        String[] labels = new String[catalog.devices.size()];
-        for (int i = 0; i < catalog.devices.size(); i++) {
-            PixelBetaFetcher.Device d = catalog.devices.get(i);
-            if ("bluejay".equals(d.code)) {
-                labels[i] = d.name + " · " + recommended + " (" + d.code + ")";
-            } else {
-                labels[i] = d.name + " (" + d.code + ")";
-            }
+        int defaultIndex = defaultProfileIndex(catalog);
+        String[] labels = new String[catalog.profiles.size()];
+        for (int i = 0; i < catalog.profiles.size(); i++) {
+            PixelBetaFetcher.Profile profile = catalog.profiles.get(i);
+            labels[i] = profile.model + " (" + profile.codename + ")"
+                    + (i == defaultIndex ? " · " + recommended : "");
         }
+        final int[] choice = {defaultIndex};
         new AlertDialog.Builder(context)
                 .setTitle(getStringRes(context, "unica_pif_device_title"))
-                .setItems(labels, (dialog, which) ->
-                        downloadAndApply(context, togglePref, fetcher, catalog, catalog.devices.get(which)))
+                .setSingleChoiceItems(labels, defaultIndex, (dialog, which) -> choice[0] = which)
+                .setPositiveButton(android.R.string.ok, (dialog, which) ->
+                        downloadAndApply(context, togglePref, fetcher, catalog,
+                                catalog.profiles.get(choice[0])))
                 .setNegativeButton(getStringRes(context, "unica_pif_dialog_cancel"), null)
                 .show();
     }
@@ -193,12 +201,12 @@ public final class PIFUtils {
             Preference togglePref,
             PixelBetaFetcher fetcher,
             PixelBetaFetcher.Catalog catalog,
-            PixelBetaFetcher.Device device) {
+            PixelBetaFetcher.Profile profile) {
         showToast(context, STATUS_DOWNLOADING);
         Handler uiHandler = ThreadUtils.getUiThreadHandler();
         ThreadUtils.postOnBackgroundThread(() -> {
             try {
-                JSONObject normalized = fetcher.download(catalog, device, Build.VERSION.RELEASE);
+                JSONObject normalized = fetcher.download(catalog, profile, Build.VERSION.RELEASE);
                 uiHandler.post(() -> {
                     try {
                         setPIFProps(normalized);
@@ -212,7 +220,7 @@ public final class PIFUtils {
                     }
                 });
             } catch (Exception e) {
-                Log.e(TAG, "Failed to download Pixel profile", e);
+                Log.e(TAG, "Failed to prepare Pixel profile", e);
                 uiHandler.post(() -> showToast(context, STATUS_ERROR));
             }
         });

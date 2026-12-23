@@ -15,7 +15,7 @@
 
 
 # virtual methods
-.method public abstract get(Ljava/lang/String;ZLjava/lang/String;)Ljava/lang/String;
+.method public abstract get(Ljava/lang/String;)Ljava/lang/String;
     .annotation system Ldalvik/annotation/Throws;
         value = {
             Ljava/lang/Exception;

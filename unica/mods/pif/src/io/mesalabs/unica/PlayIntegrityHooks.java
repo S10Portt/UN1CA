@@ -14,7 +14,6 @@ import android.os.Build;
 import android.os.Process;
 import android.os.SemSystemProperties;
 import android.util.Log;
-import java.io.File;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -35,8 +34,6 @@ public final class PlayIntegrityHooks {
     private static final boolean DEBUG = false;
     private static final String PACKAGE_GMS = "com.google.android.gms";
     private static final String PROCESS_GMS_UNSTABLE = "com.google.android.gms.unstable";
-    private static final String APPCOMPAT_OVERRIDE_PROP_INFO =
-            "/dev/__properties__/appcompat_override/property_info";
     private static final ComponentName GMS_ADD_ACCOUNT_ACTIVITY =
             ComponentName.unflattenFromString("com.google.android.gms/.auth.uiflows.minutemaid.MinuteMaidActivity");
     private static final String[] PARTITIONS = {
@@ -135,14 +132,20 @@ public final class PlayIntegrityHooks {
     }
 
     /**
-     * Enables Zygote's native bionic appcompat_override bind-mount for DroidGuard only,
+     * Enables Zygote's bionic appcompat override reload for DroidGuard only,
      * mirroring PixelOS SpoofManager.shouldOverrideSysprops() + ProcessList.
+     * Android 17 serves ro.appcompat_override.* props after the reload; older
+     * releases use the legacy appcompat_override bind mount.
      */
     public static boolean shouldOverrideSysprops(String processName) {
         if (!PROCESS_GMS_UNSTABLE.equals(processName)) return false;
         if (!isPIFEnabled()) return false;
         try {
-            return new File(APPCOMPAT_OVERRIDE_PROP_INFO).isFile();
+            String fingerprint = SemSystemProperties.get(
+                    "persist.sys.pif.fingerprint", "null");
+            return fingerprint != null
+                    && !fingerprint.trim().isEmpty()
+                    && !"null".equals(fingerprint.trim());
         } catch (Throwable ignored) {
             return false;
         }

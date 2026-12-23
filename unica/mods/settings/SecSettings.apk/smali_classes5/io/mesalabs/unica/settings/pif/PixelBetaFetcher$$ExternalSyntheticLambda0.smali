@@ -3,7 +3,7 @@
 .source "D8$$SyntheticClass"
 
 # interfaces
-.implements Ljava/util/function/Function;
+.implements Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Source;
 
 
 # direct methods
@@ -17,12 +17,10 @@
 
 
 # virtual methods
-.method public final apply(Ljava/lang/Object;)Ljava/lang/Object;
+.method public final get(Ljava/lang/String;)Ljava/lang/String;
     .locals 0
 
-    check-cast p1, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Device;
-
-    invoke-static {p1}, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher;->lambda$discover$0(Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Device;)Ljava/lang/Boolean;
+    invoke-static {p1}, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher;->$r8$lambda$SsqB-M2bFJ_aRDl7Ja1Do2OwFs4(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
 

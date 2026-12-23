@@ -56,7 +56,7 @@
     <string name="unica_pif_toast_fetching_devices">Google에서 기기 목록을 가져오는 중…</string>
     <string name="unica_pif_toast_up_to_date">"최신 버전입니다."</string>
     <string name="unica_pif_toast_updated">업데이트가 성공적으로 완료되었습니다.</string>
-    <string name="unica_pif_update_title">Pixel 베타 · 카나리 지문 가져오기</string>
+    <string name="unica_pif_update_title">Pixel 지문 가져오기</string>
     <string name="unica_pif_wipe_confirm">데이터 삭제</string>
     <string name="unica_pif_wipe_done">Play 스토어 데이터가 삭제되었습니다.</string>
     <string name="unica_pif_wipe_playstore_message">새 지문을 적용한 뒤 Play 스토어 세션을 초기화하는 것이 좋습니다. 지금 Play 스토어 앱 데이터를 삭제할까요? 로컬 캐시와 다운로드 대기열이 초기화됩니다.</string>

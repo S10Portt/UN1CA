@@ -1,10 +1,11 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
- * Syncs the active persist.sys.pif.* profile into
- * /dev/__properties__/appcompat_override so Zygote's native
- * BindMountSyspropOverride serves spoofed read-only properties directly
- * through bionic libc inside com.google.android.gms.unstable only.
+ * Syncs the active persist.sys.pif.* profile for DroidGuard's native
+ * property reads. Android 17+ bionic serves ro.appcompat_override.<name>
+ * after Zygote enables appcompat overrides for com.google.android.gms.unstable
+ * only; older releases keep the legacy /dev/__properties__/appcompat_override
+ * folder that Zygote bind-mounts for the same process.
  */
 #define _GNU_SOURCE
 #include <ctype.h>
@@ -30,6 +31,7 @@
 #define OVERRIDE_PROP_INFO "/dev/__properties__/appcompat_override/property_info"
 #define TMP_PROP_FILE "/dev/__properties__/.pif_props"
 #define REZETPROP_BIN "/system/bin/rezetprop"
+#define OVERRIDE_PREFIX "ro.appcompat_override."
 #define MAX_OVERRIDES 256
 #define MAX_NAME_LEN 128
 #define MAX_VAL_LEN 256
@@ -74,6 +76,14 @@ static bool read_clean_prop(const char *name, char *out, size_t out_sz) {
 
 static bool prop_exists(const char *name) {
     return __system_property_find(name) != NULL;
+}
+
+static int read_sdk_int(void) {
+    char raw[PROP_VALUE_MAX + 1];
+    int len = __system_property_get("ro.build.version.sdk", raw);
+    if (len <= 0) return 0;
+    raw[len] = '\0';
+    return atoi(raw);
 }
 
 static void add_override(struct prop_entry *entries, size_t *count,
@@ -264,6 +274,58 @@ static bool clone_property_dir(void) {
     return ok;
 }
 
+static bool run_rezetprop_file(const char *path) {
+    pid_t pid = fork();
+    if (pid < 0) {
+        log_msg("fork rezetprop failed");
+        return false;
+    }
+    if (pid == 0) {
+        char *argv[] = {
+            (char *)REZETPROP_BIN,
+            (char *)"-n",
+            (char *)"-f",
+            (char *)path,
+            NULL,
+        };
+        execv(REZETPROP_BIN, argv);
+        _exit(127);
+    }
+
+    int status = 0;
+    while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
+    if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+        log_msg("rezetprop exited non-zero");
+        return false;
+    }
+    return true;
+}
+
+/* Android 17+ uses ro.appcompat_override.<name> props in the normal property
+ * area. The properties are only consulted after Zygote reloads properties for
+ * a process that requested --bind-mount-sysprop-overrides. */
+static bool apply_prefixed_overrides(const struct prop_entry *entries, size_t count) {
+    unlink(TMP_PROP_FILE);
+    int fd = open(TMP_PROP_FILE, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+    if (fd < 0) {
+        log_msg("open prefix prop file failed");
+        return false;
+    }
+    for (size_t i = 0; i < count; i++) {
+        if (dprintf(fd, "%s%s=%s\n", OVERRIDE_PREFIX,
+                    entries[i].name, entries[i].value) < 0) {
+            close(fd);
+            unlink(TMP_PROP_FILE);
+            return false;
+        }
+    }
+    close(fd);
+
+    bool ok = run_rezetprop_file(TMP_PROP_FILE);
+    unlink(TMP_PROP_FILE);
+    return ok;
+}
+
 static bool apply_overrides(const struct prop_entry *entries, size_t count) {
     char prop_file_real[PATH_MAX];
     snprintf(prop_file_real, sizeof(prop_file_real), "%s/.pif_props", OVERRIDE_DIR);
@@ -299,36 +361,13 @@ static bool apply_overrides(const struct prop_entry *entries, size_t count) {
         return false;
     }
 
-    pid_t pid = fork();
-    if (pid < 0) {
-        unlink(TMP_PROP_FILE);
-        log_msg("fork rezetprop failed");
-        return false;
-    }
-    if (pid == 0) {
-        char *argv[] = {
-            (char *)REZETPROP_BIN,
-            (char *)"-n",
-            (char *)"-f",
-            (char *)TMP_PROP_FILE,
-            NULL,
-        };
-        execv(REZETPROP_BIN, argv);
-        _exit(127);
-    }
-
-    int status = 0;
-    while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
+    bool ok = run_rezetprop_file(TMP_PROP_FILE);
     unlink(TMP_PROP_FILE);
-
-    if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
-        log_msg("rezetprop exited non-zero");
-        return false;
-    }
-    return true;
+    return ok;
 }
 
 int main(void) {
+    int sdk = read_sdk_int();
     char enabled[32];
     if (read_clean_prop("persist.sys.unica.pif", enabled, sizeof(enabled)) &&
         (strcmp(enabled, "false") == 0 || strcmp(enabled, "0") == 0)) {
@@ -459,6 +498,17 @@ int main(void) {
 
     if (count == 0) {
         unlink(OVERRIDE_PROP_INFO);
+        return 0;
+    }
+
+    if (sdk >= 37) {
+        if (!apply_prefixed_overrides(entries, count)) {
+            return 1;
+        }
+        char summary[128];
+        snprintf(summary, sizeof(summary),
+                 "synced %zu ro.appcompat_override properties", count);
+        log_msg(summary);
         return 0;
     }
 

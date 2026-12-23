@@ -35,11 +35,18 @@ public class JSONException extends Exception {
 
 public class JSONArray {
     final List<Object> items = new ArrayList<>();
+    public JSONArray() {}
     public int length() { return items.size(); }
     public JSONObject optJSONObject(int i) {
         if (i < 0 || i >= items.size()) return null;
         Object v = items.get(i);
         return v instanceof JSONObject ? (JSONObject) v : null;
+    }
+    public String optString(int i) { return optString(i, ""); }
+    public String optString(int i, String def) {
+        if (i < 0 || i >= items.size()) return def;
+        Object v = items.get(i);
+        return v == null ? def : String.valueOf(v);
     }
 }
 
@@ -73,13 +80,23 @@ public class JSONObject {
         Object v = map.get(key);
         return v == null ? def : String.valueOf(v);
     }
-    public boolean optBoolean(String key) {
+    public boolean optBoolean(String key) { return optBoolean(key, false); }
+    public boolean optBoolean(String key, boolean def) {
         Object v = map.get(key);
-        return Boolean.TRUE.equals(v);
+        return v instanceof Boolean ? (Boolean) v : def;
     }
     public JSONObject optJSONObject(String key) {
         Object v = map.get(key);
         return v instanceof JSONObject ? (JSONObject) v : null;
+    }
+    public JSONArray optJSONArray(String key) {
+        Object v = map.get(key);
+        return v instanceof JSONArray ? (JSONArray) v : null;
+    }
+    public JSONArray names() {
+        JSONArray arr = new JSONArray();
+        for (String key : map.keySet()) arr.items.add(key);
+        return arr;
     }
     public JSONArray getJSONArray(String key) throws JSONException {
         Object v = get(key);
@@ -263,6 +280,7 @@ public final class HostTestDriver {
     private static FakeParam pSize(int v) { FakeVal f = new FakeVal(); f.integer = v; return new FakeParam(0x30000003, f); }
     private static FakeParam pPurpose(int v) { FakeVal f = new FakeVal(); f.purpose = v; return new FakeParam(0x20000001, f); }
     private static FakeParam pDigest(int v) { FakeVal f = new FakeVal(); f.digest = v; return new FakeParam(0x20000005, f); }
+    private static FakeParam pTaggedDigest(int tag, int v) { FakeVal f = new FakeVal(); f.digest = v; return new FakeParam(tag, f); }
     private static FakeParam pPadding(int v) { FakeVal f = new FakeVal(); f.padding = v; return new FakeParam(0x20000006, f); }
     private static FakeParam pCurve(int v) { FakeVal f = new FakeVal(); f.ecCurve = v; return new FakeParam(0x1000000a, f); }
     private static FakeParam pExp(long v) { FakeVal f = new FakeVal(); f.longInt = v; return new FakeParam(0x500000c8, f); }
@@ -331,73 +349,77 @@ public final class HostTestDriver {
 
     private static void testPixelBetaFetcher() throws Exception {
         // Verify URL security checks
-        PixelBetaFetcher.checkUrl(new URL("https://developer.android.com/about/versions"), false);
-        PixelBetaFetcher.checkUrl(new URL("https://dl.google.com/dl/android/aosp/bluejay_beta-ota.zip"), true);
+        PixelBetaFetcher.checkUrl(new URL(
+                "https://raw.githubusercontent.com/PixelOS-External/pixel_catalog/main/catalog.json"));
         boolean rejected = false;
-        try { PixelBetaFetcher.checkUrl(new URL("http://developer.android.com/about/versions"), false); }
+        try { PixelBetaFetcher.checkUrl(new URL(
+                "http://raw.githubusercontent.com/PixelOS-External/pixel_catalog/main/catalog.json")); }
         catch (Exception e) { rejected = true; }
-        check(rejected, "HTTP URL must be rejected");
+        check(rejected, "HTTP catalog URL must be rejected");
         rejected = false;
-        try { PixelBetaFetcher.checkUrl(new URL("https://evil.example.com/pif.json"), false); }
+        try { PixelBetaFetcher.checkUrl(new URL("https://evil.example.com/catalog.json")); }
         catch (Exception e) { rejected = true; }
         check(rejected, "Unknown host must be rejected");
         rejected = false;
-        try { PixelBetaFetcher.checkUrl(new URL("https://dl.google.com/file.zip"), false); }
+        try { PixelBetaFetcher.checkUrl(new URL(
+                "https://raw.githubusercontent.com/Other/repo/main/catalog.json")); }
         catch (Exception e) { rejected = true; }
-        check(rejected, "Non-partial dl.google.com must be rejected");
+        check(rejected, "Other catalog repo must be rejected");
 
-        // Beta OTA channel
-        Map<String, String> responses = new HashMap<>();
-        responses.put("https://developer.android.com/about/versions",
-                "<a href=\"/about/versions/16\">Android 16</a>");
-        responses.put("https://developer.android.com/about/versions/16/download-ota",
-                "<table><tr id=\"tegu\"><td>Pixel 9a</td></tr><tr id=\"bluejay\"><td>Pixel 6a</td></tr></table>"
-                + "<a href=\"https://dl.google.com/developers/android/baklava/images/ota/tegu_beta-ota-1.zip\">t</a>"
-                + "<a href=\"https://dl.google.com/developers/android/baklava/images/ota/bluejay_beta-ota-1.zip\">b</a>");
-        responses.put("https://dl.google.com/developers/android/baklava/images/ota/bluejay_beta-ota-1.zip",
-                "META-INF/com/android/metadata\n"
-                + "post-build=google/bluejay_beta/bluejay:16/BP31.250610.004/13769805:user/release-keys\n"
-                + "post-security-patch-level=2026-10-05\n");
-        PixelBetaFetcher fetcher = new PixelBetaFetcher((url, partial, key) -> {
-            String body = responses.get(url);
-            if (body == null) throw new java.io.IOException("404 " + url);
-            return body;
+        String catalog = "{"
+                + "\"default_codename\":\"grizzly\",\"default_initial_sdk\":\"37\","
+                + "\"generation_order\":[\"grizzly\",\"cubs\"],"
+                + "\"picker_order\":[\"grizzly\",\"cubs\",\"oriole\"],"
+                + "\"models\":{\"grizzly\":\"Pixel 11 Pro\",\"oriole\":\"Pixel 6\"},"
+                + "\"initial_sdk\":{\"grizzly\":\"37\",\"oriole\":\"31\"},"
+                + "\"profiles\":["
+                + "{\"codename\":\"grizzly\",\"model\":\"Pixel 11 Pro\",\"brand\":\"google\","
+                + "\"device\":\"grizzly\",\"product\":\"grizzly_beta\","
+                + "\"fingerprint\":\"google/grizzly_beta/grizzly:DEV/DP21.261204.009/17239458:user/release-keys\","
+                + "\"buildId\":\"DP21.261204.009\",\"securityPatch\":\"2026-12-05\","
+                + "\"releaseDate\":\"2026-12-17\",\"isCanary\":false,\"initialSdk\":\"37\"},"
+                + "{\"codename\":\"cubs\",\"model\":\"Pixel 11\",\"brand\":\"google\","
+                + "\"device\":\"cubs\",\"product\":\"cubs_beta\","
+                + "\"fingerprint\":\"google/cubs_beta/cubs:DEV/DP21.261204.009/17239458:user/release-keys\","
+                + "\"buildId\":\"DP21.261204.009\",\"securityPatch\":\"2026-12-05\","
+                + "\"releaseDate\":\"2026-12-17\",\"isCanary\":true,\"initialSdk\":\"37\"}],"
+                + "\"stable\":["
+                + "{\"codename\":\"grizzly\",\"model\":\"Pixel 11 Pro\",\"brand\":\"google\","
+                + "\"device\":\"grizzly\",\"product\":\"grizzly\","
+                + "\"fingerprint\":\"google/grizzly/grizzly:17/CP4A.261205.008.A2/16938170:user/release-keys\","
+                + "\"buildId\":\"CP4A.261205.008.A2\",\"securityPatch\":\"2026-12-05\","
+                + "\"isCanary\":false},"
+                + "{\"codename\":\"oriole\",\"model\":\"Pixel 6\",\"brand\":\"google\","
+                + "\"device\":\"oriole\",\"product\":\"oriole\","
+                + "\"fingerprint\":\"google/oriole/oriole:17/CP3A.261005.002.A2/16701390:user/release-keys\","
+                + "\"buildId\":\"CP3A.261005.002.A2\",\"securityPatch\":\"2026-10-05\"}]"
+                + "}";
+        PixelBetaFetcher fetcher = new PixelBetaFetcher(url -> {
+            check(url.equals("https://raw.githubusercontent.com/PixelOS-External/pixel_catalog/main/catalog.json"),
+                    "catalog URL requested");
+            return catalog;
         });
-        PixelBetaFetcher.Catalog betaCat = fetcher.discover(false);
-        check(!betaCat.canary, "Expected beta catalog");
-        check(betaCat.devices.size() == 2, "Expected 2 beta devices");
-        check("bluejay".equals(betaCat.devices.get(0).code), "bluejay must sort first");
-        JSONObject betaProfile = fetcher.download(betaCat, betaCat.devices.get(0), "16");
-        check("Pixel 6a".equals(betaProfile.getString("MODEL")), "beta model");
-        check("32".equals(betaProfile.getString("FIRST_API_LEVEL")), "bluejay first api 32");
-        check("BP31.250610.004".equals(betaProfile.getString("ID")), "beta build id");
-        check("16".equals(betaProfile.getString("RELEASE")), "beta release");
-        check("2026-10-05".equals(betaProfile.getString("SECURITY_PATCH")), "beta patch");
-
-        // Canary channel
-        String apiKey = "AIzaSyA12345678901234567890123456789012";
-        responses.put("https://developer.android.com/about/versions/16",
-                "<a href=\"/about/versions/16/qpr2/download-ota\">QPR2 OTA</a>");
-        responses.put("https://developer.android.com/about/versions/16/qpr2/download-ota",
-                "<table><tr id=\"stallion\"><td>Pixel 10a</td></tr><tr id=\"bluejay\"><td>Pixel 6a</td></tr></table>");
-        responses.put("https://flash.android.com",
-                "<div data-client-config=\"key:" + apiKey + "\"></div>");
-        responses.put("https://content-flashstation-pa.googleapis.com/v1/builds?product=bluejay_beta&key=" + apiKey,
-                "{\"flashstationBuild\":["
-                + "{\"releaseCandidateName\":\"ZP11.260821.010\",\"buildId\":\"16290768\",\"previewMetadata\":{\"canary\":true,\"id\":\"canary-202609\"}},"
-                + "{\"releaseCandidateName\":\"ZP11.261016.008\",\"buildId\":\"16754936\",\"previewMetadata\":{\"canary\":true,\"id\":\"canary-202611\"}}"
-                + "]}");
-        PixelBetaFetcher.Catalog canaryCat = fetcher.discover(true);
-        check(canaryCat.canary, "Expected canary catalog");
-        check(apiKey.equals(canaryCat.key), "API key extracted");
-        check("bluejay".equals(canaryCat.devices.get(0).code), "bluejay first in canary");
-        JSONObject canaryProfile = fetcher.download(canaryCat, canaryCat.devices.get(0), "16");
-        check(canaryProfile.getString("FINGERPRINT").contains(":CANARY/ZP11.261016.008/16754936:"), "highest canary selected");
-        check("16".equals(canaryProfile.getString("RELEASE")), "CANARY release must resolve to numeric ROM release 16");
-        check("2026-11-05".equals(canaryProfile.getString("SECURITY_PATCH")), "canary estimated patch date");
-        check("32".equals(canaryProfile.getString("FIRST_API_LEVEL")), "bluejay first api");
+        PixelBetaFetcher.Catalog cat = fetcher.discover();
+        check(cat.profiles.size() == 3, "Canary/beta entry must win duplicate stable entry");
+        check("grizzly".equals(cat.defaultCodename), "default codename read");
+        check("grizzly".equals(cat.profiles.get(0).codename), "catalog order preserved");
+        check("37".equals(cat.profiles.get(0).initialSdk), "initialSdk read");
+        check("31".equals(cat.profiles.get(2).initialSdk), "initial_sdk table fills missing entry sdk");
+        JSONObject profile = fetcher.download(cat, cat.profiles.get(0), "17");
+        check("Pixel 11 Pro".equals(profile.getString("MODEL")), "model");
+        check("Google".equals(profile.getString("MANUFACTURER")), "manufacturer from brand");
+        check("37".equals(profile.getString("FIRST_API_LEVEL")), "initial sdk");
+        check("DP21.261204.009".equals(profile.getString("ID")), "build id");
+        check("DEV".equals(profile.getString("RELEASE")), "release from fingerprint");
+        check("2026-12-05".equals(profile.getString("SECURITY_PATCH")), "security patch");
         check("36".equals(PixelProfiles.initialSdk("stallion", "32")), "stallion first api 36");
         check("37".equals(PixelProfiles.initialSdk("cubs", "32")), "Pixel 11 cubs first api 37");
+
+        // Missing SECURITY_PATCH is inferred from the build ID.
+        String noPatch = catalog.replace("\"securityPatch\":\"2026-12-05\",", "");
+        PixelBetaFetcher.Catalog cat2 = new PixelBetaFetcher(url -> noPatch).discover();
+        JSONObject profile2 = fetcher.download(cat2, cat2.profiles.get(0), "17");
+        check("2026-12-04".equals(profile2.getString("SECURITY_PATCH")), "patch inferred from build id");
     }
 
     private static void testPifImportAndProfile() throws Exception {
@@ -412,7 +434,8 @@ public final class HostTestDriver {
         check("16754936".equals(norm.getString("INCREMENTAL")), "INCREMENTAL derived");
         check("user".equals(norm.getString("TYPE")), "TYPE derived");
         check("release-keys".equals(norm.getString("TAGS")), "TAGS derived");
-        check(!norm.has("SECURITY_PATCH"), "Optional SECURITY_PATCH stays omitted");
+        check("2026-10-16".equals(norm.getString("SECURITY_PATCH")),
+                "Missing SECURITY_PATCH inferred from build ID");
 
         // Duplicate key rejection
         boolean dupRejected = false;
@@ -539,6 +562,11 @@ public final class HostTestDriver {
         String plainExtText = new String(plainExtDer, StandardCharsets.ISO_8859_1);
         check(!plainExtText.contains("bluejay") && !plainExtText.contains("Pixel 6a") && !plainExtText.contains("Google"),
                 "Unsolicited ATTESTATION_ID_* tags must not be emitted when not requested");
+        byte[] android17ExtDer = PifAttestation.build(
+                plainEcParams, 37, "2026-12-05", System.currentTimeMillis(),
+                bootKey, bootHash, challenge, appId, spoofed, 32, 0);
+        check(bytesToHex(android17ExtDer).contains("020201f4"),
+                "Attestation version follows Android 17 SDK (KM 500), not profile first API");
 
         // Auth-bound key (USER_AUTH_TYPE + AUTH_TIMEOUT without NO_AUTH_REQUIRED) must not falsely attest NO_AUTH_REQUIRED (tag 503)
         FakeVal authTypeVal = new FakeVal(); authTypeVal.hwAuthType = 2; // FINGERPRINT
@@ -662,7 +690,16 @@ public final class HostTestDriver {
         withImei.add(pBlob(0x900002ca, "IMEI".getBytes(StandardCharsets.UTF_8)));
         check(!PifRequestPolicy.allowsFallback(withImei), "IMEI tag rejected in fallback");
 
+        List<Object> modern = new ArrayList<>(goodEc);
+        modern.add(pTaggedDigest(0x200000cb, 4)); // RSA_OAEP_MGF_DIGEST
+        modern.add(pBool(0x700003ec, true));       // RESET_SINCE_ID_ROTATION
+        check(PifRequestPolicy.allowsFallback(modern), "Android 17 KeyMint tags allowed in fallback");
+        check(PifRequestPolicy.mayFallbackAfter(
+                new android.os.ServiceSpecificException(-38)),
+                "Any Keystore generation error can fall back after request validation");
+
         check(PifSoftwareKey.generationOnly(0x700000ca), "INCLUDE_UNIQUE_ID stripped on import");
+        check(PifSoftwareKey.generationOnly(0x700003ec), "RESET_SINCE_ID_ROTATION stripped on import");
         check(PifSoftwareKey.generationOnly(0x900002c9), "SERIAL stripped on import");
         check(PifSoftwareKey.generationOnly(0x900002d0), "DEVICE_UNIQUE_ATTESTATION stripped on import");
         check(!PifSoftwareKey.generationOnly(0x20000001), "PURPOSE kept on import");
@@ -794,6 +831,8 @@ class PifKeyboxTests(unittest.TestCase):
         self.assertIn("shouldOverrideSysprops(Ljava/lang/String;)Z", pif_customize)
         self.assertIn("libandroid_runtime.so", pif_customize)
         self.assertIn("8ede0094201400b4212a0010e2030191ff7f04a9ff2b00f98cde0094", pif_customize)
+        self.assertIn("const/16 v26, 0x0", pif_customize)
+        self.assertIn("e023409100800a911f2003d5680240f9e00313aa081540f900013fd6e5fdff17", pif_customize)
 
         prophide_sh = (ROOT / "unica/mods/prophide/system/bin/prophide.sh").read_text(encoding="utf-8")
         self.assertIn("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", prophide_sh)
@@ -808,7 +847,24 @@ class PifKeyboxTests(unittest.TestCase):
         self.assertIn("VB_DIGEST", prophide_customize)
         self.assertIn("PK_DIGEST", prophide_customize)
         self.assertIn("(allow prophide block_device (lnk_file (read getattr)))", prophide_customize)
-        self.assertIn("(allow init properties_device (dir (mounton)))", prophide_customize)
+        self.assertIn("(allow init properties_device (dir (mounton add_name remove_name write open)))",
+                      prophide_customize)
+        self.assertIn("persist.sys.pif.", prophide_customize)
+        self.assertIn("persist.sys.unica.", prophide_customize)
+        self.assertIn("ro.appcompat_override.", prophide_customize)
+        self.assertIn("unica_pif_override_prop", prophide_customize)
+        self.assertIn("(allow system_app unica_pif_prop (property_service (set)))", prophide_customize)
+        pif_sync_c = (ROOT / "unica/mods/prophide/src/pif_prop_sync.c").read_text(encoding="utf-8")
+        self.assertIn("ro.appcompat_override.", pif_sync_c)
+        self.assertIn("apply_prefixed_overrides", pif_sync_c)
+        pif_sync_bin = (ROOT / "unica/mods/prophide/system/bin/pif_prop_sync").read_bytes()
+        self.assertIn(b"ro.appcompat_override.", pif_sync_bin)
+        fetcher_smali = (
+            ROOT / "unica/mods/settings/SecSettings.apk/smali_classes5/io/mesalabs/unica/settings/pif/PixelBetaFetcher.smali"
+        ).read_text(encoding="utf-8")
+        self.assertIn("PixelOS-External/pixel_catalog", fetcher_smali)
+        self.assertIn("raw.githubusercontent.com", fetcher_smali)
+        self.assertNotIn("developer.android.com", fetcher_smali)
 
         self.assertIn("KeyboxImitationHooks;->setSecurityLevel(Landroid/system/keystore2/IKeystoreSecurityLevel;I)V", kb_patch)
         self.assertIn("invoke-static/range {p0 .. p5}, Lio/mesalabs/unica/KeyboxImitationHooks;->onGenerateKey(", kb_patch)
@@ -819,6 +875,27 @@ class PifKeyboxTests(unittest.TestCase):
 
         for label, text in (("pif", pif_patch), ("keybox", kb_patch)):
             self.assertNotIn("+++ b/smali_classes6/android/", text, f"Stub leaked in {label} patch")
+
+    def test_sdk37_libandroid_runtime_and_processlist_dry_run(self):
+        lib = ROOT / "out/target/beyond1lte/work_dir/system/system/lib64/libandroid_runtime.so"
+        if lib.is_file():
+            data = lib.read_bytes()
+            source = bytes.fromhex(
+                "e023409100800a912b0d0094680240f9e00313aa081540f900013fd6e5fdff17")
+            replacement = bytes.fromhex(
+                "e023409100800a911f2003d5680240f9e00313aa081540f900013fd6e5fdff17")
+            self.assertEqual(data.count(source), 1)
+            self.assertEqual(data.count(replacement), 0)
+        process_list = (
+            ROOT / "out/target/beyond1lte/apktool/system/framework/services.jar/"
+                   "smali/com/android/server/am/ProcessList.smali"
+        )
+        if process_list.is_file():
+            text = process_list.read_text(encoding="utf-8", errors="ignore")
+            start = text.find(".method public final startProcess(Lcom/android/server/am/HostingRecord")
+            end = text.find(".end method", start)
+            body = text[start:end]
+            self.assertEqual(body.count("const/16 v26, 0x0"), 1)
 
     def test_java_host_jvm_suite(self):
         kxml2 = find_kxml2()
@@ -839,7 +916,8 @@ class PifKeyboxTests(unittest.TestCase):
                 "android/os/SemSystemProperties.java": "package android.os; public final class SemSystemProperties { public static String get(String k, String d) { return d; } public static boolean getBoolean(String k, boolean d) { return d; } }",
                 "android/os/RemoteException.java": "package android.os; public class RemoteException extends Exception {}",
                 "android/os/Process.java": "package android.os; public class Process { public static int myUid() { return 10100; } }",
-                "android/util/Log.java": "package android.util; public final class Log { public static int w(String t, String m) { return 0; } public static int e(String t, String m, Throwable e) { return 0; } public static int d(String t, String m) { return 0; } }",
+                "android/os/ServiceSpecificException.java": "package android.os; public class ServiceSpecificException extends RuntimeException { public final int errorCode; public ServiceSpecificException(int code) { errorCode = code; } }",
+                "android/util/Log.java": "package android.util; public final class Log { public static int w(String t, String m) { return 0; } public static int i(String t, String m) { return 0; } public static int e(String t, String m, Throwable e) { return 0; } public static int d(String t, String m) { return 0; } }",
                 "android/util/Xml.java": "package android.util; import org.xmlpull.v1.*; public final class Xml { public static XmlPullParser newPullParser() { try { return XmlPullParserFactory.newInstance().newPullParser(); } catch (Exception e) { throw new RuntimeException(e); } } }",
                 "android/content/ContentResolver.java": "package android.content; public class ContentResolver {}",
                 "android/content/Context.java": "package android.content; import android.content.pm.PackageManager; public class Context { public ContentResolver getContentResolver() { return null; } public PackageManager getPackageManager() { return null; } }",
@@ -866,7 +944,7 @@ class PifKeyboxTests(unittest.TestCase):
                         encoding="utf-8",
                     )
                     (p.parent / "JSONArray.java").write_text(
-                        "package org.json; import java.util.*; public class JSONArray { final List<Object> items = new ArrayList<>(); public int length() { return items.size(); } public JSONObject optJSONObject(int i) { if (i < 0 || i >= items.size()) return null; Object v = items.get(i); return v instanceof JSONObject ? (JSONObject) v : null; } }",
+                        "package org.json; import java.util.*; public class JSONArray { final List<Object> items = new ArrayList<>(); public JSONArray() {} public int length() { return items.size(); } public JSONObject optJSONObject(int i) { if (i < 0 || i >= items.size()) return null; Object v = items.get(i); return v instanceof JSONObject ? (JSONObject) v : null; } public String optString(int i) { return optString(i, \"\"); } public String optString(int i, String def) { if (i < 0 || i >= items.size()) return def; Object v = items.get(i); return v == null ? def : String.valueOf(v); } }",
                         encoding="utf-8",
                     )
                     cleaned = re.sub(

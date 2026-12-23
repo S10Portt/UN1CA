@@ -121,6 +121,9 @@ public final class KeyboxImitationHooks {
                 return null;
             }
 
+            if (hwFailure != null) {
+                Log.i(TAG, "TEE key generation unavailable; using software attestation fallback");
+            }
             return generateAndImportSoftwareKey(security, descriptor, paramList);
         } catch (RemoteException | RuntimeException e) {
             throw e;

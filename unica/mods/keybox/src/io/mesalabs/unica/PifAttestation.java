@@ -155,6 +155,7 @@ public final class PifAttestation {
         TreeSet<Integer> purposes = new TreeSet<>();
         TreeSet<Integer> digests = new TreeSet<>();
         TreeSet<Integer> padding = new TreeSet<>();
+        TreeSet<Integer> mgfDigests = new TreeSet<>();
         int algorithm = -1;
         boolean hasDeviceIdRequest = false;
         boolean hasNoAuthRequired = false;
@@ -178,6 +179,9 @@ public final class PifAttestation {
                     break;
                 case 0x20000006:
                     padding.add((Integer) field(p, "getPaddingMode"));
+                    break;
+                case 0x200000cb:
+                    mgfDigests.add((Integer) field(p, "getDigest"));
                     break;
                 case 0x1000000a:
                     tee.put(10, integer((Integer) field(p, "getEcCurve")));
@@ -223,10 +227,12 @@ public final class PifAttestation {
         tee.put(1, set(purposes));
         tee.put(5, set(digests));
         if (!padding.isEmpty()) tee.put(6, set(padding));
+        if (!mgfDigests.isEmpty()) tee.put(203, set(mgfDigests));
         if (algorithm == 3) {
             tee.putIfAbsent(3, integer(256));
             tee.putIfAbsent(10, integer(1));
             tee.remove(200);
+            tee.remove(203);
         } else {
             tee.remove(10);
             tee.putIfAbsent(200, integer(65537));
@@ -242,7 +248,10 @@ public final class PifAttestation {
                 der(4, bootHash)))));
 
         int os = sdk == 32 ? 120100 : sdk <= 31 ? (sdk - 19) * 10000 : (sdk - 20) * 10000;
-        int version = attestVersion(firstApi, sdk, halVersion);
+        // The keybox signs this leaf, so the Attestation/KeyMint version must follow
+        // the running Android release (PixelOS: 500 on Android 17), not the profile's
+        // launch API level. Otherwise a newer Pixel profile can be capped to KM 400.
+        int version = attestVersion(0, sdk);
         tee.put(705, integer(os));
         tee.put(706, integer(day / 100));
         tee.put(718, integer(day));

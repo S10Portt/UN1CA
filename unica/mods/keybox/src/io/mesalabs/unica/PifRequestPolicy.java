@@ -45,27 +45,28 @@ public final class PifRequestPolicy {
         }
         if (failure == null) return false;
         String name = failure.getClass().getName();
-        Integer code = null;
         try {
             if ("android.os.ServiceSpecificException".equals(name)) {
-                code = failure.getClass().getField("errorCode").getInt(failure);
+                Integer code = failure.getClass().getField("errorCode").getInt(failure);
+                // Any KeyMint/Keystore generation failure for an already validated
+                // no-auth EC/RSA attestation request (RKP not provisioned, legacy TEE
+                // rejecting newer tags, exhausted key pool, etc.) can fall back to a
+                // software-attested key imported into the real Keystore.
+                return code != null;
             } else if ("android.security.KeyStoreException".equals(name)) {
-                code = (Integer) failure.getClass().getMethod("getErrorCode").invoke(failure);
+                Integer code = (Integer) failure.getClass().getMethod("getErrorCode").invoke(failure);
+                return code != null;
             }
         } catch (ReflectiveOperationException | RuntimeException ignored) {
             return false;
         }
-        if (code == null) return false;
-        // KeyMint KEYMINT_NOT_CONFIGURED / ATTESTATION_KEYS_NOT_PROVISIONED / CANNOT_ATTEST_IDS,
-        // and Keystore2 OUT_OF_KEYS plus API 34+ refinements.
-        return code == -49 || code == -64 || code == -66 || code == -74 || code == -75
-                || (code >= 22 && code <= 26);
+        return false;
     }
 
     public static boolean allowsFallback(Collection<?> arguments) {
         if (arguments == null) return false;
-        boolean noAuth = false;
         boolean hasPadding = false;
+        boolean userAuth = false;
         int algorithm = -1;
         int keySize = -1;
         try {
@@ -92,8 +93,18 @@ public final class PifRequestPolicy {
                     case 0x900002c8:
                     case 0x900002cc:
                     case 0x900002cd:
+                    case 0x700003ec: // RESET_SINCE_ID_ROTATION is generation-only
                         // Public device properties and preserved certificate tags are allowed.
                         // Serial/IMEI/MEID/second IMEI stay rejected intentionally.
+                        break;
+                    case 0x30000195: // USAGE_COUNT_LIMIT
+                        if ((Integer) value.getClass().getMethod("getInteger").invoke(value) <= 0) {
+                            return false;
+                        }
+                        break;
+                    case 0x200000cb: // RSA_OAEP_MGF_DIGEST
+                        int mgfDigest = (Integer) value.getClass().getMethod("getDigest").invoke(value);
+                        if (mgfDigest < 0 || mgfDigest > 6) return false;
                         break;
                     case 0x20000006:
                         hasPadding = true;
@@ -124,13 +135,19 @@ public final class PifRequestPolicy {
                         }
                         break;
                     case 0x700001f7:
-                        noAuth = Boolean.TRUE.equals(value.getClass().getMethod("getBoolValue").invoke(value));
+                        if (!Boolean.TRUE.equals(value.getClass().getMethod("getBoolValue").invoke(value))) {
+                            return false;
+                        }
+                        break;
+                    case 0x100001f8: // USER_AUTH_TYPE
+                    case 0x300001f9: // AUTH_TIMEOUT
+                        userAuth = true;
                         break;
                     default:
                         return false;
                 }
             }
-            return noAuth && ((algorithm == 3 && keySize == 256 && !hasPadding)
+            return !userAuth && ((algorithm == 3 && keySize == 256 && !hasPadding)
                     || (algorithm == 1 && (keySize == 2048 || keySize == 3072 || keySize == 4096)));
         } catch (ReflectiveOperationException | RuntimeException e) {
             return false;

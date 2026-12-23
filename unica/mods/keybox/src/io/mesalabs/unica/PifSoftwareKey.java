@@ -151,7 +151,7 @@ public final class PifSoftwareKey {
                 || tag == 0x900002cb // ATTESTATION_ID_MEID
                 || tag == 0x900002d3 // ATTESTATION_ID_SECOND_IMEI
                 || tag == 0x900002d0 // DEVICE_UNIQUE_ATTESTATION
-                || tag == 0x700002bf; // RESET_SINCE_ID_ROTATION
+                || tag == 0x700003ec; // RESET_SINCE_ID_ROTATION
     }
 
     public static Object buildImportArguments(Collection<?> parameters, int algorithm) throws Exception {

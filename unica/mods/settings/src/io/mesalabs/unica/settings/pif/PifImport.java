@@ -170,6 +170,28 @@ public final class PifImport {
         fields.put(name, value);
     }
 
+    /**
+     * Security patch encoded in a Pixel build ID (CP3A.260905.009 -> 2026-09-05).
+     * Used when a profile omits SECURITY_PATCH so the spoofed fingerprint does not
+     * stay paired with the device's own patch date.
+     */
+    public static String securityPatchFromBuildId(String buildId) {
+        if (buildId == null) return null;
+        int firstDot = buildId.indexOf('.');
+        int secondDot = firstDot < 0 ? -1 : buildId.indexOf('.', firstDot + 1);
+        if (firstDot < 0 || secondDot != firstDot + 7) return null;
+        String yymmdd = buildId.substring(firstDot + 1, secondDot);
+        for (int i = 0; i < yymmdd.length(); i++) {
+            char c = yymmdd.charAt(i);
+            if (c < '0' || c > '9') return null;
+        }
+        int month = Integer.parseInt(yymmdd.substring(2, 4));
+        int day = Integer.parseInt(yymmdd.substring(4, 6));
+        if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+        return "20" + yymmdd.substring(0, 2) + "-" + yymmdd.substring(2, 4)
+                + "-" + yymmdd.substring(4, 6);
+    }
+
     private static JSONObject buildNormalized(Map<String, String> fields, String ownRelease) throws Exception {
         String fingerprint = fields.get("FINGERPRINT");
         if (fingerprint == null || fingerprint.isEmpty()) {
@@ -220,6 +242,9 @@ public final class PifImport {
         }
 
         String securityPatch = fields.get("SECURITY_PATCH");
+        if (securityPatch == null || securityPatch.isEmpty()) {
+            securityPatch = securityPatchFromBuildId(fpDerivedValues[1]);
+        }
         if (securityPatch != null && !securityPatch.isEmpty()) {
             validateValue("SECURITY_PATCH", securityPatch);
             LocalDate.parse(securityPatch);

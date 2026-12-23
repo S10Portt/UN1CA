@@ -82,11 +82,35 @@ cat <<'EOF' >> "$SEPOLICY"
 (allow prophide toolbox_exec (file (read open execute getattr map execute_no_trans)))
 (allow prophide prophide_exec (file (entrypoint read open execute getattr map)))
 ; allow init (pif_prop_sync) to stage and bind-mount /dev/__properties__/appcompat_override
-(allow init properties_device (dir (mounton)))
+(allow init properties_device (dir (mounton add_name remove_name write open)))
 (allow init properties_device (file (relabelfrom)))
 (allow init properties_serial (file (create setattr unlink rename)))
 (allow init property_info (file (write create setattr unlink rename)))
+; Play Integrity staging props (Settings writes, GMS/Play Store read) and
+; Android 17 ro.appcompat_override.* props served to DroidGuard only.
+(type unica_pif_prop)
+(roletype object_r unica_pif_prop)
+(type unica_pif_override_prop)
+(roletype object_r unica_pif_override_prop)
+(typeattributeset property_type (unica_pif_prop unica_pif_override_prop))
+(allow appdomain unica_pif_prop (file (getattr open read map)))
+(allow system_app unica_pif_prop (property_service (set)))
+(allow system_server unica_pif_prop (file (getattr open read map)))
+(allow system_server unica_pif_prop (property_service (set)))
+(allow gmscore_app unica_pif_override_prop (file (getattr open read map)))
+(allow system_app unica_pif_override_prop (file (getattr open read map)))
+(allow system_server unica_pif_override_prop (file (getattr open read map)))
 EOF
 
-unset VBIMG AVBINFO AVBSIZE PK_OFFSET PK_SIZE VB_DIGEST PK_DIGEST SEPOLICY
+PROP_CONTEXTS="$WORK_DIR/system/system/etc/selinux/plat_property_contexts"
+if [ -f "$PROP_CONTEXTS" ] && ! grep -q '^persist\.sys\.pif\.' "$PROP_CONTEXTS"; then
+    cat <<'EOF' >> "$PROP_CONTEXTS"
+# Play Integrity staging props and Android 17 appcompat overrides for DroidGuard
+persist.sys.pif.                       u:object_r:unica_pif_prop:s0
+persist.sys.unica.                     u:object_r:unica_pif_prop:s0
+ro.appcompat_override.                 u:object_r:unica_pif_override_prop:s0
+EOF
+fi
+
+unset VBIMG AVBINFO AVBSIZE PK_OFFSET PK_SIZE VB_DIGEST PK_DIGEST SEPOLICY PROP_CONTEXTS
 unset -f PUB_KEY_ADDR_EXTRACT

@@ -3,7 +3,7 @@
 .source "D8$$SyntheticClass"
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Landroid/content/DialogInterface$OnClickListener;
 
 
 # instance fields
@@ -23,12 +23,12 @@
 
 
 # virtual methods
-.method public final run()V
+.method public final onClick(Landroid/content/DialogInterface;I)V
     .locals 1
 
     iget-object v0, p0, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda2;->f$0:Landroid/content/Context;
 
-    invoke-static {v0}, Lio/mesalabs/unica/settings/pif/PIFUtils;->lambda$downloadAndApply$7(Landroid/content/Context;)V
+    invoke-static {v0, p1, p2}, Lio/mesalabs/unica/settings/pif/PIFUtils;->lambda$confirmClearPlayStore$0(Landroid/content/Context;Landroid/content/DialogInterface;I)V
 
     return-void
 .end method
