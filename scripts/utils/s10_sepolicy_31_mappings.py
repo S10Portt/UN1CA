@@ -14,6 +14,9 @@ EXTRA_END = "; UN1CA-S10: end targeted multiclientd, tethering, and remotedispla
 POWER_SOUND_START = "; UN1CA-S10: samsungpowersoundplay audio service find"
 POWER_SOUND_END = "; UN1CA-S10: end samsungpowersoundplay audio service find"
 
+AUDIO_SUSPEND_START = "; UN1CA-S10: hal_audio_default system suspend hwservice"
+AUDIO_SUSPEND_END = "; UN1CA-S10: end hal_audio_default system suspend hwservice"
+
 MULTICLIENTD_CLIENTS = (
     "at_distributor", "cameraserver", "connfwexe", "eris", "filtered_untrusted_app",
     "oneseg_mw", "platform_app", "radio", "rsudaemon", "sec_system_init_shell",
@@ -56,6 +59,9 @@ TETHERING_RULES = (
 )
 POWER_SOUND_RULES = (
     "(allow samsungpowersoundplay_31_0 audio_service_31_0 (service_manager (find)))",
+)
+AUDIO_SUSPEND_RULES = (
+    "(allow hal_audio_default system_suspend_hwservice_31_0 (hwservice_manager (find)))",
 )
 _VOLD_CONFLICT_PREFIX = "(allow remotedisplay media_rw_data_file_31_0 (dir "
 
@@ -125,6 +131,7 @@ def apply(work_dir: Path) -> None:
     base = strip_block(vendor_cil.read_text(encoding="utf-8"), BLOCK_START, BLOCK_END)
     base = strip_block(base, EXTRA_START, EXTRA_END)
     base = strip_block(base, POWER_SOUND_START, POWER_SOUND_END)
+    base = strip_block(base, AUDIO_SUSPEND_START, AUDIO_SUSPEND_END)
 
     plat_types = set()
     has_hal_allocator = False
@@ -186,12 +193,20 @@ def apply(work_dir: Path) -> None:
     if has_power_sound:
         out += "\n".join([POWER_SOUND_START, *POWER_SOUND_RULES, POWER_SOUND_END]) + "\n"
 
+    has_audio_suspend = (
+        "(type hal_audio_default)" in base
+        and "(typeattribute system_suspend_hwservice_31_0)" in pub_versioned
+    )
+    if has_audio_suspend:
+        out += "\n".join([AUDIO_SUSPEND_START, *AUDIO_SUSPEND_RULES, AUDIO_SUSPEND_END]) + "\n"
+
     vendor_cil.write_text(out, encoding="utf-8")
     print(
         f"S10 SELinux 31.0: restored {len(accepted)} vendor type mappings, "
         f"{len(MULTICLIENTD_RULES) if 'multiclientd' in plat_types else 0} multiclientd, "
-        f"{len(TETHERING_RULES)} tethering, {len(rd_rules)} remotedisplay, and "
-        f"{len(POWER_SOUND_RULES) if has_power_sound else 0} power sound rules"
+        f"{len(TETHERING_RULES)} tethering, {len(rd_rules)} remotedisplay, "
+        f"{len(POWER_SOUND_RULES) if has_power_sound else 0} power sound, and "
+        f"{len(AUDIO_SUSPEND_RULES) if has_audio_suspend else 0} audio suspend rules"
     )
 
 

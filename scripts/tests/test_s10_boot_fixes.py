@@ -195,6 +195,46 @@ class PowerSoundSepolicyTests(unittest.TestCase):
             text = (selinux / 'vendor_sepolicy.cil').read_text()
             self.assertNotIn('samsungpowersoundplay_31_0', text)
 
+    def test_hal_audio_system_suspend_find_rule_is_added_once(self):
+        module = self.load_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            selinux = work / 'vendor/etc/selinux'
+            selinux.mkdir(parents=True)
+            (selinux / 'vendor_sepolicy.cil').write_text(
+                '(type hal_audio_default)\n'
+                '(allow foo bar (baz))\n'
+            )
+            (selinux / 'plat_pub_versioned.cil').write_text(
+                '(typeattribute system_suspend_hwservice_31_0)\n'
+            )
+
+            module.apply(work)
+            module.apply(work)
+            rule = (
+                '(allow hal_audio_default system_suspend_hwservice_31_0 '
+                '(hwservice_manager (find)))'
+            )
+            self.assertEqual(
+                (selinux / 'vendor_sepolicy.cil').read_text().splitlines().count(rule),
+                1,
+            )
+
+    def test_hal_audio_suspend_rule_skipped_without_types(self):
+        module = self.load_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            selinux = work / 'vendor/etc/selinux'
+            selinux.mkdir(parents=True)
+            (selinux / 'vendor_sepolicy.cil').write_text('(allow foo bar (baz))\n')
+            (selinux / 'plat_pub_versioned.cil').write_text(
+                '(typeattribute system_suspend_hwservice_31_0)\n'
+            )
+
+            module.apply(work)
+            text = (selinux / 'vendor_sepolicy.cil').read_text()
+            self.assertNotIn('hal_audio_default', text)
+
 
 if __name__ == '__main__':
     unittest.main()
