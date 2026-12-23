@@ -30,10 +30,17 @@ def run(cmd, env=None):
     return res.stdout.decode(errors="replace")
 
 
+def find_debugfs() -> str:
+    return (
+        shutil.which("debugfs")
+        or next((p for p in ("/usr/sbin/debugfs", "/sbin/debugfs") if os.path.isfile(p)), "debugfs")
+    )
+
+
 def debugfs(image: Path, command: str) -> str:
     env = dict(os.environ, LC_ALL="C")
     res = subprocess.run(
-        ["debugfs", "-R", command, str(image)],
+        [find_debugfs(), "-R", command, str(image)],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         env=env,
@@ -364,9 +371,9 @@ def graft_compat32(kind: str, source_apex: Path, arm32_apex: Path, dest_apex: Pa
             "ext4", "--no-avb", "--force", "-p", "system",
             "-o", str(src_img), str(src_tree), str(merged_fc), str(merged_fs),
         ])
-        subprocess.run(["debugfs", "-w", "-R", "set_inode_field /lost+found uid 0", str(src_img)],
+        subprocess.run([find_debugfs(), "-w", "-R", "set_inode_field /lost+found uid 0", str(src_img)],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
-        subprocess.run(["debugfs", "-w", "-R", "set_inode_field /lost+found gid 0", str(src_img)],
+        subprocess.run([find_debugfs(), "-w", "-R", "set_inode_field /lost+found gid 0", str(src_img)],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
 
         salt = sha256(apex_dir / "unknown/apex_manifest.pb")

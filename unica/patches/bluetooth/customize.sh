@@ -110,8 +110,9 @@ fi
 
 LOG "- Rebuilding and signing Bluetooth APEX"
 "$SRC_DIR/scripts/build_fs_image.sh" ext4 --no-avb --force -o "$IMAGE" -p system "$PAYLOAD" "$FC_CFG" "$FS_CFG" > /dev/null
-debugfs -w -R 'set_inode_field /lost+found uid 0' "$IMAGE" > /dev/null 2>&1
-debugfs -w -R 'set_inode_field /lost+found gid 0' "$IMAGE" > /dev/null 2>&1
+DEBUGFS_BIN="$(command -v debugfs || ([ -x /usr/sbin/debugfs ] && echo /usr/sbin/debugfs) || ([ -x /sbin/debugfs ] && echo /sbin/debugfs) || echo debugfs)"
+"$DEBUGFS_BIN" -w -R 'set_inode_field /lost+found uid 0' "$IMAGE" > /dev/null 2>&1
+"$DEBUGFS_BIN" -w -R 'set_inode_field /lost+found gid 0' "$IMAGE" > /dev/null 2>&1
 
 SALT="$(sha256sum "$STAGE/apex/unknown/apex_manifest.pb" | cut -d ' ' -f 1)"
 avbtool add_hashtree_footer --do_not_generate_fec --algorithm SHA256_RSA4096 --hash_algorithm sha256 \

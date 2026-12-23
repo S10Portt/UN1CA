@@ -70,7 +70,10 @@ with tempfile.TemporaryDirectory(prefix="s10-swcodec-") as td:
     payload = td_path / "apex_payload.img"
     with zipfile.ZipFile(apex_zip) as z2, z2.open("apex_payload.img") as src, payload.open("wb") as dst:
         shutil.copyfileobj(src, dst, 4 * 1024 * 1024)
-    raw_sw_ui = subprocess.check_output(["debugfs", "-R", "cat /lib64/libui.so", str(payload)])
+    debugfs_bin = shutil.which("debugfs") or next(
+        (p for p in ("/usr/sbin/debugfs", "/sbin/debugfs") if Path(p).is_file()), "debugfs"
+    )
+    raw_sw_ui = subprocess.check_output([debugfs_bin, "-R", "cat /lib64/libui.so", str(payload)])
 
 sw_profiles = {
     "239ac5067f9b2df8e1aa59a156ab2253b168423a36550f515e3b66583461f80c": [

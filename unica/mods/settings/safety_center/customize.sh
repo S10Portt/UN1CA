@@ -17,8 +17,8 @@
         mkdir -p "$SAFETY_BUILD/src/res/$SAFETY_VARIANT" || exit 1
         EVAL "cp \"$SAFETY_BUILD/base-apktool/product/overlay/SafetyCenterOverlay.apk/res/raw-v37/safety_center_config_overlay.xml\" \"$SAFETY_BUILD/src/res/$SAFETY_VARIANT/unica_safety_center_config.xml\"" || exit 1
     done
-    EVAL "git -C "$SRC_DIR" apply --check --unsafe-paths --directory=\"$SAFETY_BUILD/src\" \"$MODPATH/0001-Register-Settings-biometric-safety-source.patch\"" || exit 1
-    EVAL "git -C "$SRC_DIR" apply --unsafe-paths --directory=\"$SAFETY_BUILD/src\" \"$MODPATH/0001-Register-Settings-biometric-safety-source.patch\"" || exit 1
+    EVAL "git -C \"$SRC_DIR\" apply --check --unsafe-paths --directory=\"$SAFETY_BUILD/src\" \"$MODPATH/0001-Register-Settings-biometric-safety-source.patch\"" || exit 1
+    EVAL "git -C \"$SRC_DIR\" apply --unsafe-paths --directory=\"$SAFETY_BUILD/src\" \"$MODPATH/0001-Register-Settings-biometric-safety-source.patch\"" || exit 1
     # Use the same shared compiler and normalized framework as Apktool.
     EVAL "unzip -p \"$TOOLS_DIR/bin/apktool.jar\" prebuilt/linux/aapt2 > \"$SAFETY_BUILD/aapt2\"" || exit 1
     chmod 755 "$SAFETY_BUILD/aapt2" || exit 1

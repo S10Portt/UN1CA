@@ -82,6 +82,15 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ] && \
     unset C2_SECCOMP
 fi
 
+if [ -f "$WORK_DIR/vendor/etc/audio_policy_configuration_base.xml" ] && \
+        ! grep -q "call_screen_mode_supported=" "$WORK_DIR/vendor/etc/audio_policy_configuration_base.xml"; then
+    if [ "$(grep -c "<globalConfiguration " "$WORK_DIR/vendor/etc/audio_policy_configuration_base.xml")" = 1 ]; then
+        LOG "- Enabling call_screen_mode_supported in /vendor/etc/audio_policy_configuration_base.xml"
+        sed -i 's|<globalConfiguration |<globalConfiguration call_screen_mode_supported="true" |' \
+            "$WORK_DIR/vendor/etc/audio_policy_configuration_base.xml"
+    fi
+fi
+
 LOG "- Adding legacy vendor property compatibility attributes"
 # The Android 16 system_ext mapping references these versioned attributes.
 # Base perf_prop/qb_id_prop types are already supplied by system_ext policy.
