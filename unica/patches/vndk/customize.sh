@@ -102,6 +102,7 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ] && [ ! -e "$WORK_DIR/system/system/
     unset COMPAT32_STAGEFRIGHT_ADDED
 
     ADD_TO_WORK_DIR "$COMPAT32_FW" "system" "system/bin/linker" 0 2000 755 "u:object_r:system_linker_exec:s0" || return 1
+    ADD_TO_WORK_DIR "$COMPAT32_FW" "system" "system/bin/bootstrap/linker" 0 2000 755 "u:object_r:system_linker_exec:s0" || return 1
     ADD_TO_WORK_DIR "$COMPAT32_FW" "system" "system/bin/boringssl_self_test32" 0 2000 755 "u:object_r:boringssl_self_test_exec:s0" || return 1
     ADD_TO_WORK_DIR "$MODPATH/compat32/boot" "system" "system/etc/init/unica.native32-selftest.rc" 0 0 644 "u:object_r:system_file:s0" || return 1
 

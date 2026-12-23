@@ -547,11 +547,16 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
                 "const $GLOBAL_ENCODER_REGISTER, 0x7f000789"
             unset GLOBAL_ENCODER_REGISTER
         fi
+        CAM_ENCODER_SMALI="smali_classes3/com/samsung/android/sum/core/filter/EncoderFilter.smali"
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
+            CAM_ENCODER_SMALI="smali_classes4/com/samsung/android/sum/core/filter/EncoderFilter.smali"
+        fi
         SMALI_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" \
-            "smali_classes3/com/samsung/android/sum/core/filter/EncoderFilter.smali" "replace" \
+            "$CAM_ENCODER_SMALI" "replace" \
             'configCodec(Lcom/samsung/android/sum/core/message/Message;)V' \
             'const v4, 0x7f420888' \
             'const v4, 0x7f000789'
+        unset CAM_ENCODER_SMALI
         VEX_COLOR_REGISTER="v3"
         if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
             VEX_COLOR_REGISTER="v2"

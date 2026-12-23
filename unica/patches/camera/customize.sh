@@ -103,6 +103,9 @@ if ! grep -q "ENABLE_SINGLE_TAKE_LITE.*true" "$WORK_DIR/system/system/cameradata
             ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "vendor" \
                 "etc/singletake/SmartCrop/SmartCrop.tflite" 0 0 644 "u:object_r:vendor_configs_file:s0"
         fi
+    elif [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ] && \
+            [ ! -d "$FW_DIR/$TARGET_FIRMWARE_PATH/vendor/etc/singletake/SmartCrop" ]; then
+        LOG "- Legacy SmartCrop.tflite model is absent in both One UI 9 source and target vendor; skipping"
     else
         # TODO handle this condition
         # shellcheck disable=SC2034
