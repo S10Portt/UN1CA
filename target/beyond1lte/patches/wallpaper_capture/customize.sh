@@ -10,4 +10,4 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
 fi
 
 APPLY_PATCH "system" "system/priv-app/DressRoom/DressRoom.apk" \
-    "$MODPATH/smali/system/priv-app/DressRoom/DressRoom.apk/0001-Complete-wallpaper-loading-on-capture-failure.patch"
+    "$MODPATH/patches/DressRoom.apk/0001-Complete-wallpaper-loading-on-capture-failure.patch"
