@@ -9,6 +9,11 @@ if [ -d "$WORK_DIR/system/system/priv-app/DevGPUDriver-EX2600" ]; then
 fi
 ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/priv-app/GameDriver-EX9820/GameDriver-EX9820.apk" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/priv-app/DevGPUDriver-EX9820/DevGPUDriver-EX9820.apk" 0 0 644 "u:object_r:system_file:s0"
+if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    # One UI 9 selects GameDriver via product build.prop; override the donor's EX2600 entries.
+    SET_PROP "product" "ro.gfx.driver.0" "com.samsung.gamedriver.ex9820"
+    SET_PROP "product" "ro.gfx.driver.1" "com.samsung.pregpudriver.ex9820"
+fi
 LOG_STEP_OUT
 
 if [[ "$TARGET_CODENAME" == "beyond1lte" ]]; then

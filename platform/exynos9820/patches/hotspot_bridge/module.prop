@@ -1,0 +1,6 @@
+id=hotspot_bridge
+name=Exynos 9820 legacy Wi-Fi HAL hotspot compatibility
+version=v1
+versionCode=1
+author=GoRhanHee
+description=Normalizes unsupported bridged multi-AP SoftApConfiguration to a single AP interface and removes conflicting donor SoftapOverlay packages on Android 17.

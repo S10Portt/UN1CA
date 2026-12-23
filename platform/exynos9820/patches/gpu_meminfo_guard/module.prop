@@ -1,0 +1,6 @@
+id=gpu_meminfo_guard
+name=No GPU-memory BPF reads on kernels without gpu_mem tracepoint
+version=v1
+versionCode=1
+author=MinsOS
+description=Returns -1 from Debug.getGpuTotalUsageKb/getGpuPrivateMemoryKb callers on Android 17 when the 4.14 kernel cannot back /sys/fs/bpf/map_gpuMem_gpu_mem_total_map, preventing libmeminfo BpfMapRO::abortOnMismatch system_server crashes.

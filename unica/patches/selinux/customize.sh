@@ -101,14 +101,30 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ] && [ "$TARGET_PLATFORM" = "exynos98
         LOG "- Restoring /dev/ion SELinux file context for legacy Exynos 9820 vendor"
         echo "/dev/ion                u:object_r:ion_device:s0" >> "$WORK_DIR/system/system/etc/selinux/plat_file_contexts"
     fi
+    _SEXT_CIL="$WORK_DIR/$(GET_SYSTEM_EXT)/etc/selinux/system_ext_sepolicy.cil"
+    if [ -f "$_SEXT_CIL" ]; then
+        if ! grep -q '^;; UN1CA Exynos 9820 gpu_ion_compat' "$_SEXT_CIL"; then
+            LOG "- Restoring Android 16 ion_device/gpu_device/sysfs_gpu SELinux rules"
+            printf '\n' >> "$_SEXT_CIL"
+            cat "$MODPATH/exynos9820/gpu_ion_compat.cil" >> "$_SEXT_CIL" || return 1
+        fi
+        if ! grep -q '^;; UN1CA Exynos 9820 fs-verity' "$_SEXT_CIL"; then
+            LOG "- Allowing system_server fs-verity ioctl (0x6685) on users_system_data_file"
+            printf '\n' >> "$_SEXT_CIL"
+            cat "$MODPATH/exynos9820/fsverity.cil" >> "$_SEXT_CIL" || return 1
+        fi
+    fi
+    unset _SEXT_CIL
     LOG "- Restoring Exynos 9820 Enforcing property contexts (Wi-Fi AP, RIL, security patch)"
     python3 -B - "$WORK_DIR/system/system/etc/selinux/plat_property_contexts" \
-        "$WORK_DIR/$(GET_SYSTEM_EXT)/etc/selinux/system_ext_property_contexts" <<'PY' || return 1
+        "$WORK_DIR/$(GET_SYSTEM_EXT)/etc/selinux/system_ext_property_contexts" \
+        "$WORK_DIR/vendor/etc/selinux/vendor_property_contexts" <<'PY' || return 1
 from pathlib import Path
 import sys
 
 plat_pc = Path(sys.argv[1])
 sext_pc = Path(sys.argv[2])
+ven_pc = Path(sys.argv[3])
 
 plat_entries = [
     "ro.vendor.build.security_patch u:object_r:vendor_security_patch_level_prop:s0 exact string",
@@ -138,6 +154,20 @@ sext_txt = sext_pc.read_text(encoding="utf-8")
 sext_add = [e for e in sext_entries if e.split()[0] not in sext_txt]
 if sext_add:
     sext_pc.write_text(sext_txt.rstrip("\n") + "\n" + "\n".join(sext_add) + "\n", encoding="utf-8")
+
+if ven_pc.is_file():
+    ven_entries = [
+        "vendor.wifiap.isolate              u:object_r:vendor_wifi_prop:s0",
+        "vendor.wifiap.sar                  u:object_r:vendor_wifi_prop:s0",
+        "vendor.wifiap.wps_state            u:object_r:vendor_wifi_prop:s0",
+    ]
+    ven_txt = ven_pc.read_text(encoding="utf-8")
+    ven_add = [e for e in ven_entries if e.split()[0] not in ven_txt]
+    if ven_add:
+        ven_pc.write_text(
+            ven_txt.rstrip("\n") + "\n# UN1CA-S10: tethering and SoftAp properties\n" + "\n".join(ven_add) + "\n",
+            encoding="utf-8",
+        )
 PY
     python3 -B "$SRC_DIR/scripts/utils/s10_sepolicy_31_mappings.py" "$WORK_DIR" || return 1
 fi

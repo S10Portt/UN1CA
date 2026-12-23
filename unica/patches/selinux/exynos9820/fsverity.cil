@@ -1,0 +1,3 @@
+;; UN1CA Exynos 9820 fs-verity: Linux 4.14 SELinux checks FS_IOC_ENABLE_VERITY (0x6685)
+;; as an ioctl when system_server writes package-restrictions.xml via ResilientAtomicFile.
+(allowx system_server users_system_data_file (ioctl file (0x6685)))

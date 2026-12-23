@@ -8,6 +8,51 @@ import sys
 BLOCK_START = "; UN1CA-S10: restored 31.0 vendor type mappings"
 BLOCK_END = "; UN1CA-S10: end restored 31.0 vendor type mappings"
 
+EXTRA_START = "; UN1CA-S10: targeted multiclientd, tethering, and remotedisplay rules"
+EXTRA_END = "; UN1CA-S10: end targeted multiclientd, tethering, and remotedisplay rules"
+
+MULTICLIENTD_CLIENTS = (
+    "at_distributor", "cameraserver", "connfwexe", "eris", "filtered_untrusted_app",
+    "oneseg_mw", "platform_app", "radio", "rsudaemon", "sec_system_init_shell",
+    "sem", "smdexe", "ssud", "system_app", "system_server", "tsdaemon",
+)
+_READ_PERMS = "read getattr map open"
+MULTICLIENTD_RULES = (
+    *(f"(allow {c} multiclientd (unix_stream_socket (connectto)))" for c in MULTICLIENTD_CLIENTS),
+    "(allow hal_telephony_server multiclientd (binder (call transfer)))",
+    "(allow hal_telephony_server multiclientd (fd (use)))",
+    "(allow hwservicemanager multiclientd (binder (call transfer)))",
+    "(allow hwservicemanager multiclientd (dir (search)))",
+    "(allow hwservicemanager multiclientd (file (read map open)))",
+    "(allow hwservicemanager multiclientd (process (getattr)))",
+    "(allow multiclientd hal_telephony_hwservice (hwservice_manager (find)))",
+    "(allow multiclientd hal_telephony_server (binder (call transfer)))",
+    "(allow multiclientd hal_telephony_server (fd (use)))",
+    "(allow multiclientd hidl_manager_hwservice (hwservice_manager (find)))",
+    "(allow multiclientd hwservicemanager (binder (call transfer)))",
+    "(allow multiclientd init (unix_stream_socket (connectto)))",
+    "(allow multiclientd property_socket (sock_file (write)))",
+    f"(allow multiclientd ctl_start_prop (file ({_READ_PERMS})))",
+    "(allow multiclientd ctl_start_prop (property_service (set)))",
+    f"(allow multiclientd ctl_restart_prop (file ({_READ_PERMS})))",
+    "(allow multiclientd ctl_restart_prop (property_service (set)))",
+    "(allow multiclientd radio_data_file (dir (ioctl read getattr lock open watch watch_reads search)))",
+    "(allow multiclientd radio_data_file (file (ioctl read getattr lock map open watch watch_reads)))",
+    "(allow multiclientd logd (unix_stream_socket (connectto)))",
+    "(allow multiclientd logdr_socket (sock_file (write)))",
+    "(allow netutils_wrapper multiclientd (fd (use)))",
+    "(allow servicemanager multiclientd (binder (transfer)))",
+)
+TETHERING_RULES = (
+    "(allow macloader exported_wifi_prop_31_0 (file (read getattr map open)))",
+    "(allow macloader exported_wifi_prop_31_0 (property_service (set)))",
+    "(allow hal_wifi_default exported_wifi_prop_31_0 (file (read getattr map open)))",
+    "(allow hal_wifi_hostapd_default vendor_wifi_prop (file (read getattr map open)))",
+    "(allow vendor_init exported_wifi_prop_31_0 (file (read getattr map open)))",
+    "(allow vendor_init exported_wifi_prop_31_0 (property_service (set)))",
+)
+_VOLD_CONFLICT_PREFIX = "(allow remotedisplay media_rw_data_file_31_0 (dir "
+
 # Excluded 31.0 attributes that trigger strict SDK 37 neverallow violations on SM-G973F.
 EXCLUDED_31_0_TYPES = {
     "Ifaa_service", "apaservice", "apexserver", "at_distributor",
@@ -23,21 +68,43 @@ TYPEATTR_31_RE = re.compile(r"\(typeattribute\s+([^\s()]+_31_0)\)")
 TYPEATTRSET_31_RE = re.compile(r"\(typeattributeset\s+([^\s()]+_31_0)\b")
 
 
-def strip_block(text: str) -> str:
+def strip_block(text: str, start: str = BLOCK_START, end: str = BLOCK_END) -> str:
     lines = text.splitlines()
     out = []
     i = 0
     while i < len(lines):
-        if lines[i].strip() == BLOCK_START:
+        if lines[i].strip() == start:
             i += 1
-            while i < len(lines) and lines[i].strip() != BLOCK_END:
+            while i < len(lines) and lines[i].strip() != end:
                 i += 1
-            if i < len(lines) and lines[i].strip() == BLOCK_END:
+            if i < len(lines) and lines[i].strip() == end:
                 i += 1
             continue
         out.append(lines[i])
         i += 1
     return "\n".join(out).rstrip("\n") + "\n"
+
+
+def derive_remotedisplay_rules(base_text: str, has_hal_allocator: bool) -> list[str]:
+    rules: list[str] = []
+    if has_hal_allocator:
+        rules.append("(typeattributeset hal_allocator_client (remotedisplay))")
+    seen: set[str] = set()
+    for raw in base_text.splitlines():
+        line = raw.strip()
+        if not line.startswith("(allow "):
+            continue
+        if "remotedisplay_31_0" not in line and "remotedisplay_service_31_0" not in line:
+            continue
+        unversioned = (
+            line.replace("remotedisplay_service_31_0", "remotedisplay_service")
+            .replace("remotedisplay_31_0", "remotedisplay")
+        )
+        if unversioned in seen or unversioned.startswith(_VOLD_CONFLICT_PREFIX):
+            continue
+        seen.add(unversioned)
+        rules.append(unversioned)
+    return rules
 
 
 def apply(work_dir: Path) -> None:
@@ -49,16 +116,21 @@ def apply(work_dir: Path) -> None:
     if not vendor_cil.is_file():
         return
 
-    base = strip_block(vendor_cil.read_text(encoding="utf-8"))
+    base = strip_block(vendor_cil.read_text(encoding="utf-8"), BLOCK_START, BLOCK_END)
+    base = strip_block(base, EXTRA_START, EXTRA_END)
 
     plat_types = set()
+    has_hal_allocator = False
     for p in (
         sys_dir / "etc/selinux/plat_sepolicy.cil",
         sys_ext / "etc/selinux/system_ext_sepolicy.cil",
         prod_dir / "etc/selinux/product_sepolicy.cil",
     ):
         if p.is_file():
-            plat_types.update(TYPE_DECL_RE.findall(p.read_text(encoding="utf-8")))
+            ptxt = p.read_text(encoding="utf-8")
+            plat_types.update(TYPE_DECL_RE.findall(ptxt))
+            if "(typeattribute hal_allocator_client)" in ptxt:
+                has_hal_allocator = True
 
     declared_31 = set()
     already_mapped = set(TYPEATTRSET_31_RE.findall(base))
@@ -73,6 +145,8 @@ def apply(work_dir: Path) -> None:
             txt = p.read_text(encoding="utf-8")
             declared_31.update(TYPEATTR_31_RE.findall(txt))
             already_mapped.update(TYPEATTRSET_31_RE.findall(txt))
+            if "(typeattribute hal_allocator_client)" in txt:
+                has_hal_allocator = True
 
     restorable = sorted(
         attr[:-5]
@@ -80,10 +154,27 @@ def apply(work_dir: Path) -> None:
         if attr[:-5] in plat_types and attr not in already_mapped
     )
     accepted = [t for t in restorable if t not in EXCLUDED_31_0_TYPES]
+
+    out = base
     if accepted:
         block = [BLOCK_START] + [f"(typeattributeset {t}_31_0 ({t}))" for t in accepted] + [BLOCK_END]
-        vendor_cil.write_text(base + "\n".join(block) + "\n", encoding="utf-8")
-    print(f"S10 SELinux 31.0: restored {len(accepted)} vendor type mappings")
+        out += "\n".join(block) + "\n"
+
+    rd_rules = derive_remotedisplay_rules(base, has_hal_allocator) if "remotedisplay" in plat_types else []
+    extra_lines: list[str] = []
+    if "multiclientd" in plat_types:
+        extra_lines.extend(MULTICLIENTD_RULES)
+    extra_lines.extend(TETHERING_RULES)
+    extra_lines.extend(rd_rules)
+    if extra_lines:
+        out += "\n".join([EXTRA_START, *extra_lines, EXTRA_END]) + "\n"
+
+    vendor_cil.write_text(out, encoding="utf-8")
+    print(
+        f"S10 SELinux 31.0: restored {len(accepted)} vendor type mappings, "
+        f"{len(MULTICLIENTD_RULES) if 'multiclientd' in plat_types else 0} multiclientd, "
+        f"{len(TETHERING_RULES)} tethering, and {len(rd_rules)} remotedisplay rules"
+    )
 
 
 if __name__ == "__main__":

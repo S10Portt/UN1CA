@@ -92,6 +92,9 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
     python3 -B "$SRC_DIR/scripts/utils/apex_ext4.py" vaultkeeper \
         "$FW_DIR/$SOURCE_FIRMWARE_PATH" "$FW_DIR/$TARGET_FIRMWARE_PATH" \
         "$PAYLOAD" "$FS_CFG" "$FC_CFG"
+    # Bypass VaultKeeper root-state gate so paired devices survive reboot on unlocked bootloaders:
+    # ldrb w8, [x20, #0x4b5]; tbnz w8, #0, +0xa8 -> b +0xa8
+    HEX_PATCH "$PAYLOAD/lib64/libbluetooth_jni.so" "88d6523948050037" "88d652392a000014"
 else
     HEX_PATCH "$PAYLOAD/lib64/libbluetooth_jni.so" "28f7773948050037" "28f777392a000014"
 fi
