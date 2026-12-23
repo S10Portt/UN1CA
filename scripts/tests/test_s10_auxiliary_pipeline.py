@@ -9,6 +9,7 @@ import zipfile
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts/tests'))
 sys.path.insert(0, str(ROOT/'scripts/utils'))
 from test_s10_integration import auxiliary_fixture
 from s10_auxiliary_images import stage as stage_images
@@ -82,3 +83,5 @@ with (out/'converted.txt').open('a') as f:f.write(part+'\\n')
         for target,expected in [('beyond1lte',1),('a52q',0)]:
             result=subprocess.run(['bash','-c','LOGE() { :; }; '+gate],env=dict(os.environ,TARGET_CODENAME=target))
             self.assertEqual(result.returncode,expected)
+
+if __name__=='__main__':unittest.main()

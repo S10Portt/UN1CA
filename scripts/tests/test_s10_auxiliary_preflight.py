@@ -33,3 +33,5 @@ class AuxiliaryPreflightTest(unittest.TestCase):
                 self.assertEqual(result.returncode,expected)
             script=script.replace('RESIZE=/bin/true','RESIZE=/bin/false')
             self.assertNotEqual(subprocess.run(['sh','-c',script],capture_output=True).returncode,0)
+
+if __name__=='__main__':unittest.main()

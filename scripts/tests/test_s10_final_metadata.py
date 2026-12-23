@@ -49,3 +49,5 @@ class FinalMetadataTests(unittest.TestCase):
         self.fc.write_text(self.fc.read_text()+r'/vendor/lib\+test\.so u:object_r:vendor_file:s0'+'\n')
         with self.assertRaisesRegex(ValueError, 'duplicate labels'):
             metadata(self.root)
+
+if __name__=='__main__':unittest.main()
