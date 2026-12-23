@@ -517,13 +517,10 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
                 ABORT "No known patch available for the supplied libstagefright.so"
             fi
         fi
-        if [[ "$TARGET_CODENAME" == "beyond1lte" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -lt "37" ]; then
-            # Camera module already applies the bounded, whole-input S10 patch.
+        if [[ "$TARGET_CODENAME" == "beyond1lte" ]]; then
+            # s10_stagefright.py owns the bounded, whole-input S10/S26 patch and verification.
             python3 -B "$SRC_DIR/unica/patches/camera/s10_stagefright.py" \
                 "$WORK_DIR/system/system/lib64/libstagefright.so" || return 1
-        elif xxd -p -c 0 "$WORK_DIR/system/system/lib64/libstagefright.so" | grep -q "1f090071e04600547a9a40f9"; then
-            HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
-                "1f090071e04600547a9a40f9" "1f0900711f2003d57a9a40f9"
         elif xxd -p -c 0 "$WORK_DIR/system/system/lib64/libstagefright.so" | grep -q "1f090071204700547a9a40f9"; then
             HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
                 "1f090071204700547a9a40f9" "1f0900711f2003d57a9a40f9"

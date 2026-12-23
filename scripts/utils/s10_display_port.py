@@ -13,6 +13,12 @@ import sys
 
 ORIGINAL_SHA256 = '7dcb45d97b55230a5905dc39e7697f61f41080bc6a53f1a8db4bed8dd242f8b6'
 PATCHED_SHA256 = 'c3aefaf691bd68007ba4fd8abf8b13c310f5ae63d0ad6400fca35c60c3a78493'
+S26_SHA256 = 'fd7ae7c73465becd0d04e35f29b8fe604c7ab85506bb3d2fd8f0e8cdfca31ee4'
+# Android 17 upstream already checks the legacy port only when identification data
+# was supplied: cmp w8, #1; b.ne 0x4bc294. Keep this profile read-only.
+S26_EDITS = (
+    (0x4bc250, bytes.fromhex('1f05007101020054')),
+)
 # File offsets equal virtual addresses in this pinned executable's .text.
 # Save the canary before the new branch. w21's port copy is no longer needed:
 # the duplicate-error log reads the already-saved port byte from the stack.
@@ -26,6 +32,11 @@ EDITS = (
 def patched(data):
     digest = hashlib.sha256(data).hexdigest()
     if digest == PATCHED_SHA256:
+        return data
+    if digest == S26_SHA256:
+        for offset, expected in S26_EDITS:
+            if data[offset:offset+len(expected)] != expected:
+                raise ValueError('S26 SurfaceFlinger legacy duplicate-port fix mismatch')
         return data
     if digest != ORIGINAL_SHA256:
         raise ValueError('unregistered SurfaceFlinger; refusing version-dependent patch')
@@ -43,12 +54,11 @@ def patched(data):
 def apply(path):
     if path.is_symlink() or not path.is_file():
         raise ValueError('SurfaceFlinger must be a regular file')
-    # In-place write keeps the work-tree file's mode, ownership and xattrs.
-    with path.open('r+b') as stream:
-        source = stream.read()
-        result = patched(source)
-        if result != source:
-            stream.seek(0)
+    source = path.read_bytes()
+    result = patched(source)
+    if result != source:
+        # In-place write keeps the work-tree file's mode, ownership and xattrs.
+        with path.open('r+b') as stream:
             stream.write(result)
             stream.flush()
     if path.read_bytes() != result:

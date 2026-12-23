@@ -22,19 +22,28 @@ CHANGES = ((0xddbc0, bytes.fromhex('22feff17'), bytes.fromhex('19000014')),
            # Limit payload to 254, retaining space for that terminator.
            (0xe11e4, bytes.fromhex('02408052'), bytes.fromhex('c21f8052')))
 
+# Galaxy S26 (Android 17) profile. The camera rewrite alone produces
+# S26_CAMERA_BEFORE; folding the former legacy 0xec1c8 NOP into this profile
+# produces S26_BEFORE. Both converge on S26_AFTER.
+S26_AFTER = '85cd41b5f0fccfeb175d167ea0e24d9badfe19d56d54acd3f59e00170ad2064e'
+S26_CAMERA_BEFORE = '0ae3b080c74ccc5559eb203e66c21d25a7f38d5840d2528680dc92a397751287'
+S26_BEFORE = 'a96c1fd94f4044af1e7547b01ca202eb26ce490676ad7fd9e2764090aaf108cb'
+S26_CHANGES = (
+    (0xec86c, bytes.fromhex('47feff17'), bytes.fromhex('18000014')),
+    (0xec1c0, bytes.fromhex('00470034'), bytes.fromhex('1f2003d5')),
+    (0xefcec, bytes.fromhex('02408052'), bytes.fromhex('c21f8052')),
+)
+# Former legacy/customize.sh HEX_PATCH(0xec1c8): cmp w0, #9; b.eq ...
+S26_LEGACY_CHANGE = (0xec1cc, bytes.fromhex('e0460054'), bytes.fromhex('1f2003d5'))
 
-def transform(data):
-    digest = hashlib.sha256(data).hexdigest()
-    if digest == AFTER:
-        return data
-    if digest != BEFORE:
-        raise ValueError('unrecognized stagefright input SHA-256: ' + digest)
+
+def _patch_profile(data, changes, expected_after):
     if data[:6] != b'\x7fELF\x02\x01' or struct.unpack_from('<H', data, 18)[0] != 183:
         raise ValueError('expected little-endian AArch64 ELF64')
     phoff = struct.unpack_from('<Q', data, 32)[0]
     size, count = struct.unpack_from('<HH', data, 54)
     result = bytearray(data)
-    for va, old, new in CHANGES:
+    for va, old, new in changes:
         offsets = []
         for i in range(count):
             kind, flags, offset, addr, _, length, _, _ = struct.unpack_from('<IIQQQQQQ', data, phoff + i * size)
@@ -47,9 +56,22 @@ def transform(data):
             raise ValueError('unexpected original instruction')
         result[offset:offset + len(old)] = new
     result = bytes(result)
-    if len(result) != len(data) or hashlib.sha256(result).hexdigest() != AFTER:
+    if len(result) != len(data) or hashlib.sha256(result).hexdigest() != expected_after:
         raise ValueError('unexpected complete output digest')
     return result
+
+
+def transform(data):
+    digest = hashlib.sha256(data).hexdigest()
+    if digest in (AFTER, S26_AFTER):
+        return data
+    if digest == BEFORE:
+        return _patch_profile(data, CHANGES, AFTER)
+    if digest == S26_BEFORE:
+        return _patch_profile(data, S26_CHANGES, S26_AFTER)
+    if digest == S26_CAMERA_BEFORE:
+        return _patch_profile(data, S26_CHANGES + (S26_LEGACY_CHANGE,), S26_AFTER)
+    raise ValueError('unrecognized stagefright input SHA-256: ' + digest)
 
 
 def apply(path):
@@ -76,7 +98,7 @@ def apply(path):
     finally:
         if os.path.lexists(name):
             os.unlink(name)
-    print('S10 stagefright: applied GZH3 caller changes and bounded process-name read')
+    print('S10 stagefright: applied caller changes and bounded process-name read')
 
 
 if __name__ == '__main__':

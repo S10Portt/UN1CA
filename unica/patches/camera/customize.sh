@@ -367,6 +367,10 @@ if [ -f "$WORK_DIR/system/system/lib/libstagefright.so" ]; then
 fi
 HEX_PATCH "$WORK_DIR/system/system/lib64/libstagefright.so" \
     "726f2e70726f647563742e6d6f64656c00" "726f2e626f6f742e656d2e6d6f64656c00"
+if [[ "$TARGET_CODENAME" == "beyond1lte" ]] && [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+    python3 -B "$MODPATH/s10_stagefright.py" \
+        "$WORK_DIR/system/system/lib64/libstagefright.so" || return 1
+fi
 
 # Fix object capture
 if [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "essi" ]]; then
