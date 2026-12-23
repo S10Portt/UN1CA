@@ -55,7 +55,9 @@ The Exynos9820 modules provide legacy audio, vendor HALs, HRM, Bixby key,
 camera dependencies and stock cover assets. Target modules provide initial USB
 charging reapplication, the 32-bit product ABI list, software A2DP enforcement
 and initial animation
-defaults. Existing animation settings remain user-controlled.
+defaults. The one-time animation migration waits for SetupWizard completion and
+uses marker version 2 so post-setup defaults cannot overwrite it; later user
+animation choices remain user-controlled.
 
 Board API remains `none`; legacy VNDK 31 is selected separately. S10 inherits
 shared ESSI source feature constants without modifying other ESSI targets.
