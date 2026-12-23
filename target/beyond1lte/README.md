@@ -76,16 +76,29 @@ exact partition-size checks and the pinned auxiliary payload guards remain enfor
 
 ## Pinned auxiliary filesystems
 
-Prepare the verified ArtisanROM 3.1.1 input once (Python 3 and brotli required):
+Prepare the verified ArtisanROM 3.1.1 base and merge the configured
+SM-S942N/KOO Korean OMC once (Python 3, brotli, lz4 and the built
+`out/tools/bin` EROFS/e2fs tools are required):
 
 ```sh
-python3 -B scripts/utils/s10_auxiliary_images.py prepare /path/to/ArtisanROM_OFFICIAL_3.1.1_20260428_beyond1lte-sign.zip out/inputs/s10-auxiliary
+python3 -B scripts/utils/s10_auxiliary_images.py prepare \
+  /path/to/ArtisanROM_OFFICIAL_3.1.1_20260428_beyond1lte-sign.zip \
+  out/inputs/s10-auxiliary \
+  --csc-source /path/to/SAMFW.COM_SM-S942N_KOO_S942NKSS7BZL5_fac.zip
 ```
 
-Substitute the configured OUT_DIR for `out` if customized. The source ZIP,
-raw image hashes, lengths and capacities are pinned in auxiliary/artisan311.json.
-Preparation requires a new destination; use `verify` to check an existing cache.
-The raw ext4 images stay outside WORK_DIR and are not rebuilt or AVB-signed.
+`--csc-source` also accepts the extracted `CSC_OKR_...tar.md5` with the pinned
+hash. Substitute the configured OUT_DIR for `out` if customized. The ArtisanROM
+source ZIP, the Korean CSC ZIP/tar, the pre-merge and final raw image hashes,
+lengths and capacities are pinned in auxiliary/artisan311.json. Preparation
+requires a new destination; use `verify` to check an existing cache. To update
+an already prepared pre-merge cache, run
+`s10_auxiliary_images.py derive BASE_DIR CSC_SOURCE OUTPUT` into a new directory.
+The merged raw ext4 images stay outside WORK_DIR, are derived deterministically
+from the pinned inputs, and are not AVB-signed. Korean CSCs are added as
+KTC/LUC/SKC normal OMC trees and KOO under `single`, with matching
+`sales_code_list.dat`, `omc_data.json` (including the KOO net-based mapping) and
+`SW_Configuration.xml` entries.
 
 UN1CA target-files contains them under S10_AUXILIARY, with the source manifest.
 The full OTA builder verifies that bundle and stages it at the root only after

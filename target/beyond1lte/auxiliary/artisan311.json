@@ -12,16 +12,36 @@
       "sha256": "9a7636f055e1ce55515b10f780f67ee794954811ce9c395d7df483d8cc3e0563"
     },
     "prism": {
-      "image_bytes": 69603328,
+      "image_bytes": 117440512,
       "partition_bytes": 629145600,
       "filesystem": "ext4",
-      "sha256": "c05c4eb4d2d7396ad4f7c6023a81ade28212688d6cc81800d8917a128d3d6138"
+      "sha256": "45ce63006215d9728fe18b4a873a762c785bc31e8fb890cd74786a00dd072b31"
     },
     "optics": {
-      "image_bytes": 5066752,
+      "image_bytes": 8388608,
       "partition_bytes": 31457280,
       "filesystem": "ext4",
-      "sha256": "3aed7b60b69e6b9480462797a1c6dc9bf0ea8cc06a78e02bb0bf81e89e2ebac4"
+      "sha256": "36b190c12e3f01b616a80ab30db2ac32be5b70cc531cb9eb4890233ab22fbd46"
+    }
+  },
+  "korean_csc": {
+    "source": {
+      "file": "SAMFW.COM_SM-S942N_KOO_S942NKSS7BZL5_fac.zip",
+      "sha256": "761146ab72a959e200821181facc48bfe219fc3a2d28222f6e215b0b4e232471"
+    },
+    "csc_tar": {
+      "name": "CSC_OKR_S942NOKR7BZL5_MQB118131011_REV00_user_low_ship_MULTI_CERT.tar.md5",
+      "sha256": "305dac121e7823921eb1ff546f111c59dc3eb98712a73c6ff2a77131bd42eced"
+    },
+    "base_partitions": {
+      "prism": {
+        "image_bytes": 69603328,
+        "sha256": "c05c4eb4d2d7396ad4f7c6023a81ade28212688d6cc81800d8917a128d3d6138"
+      },
+      "optics": {
+        "image_bytes": 5066752,
+        "sha256": "3aed7b60b69e6b9480462797a1c6dc9bf0ea8cc06a78e02bb0bf81e89e2ebac4"
+      }
     }
   }
 }
