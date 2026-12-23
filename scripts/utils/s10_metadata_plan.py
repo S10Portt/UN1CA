@@ -14,7 +14,7 @@ import hashlib
 import json
 
 
-CONTEXT = re.compile(r"[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_:,.-]+")
+CONTEXT = re.compile(r"[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_-]+:[A-Za-z0-9_:,.-]+")
 TYPES = {'--', '-b', '-c', '-d', '-p', '-l', '-s'}
 
 

@@ -715,14 +715,8 @@ if ! grep -q "\"version\": \"4\." "$WORK_DIR/vendor/etc/midas/midas_config.json"
     fi
     if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "36" ]; then
         PATCHED=true
-        if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
-            if ! grep -qF "$TARGET_CODENAME" "$WORK_DIR/vendor/etc/midas/midas_config.json"; then
-                EVAL "sed -i 's/a73xq/$TARGET_CODENAME/g' \"$WORK_DIR/vendor/etc/midas/midas_config.json\""
-            fi
-        else
-            ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "vendor" \
-                "etc/midas/midas_config.json" 0 0 644 "u:object_r:vendor_configs_file:s0"
-        fi
+        ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "vendor" \
+            "etc/midas/midas_config.json" 0 0 644 "u:object_r:vendor_configs_file:s0"
     fi
 fi
 

@@ -19,16 +19,16 @@ LOG_STEP_OUT
 if [[ "$TARGET_CODENAME" == "beyond1lte" ]]; then
     # Match the SoundBooster library generation to HWC1 vendor parameter files.
     LOG_STEP_IN "- Replacing stock SoundBooster libs with the HWC1 (SM-G973F) donor's own matched version"
-    ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib/lib_SoundBooster_ver1000.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    if [ -f "$WORK_DIR/system/system/lib/lib_SoundBooster_ver1100.so" ]; then
-        DELETE_FROM_WORK_DIR "system" "system/lib/lib_SoundBooster_ver1100.so"
-    fi
-    ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib/libsamsungSoundbooster_plus_legacy.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib64/lib_SoundBooster_ver1000.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    if [ -f "$WORK_DIR/system/system/lib64/lib_SoundBooster_ver1100.so" ]; then
-        DELETE_FROM_WORK_DIR "system" "system/lib64/lib_SoundBooster_ver1100.so"
-    fi
-    ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib64/libsamsungSoundbooster_plus_legacy.so" 0 0 644 "u:object_r:system_lib_file:s0"
+    for _SB_DIR in "lib" "lib64"; do
+        while IFS= read -r _SB_OLD; do
+            [ -n "$_SB_OLD" ] || continue
+            [[ "$_SB_OLD" == "lib_SoundBooster_ver1000.so" ]] && continue
+            DELETE_FROM_WORK_DIR "system" "system/$_SB_DIR/$_SB_OLD"
+        done < <(find "$WORK_DIR/system/system/$_SB_DIR" -maxdepth 1 -name "lib_SoundBooster_ver*.so" -printf "%f\n" 2> /dev/null)
+        ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/$_SB_DIR/lib_SoundBooster_ver1000.so" 0 0 644 "u:object_r:system_lib_file:s0"
+        ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/$_SB_DIR/libsamsungSoundbooster_plus_legacy.so" 0 0 644 "u:object_r:system_lib_file:s0"
+    done
+    unset _SB_DIR _SB_OLD
     LOG_STEP_OUT
 
     # Restore legacy MFP libraries and system-side HIDL clients required by

@@ -15,7 +15,11 @@ MATCH_TARGET_AUDIO_FX_LIB()
         fi
 
         if [ "$SOURCE_LIB" ]; then
-            DELETE_FROM_WORK_DIR "system" "system/$d/$SOURCE_LIB"
+            while IFS= read -r _SRC_LIB; do
+                [ -n "$_SRC_LIB" ] || continue
+                DELETE_FROM_WORK_DIR "system" "system/$d/$_SRC_LIB"
+            done <<< "$SOURCE_LIB"
+            unset _SRC_LIB
         fi
         if [ "$TARGET_LIB" ]; then
             ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/$d/$TARGET_LIB" 0 0 644 "u:object_r:system_lib_file:s0"
