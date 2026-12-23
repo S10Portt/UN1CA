@@ -116,6 +116,7 @@ SET_METADATA "system" "system/lib64/s10-swcodec/libui.so" 0 0 644 "u:object_r:sy
 SET_PROP "system" "debug.renderengine.backend" "skiaglthreaded"
 SET_PROP "system" "debug.hwui.renderer" "skiagl"
 SET_PROP "system" "debug.codec2.stop_hal_before_surface" "1"
+SET_PROP "system" "ro.config.isolated_compilation_enabled" "false"
 LOG_STEP_OUT
 
 LOG_STEP_IN "- Configuring /metadata cache bind, ueventd, MediaProvider, and SurfaceFlinger cpuset"
@@ -308,7 +309,207 @@ for dq_path in dq_matches:
     if old in dq_text:
         dq_path.write_text(dq_text.replace(old, new), encoding="utf-8")
         print(f"Patched {dq_path.relative_to(svc_dir)}: waitForService -> checkService")
+
+# 3. Resync wallpaper tokens on aborted boot transition (prevents black lock wallpaper until first unlock)
+wm = "Lcom/android/server/wm/"
+helper = wm + "SecWallpaperAbort;"
+tr_matches = list(svc_dir.glob("smali*/com/android/server/wm/Transition.smali"))
+if len(tr_matches) != 1:
+    raise SystemExit(f"Expected 1 Transition.smali, found {len(tr_matches)}")
+tr_path = tr_matches[0]
+tr_text = tr_path.read_text(encoding="utf-8")
+tr_m = re.search(
+    r"^\.method public final onTransactionReady\(Landroid/view/SurfaceControl\$Transaction;I\)V\n.*?^\.end method\n",
+    tr_text,
+    re.M | re.S,
+)
+if not tr_m:
+    raise SystemExit("Missing Transition.onTransactionReady")
+tr_body = tr_m.group(0)
+this_m = re.match(r".*\n    \.locals \d+\n\n    move-object/from16 (v\d+), p0\n", tr_body)
+if not this_m or int(this_m.group(1)[1:]) >= 16:
+    raise SystemExit("Unexpected Transition.onTransactionReady this register")
+this_reg = this_m.group(1)
+clean_call = f"    invoke-virtual {{{this_reg}}}, {wm}Transition;->cleanUpInternal()V\n"
+if tr_body.count(clean_call) != 1 or '"AbortTransition_SyncId<"' not in tr_body[:tr_body.index(clean_call)]:
+    raise SystemExit("Unexpected Transition.onTransactionReady abort branch")
+hook_call = f"    invoke-static {{{this_reg}}}, {helper}->onAborted({wm}Transition;)V\n\n"
+if hook_call + clean_call not in tr_body:
+    tr_text = tr_text[:tr_m.start()] + tr_body.replace(clean_call, hook_call + clean_call, 1) + tr_text[tr_m.end():]
+    tr_path.write_text(tr_text, encoding="utf-8")
+    print("Patched Transition.onTransactionReady abort branch -> SecWallpaperAbort.onAborted()")
+helper_path = tr_path.parent / "SecWallpaperAbort.smali"
+helper_path.write_text(f"""\
+.class public final {helper}
+.super Ljava/lang/Object;
+.source "SecWallpaperAbort.java"
+
+
+.method private constructor <init>()V
+    .locals 0
+
+    invoke-direct {{p0}}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+.method public static onAborted({wm}Transition;)V
+    .locals 9
+
+    :try_start_0
+    iget-object v0, p0, {wm}Transition;->mParticipants:Landroid/util/ArraySet;
+
+    iget-object v1, p0, {wm}Transition;->mWmService:{wm}WindowManagerService;
+
+    iget-object v1, v1, {wm}WindowManagerService;->mAnimator:{wm}WindowAnimator;
+
+    iget-object v2, p0, {wm}Transition;->mController:{wm}TransitionController;
+
+    invoke-virtual {{v0}}, Landroid/util/ArraySet;->size()I
+
+    move-result v3
+
+    add-int/lit8 v3, v3, -0x1
+
+    :goto_0
+    if-ltz v3, :cond_done
+
+    invoke-virtual {{v0, v3}}, Landroid/util/ArraySet;->valueAt(I)Ljava/lang/Object;
+
+    move-result-object v4
+
+    check-cast v4, {wm}WindowContainer;
+
+    invoke-virtual {{v4}}, {wm}WindowContainer;->asWallpaperToken(){wm}WallpaperWindowToken;
+
+    move-result-object v4
+
+    if-eqz v4, :cond_next
+
+    invoke-static {{p0, v2, v4}}, {helper}->heldElsewhere({wm}Transition;{wm}TransitionController;{wm}WindowContainer;)Z
+
+    move-result v5
+
+    if-nez v5, :cond_next
+
+    invoke-virtual {{v4}}, {wm}WindowContainer;->isVisibleRequested()Z
+
+    move-result v5
+
+    iget-boolean v6, v4, {wm}WindowToken;->mClientVisible:Z
+
+    if-nez v5, :cond_queue
+
+    if-eqz v6, :cond_queue
+
+    const/4 v7, 0x0
+
+    invoke-virtual {{v4, v7}}, {wm}WallpaperWindowToken;->commitVisibility(Z)V
+
+    :cond_queue
+    invoke-virtual {{v1, v4}}, {wm}WindowAnimator;->addSurfaceVisibilityUpdate({wm}WindowContainer;)V
+
+    :cond_next
+    add-int/lit8 v3, v3, -0x1
+
+    goto :goto_0
+
+    :cond_done
+    :try_end_0
+    .catch Ljava/lang/Throwable; {{:try_start_0 .. :try_end_0}} :catch_0
+
+    return-void
+
+    :catch_0
+    move-exception v0
+
+    const-string v1, "SecWallpaperAbort"
+
+    const-string v2, "resync failed"
+
+    invoke-static {{v1, v2, v0}}, Landroid/util/Slog;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+
+    return-void
+.end method
+
+.method private static heldElsewhere({wm}Transition;{wm}TransitionController;{wm}WindowContainer;)Z
+    .locals 4
+
+    invoke-virtual {{p1, p2}}, {wm}TransitionController;->inPlayingTransition({wm}WindowContainer;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_yes
+
+    iget-object v0, p1, {wm}TransitionController;->mCollectingTransition:{wm}Transition;
+
+    if-eqz v0, :cond_waiting
+
+    if-eq v0, p0, :cond_waiting
+
+    invoke-virtual {{v0, p2}}, {wm}Transition;->isInTransition({wm}WindowContainer;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_yes
+
+    :cond_waiting
+    iget-object v0, p1, {wm}TransitionController;->mWaitingTransitions:Ljava/util/ArrayList;
+
+    if-eqz v0, :cond_no
+
+    invoke-virtual {{v0}}, Ljava/util/ArrayList;->size()I
+
+    move-result v1
+
+    const/4 v2, 0x0
+
+    :goto_0
+    if-ge v2, v1, :cond_no
+
+    invoke-virtual {{v0, v2}}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+
+    move-result-object v3
+
+    check-cast v3, {wm}Transition;
+
+    if-eq v3, p0, :cond_skip
+
+    invoke-virtual {{v3, p2}}, {wm}Transition;->isInTransition({wm}WindowContainer;)Z
+
+    move-result v3
+
+    if-nez v3, :cond_yes
+
+    :cond_skip
+    add-int/lit8 v2, v2, 0x1
+
+    goto :goto_0
+
+    :cond_no
+    const/4 v0, 0x0
+
+    return v0
+
+    :cond_yes
+    const/4 v0, 0x1
+
+    return v0
+.end method
+""", encoding="utf-8")
 PY
+
+LOG "- Redirecting UDFPS sysfs symlink to /sys/devices/virtual/fingerprint/fingerprint/position"
+DECODE_APK "system_ext" "priv-app/SystemUI/SystemUI.apk" || return 1
+for _FP_DIR in \
+    "$APKTOOL_DIR/system/framework/services.jar" \
+    "$APKTOOL_DIR/system_ext/priv-app/SystemUI/SystemUI.apk"; do
+    while IFS= read -r _FP_SMALI; do
+        [ -n "$_FP_SMALI" ] || continue
+        sed -i 's|/sys/class/fingerprint/fingerprint/position|/sys/devices/virtual/fingerprint/fingerprint/position|g' "$_FP_SMALI"
+    done < <(grep -rl -F "/sys/class/fingerprint/fingerprint/position" "$_FP_DIR"/smali* 2>/dev/null || true)
+done
+unset _FP_DIR _FP_SMALI
 LOG_STEP_OUT
 
 if [ -f "$MODPATH/framework.jar/0001-Do-not-advertise-detached-Surface-support.patch" ]; then

@@ -90,3 +90,5 @@
 (allow virtual_camera sysfs_gpu (file (ioctl read getattr lock map open watch watch_reads)))
 (allow virtual_camera sysfs_gpu (lnk_file (ioctl read getattr lock map open watch watch_reads)))
 (allow zygote ion_device (chr_file (ioctl read getattr lock map open watch watch_reads)))
+;; Linux < 5.15 add_disk() race leaves APEX dm nodes labeled dm_device when apexd sets mtime
+(allow apexd dm_device (blk_file (setattr)))

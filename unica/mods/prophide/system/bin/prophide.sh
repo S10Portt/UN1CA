@@ -16,10 +16,13 @@ fi
 rezetprop -n ro.boot.flash.locked "1"
 rezetprop -n ro.boot.vbmeta.avb_version "1.3"
 rezetprop -n ro.boot.vbmeta.device_state "locked"
-rezetprop -n ro.boot.vbmeta.digest "$CUR_VB_DIGEST"
+# Preserve vbmeta digests if already set earlier in boot by an attestation module.
+[ -n "$(getprop ro.boot.vbmeta.digest)" ] || \
+    rezetprop -n ro.boot.vbmeta.digest "$CUR_VB_DIGEST"
 rezetprop -n ro.boot.vbmeta.hash_alg "sha256"
 rezetprop -n ro.boot.vbmeta.invalidate_on_error "yes"
-rezetprop -n ro.boot.vbmeta.public_key_digest "$CUR_PK_DIGEST"
+[ -n "$(getprop ro.boot.vbmeta.public_key_digest)" ] || \
+    rezetprop -n ro.boot.vbmeta.public_key_digest "$CUR_PK_DIGEST"
 rezetprop -n ro.boot.vbmeta.size "VB_SIZE"
 rezetprop -n ro.boot.warranty_bit "0"
 rezetprop -n ro.warranty_bit "0"

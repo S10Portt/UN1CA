@@ -5,6 +5,11 @@
 # - DO NOT add any parenthesis or statements (eg. "fabriccrypto" and NOT "expanttypeattribute ... (fabriccrypto)")
 # - DO NOT add unnecessary types or remove the existing ones unless they aren't necessary anymore for all devices
 
+# One UI 9.0 additions
+ENTRIES+="
+mosey_app
+"
+
 # One UI 8.0 additions
 ENTRIES+="
 heatmap_default
@@ -100,6 +105,10 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ] && [ "$TARGET_PLATFORM" = "exynos98
     if ! grep -q "^/dev/ion[[:space:]]" "$WORK_DIR/system/system/etc/selinux/plat_file_contexts"; then
         LOG "- Restoring /dev/ion SELinux file context for legacy Exynos 9820 vendor"
         echo "/dev/ion                u:object_r:ion_device:s0" >> "$WORK_DIR/system/system/etc/selinux/plat_file_contexts"
+    fi
+    if ! grep -q "^/metadata/sec_backup" "$WORK_DIR/system/system/etc/selinux/plat_file_contexts"; then
+        LOG "- Labeling /metadata/sec_backup as vold_metadata_file in /system/etc/selinux/plat_file_contexts"
+        echo "/metadata/sec_backup(/.*)?    u:object_r:vold_metadata_file:s0" >> "$WORK_DIR/system/system/etc/selinux/plat_file_contexts"
     fi
     _SEXT_CIL="$WORK_DIR/$(GET_SYSTEM_EXT)/etc/selinux/system_ext_sepolicy.cil"
     if [ -f "$_SEXT_CIL" ]; then
