@@ -490,16 +490,38 @@ index e80f9e2..24361af 100644
  .method public final isComponentVisibleToInstantApp(ILandroid/content/ComponentName;)Z
      .locals 6
 
-@@ -27879,6 +28196,70 @@
+@@ -27879,6 +28196,116 @@
      return-void
  .end method
 
 +.method public recreateApplicationList(ILandroid/content/Context;ILjava/util/List;)Ljava/util/List;
-+    .locals 0
++    .locals 2
 +
 +    new-instance p3, Ljava/util/ArrayList;
 +
 +    invoke-direct {p3, p4}, Ljava/util/ArrayList;-><init>(Ljava/util/Collection;)V
++
++    invoke-static {}, Lcom/android/server/pm/ComputerEngine;->isBootCompleted()Z
++
++    move-result v0
++
++    if-eqz v0, :unica_hma_list_unfiltered
++
++    if-eqz p2, :unica_hma_list_unfiltered
++
++    invoke-virtual {p2}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v0
++
++    const-string v1, "unica_hma"
++
++    const/4 p4, 0x1
++
++    invoke-static {v0, v1, p4}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++
++    move-result v0
++
++    if-ne v0, p4, :unica_hma_list_unfiltered
 +
 +    const/4 p4, 0x0
 +
@@ -509,6 +531,7 @@ index e80f9e2..24361af 100644
 +
 +    if-nez p0, :cond_0
 +
++    :unica_hma_list_unfiltered
 +    return-object p3
 +
 +    :cond_0
@@ -526,11 +549,33 @@ index e80f9e2..24361af 100644
 +.end method
 +
 +.method public recreatePackageList(ILandroid/content/Context;ILjava/util/List;)Ljava/util/List;
-+    .locals 0
++    .locals 2
 +
 +    new-instance p3, Ljava/util/ArrayList;
 +
 +    invoke-direct {p3, p4}, Ljava/util/ArrayList;-><init>(Ljava/util/Collection;)V
++
++    invoke-static {}, Lcom/android/server/pm/ComputerEngine;->isBootCompleted()Z
++
++    move-result v0
++
++    if-eqz v0, :unica_hma_list_unfiltered
++
++    if-eqz p2, :unica_hma_list_unfiltered
++
++    invoke-virtual {p2}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v0
++
++    const-string v1, "unica_hma"
++
++    const/4 p4, 0x1
++
++    invoke-static {v0, v1, p4}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++
++    move-result v0
++
++    if-ne v0, p4, :unica_hma_list_unfiltered
 +
 +    const/4 p4, 0x0
 +
@@ -540,6 +585,7 @@ index e80f9e2..24361af 100644
 +
 +    if-nez p0, :cond_0
 +
++    :unica_hma_list_unfiltered
 +    return-object p3
 +
 +    :cond_0

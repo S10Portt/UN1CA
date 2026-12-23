@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="keywords_unica_settings">UN1CA 설정</string>
     <string name="unica_allow_downgrade_title">앱 다운그레이드 허용</string>
     <string name="unica_allow_sdkbypass_title">낮은 대상의 SDK 차단 해제</string>
     <string name="unica_asks_title">ASKS 비활성화</string>
