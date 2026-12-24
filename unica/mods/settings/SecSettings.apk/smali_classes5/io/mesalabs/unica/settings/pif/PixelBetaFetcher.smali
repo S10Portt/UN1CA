@@ -26,6 +26,10 @@
 
 .field private static final FINGERPRINT_PATTERN:Ljava/util/regex/Pattern;
 
+.field public static final RECOMMENDED_CODENAME:Ljava/lang/String; = "bluejay"
+
+.field private static final RECOMMENDED_PROFILE:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;
+
 
 # instance fields
 .field private final source:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Source;
@@ -42,8 +46,44 @@
     return-object p0
 .end method
 
-.method static constructor <clinit>()V
+.method static bridge synthetic -$$Nest$sfgetRECOMMENDED_PROFILE()Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;
     .locals 1
+
+    sget-object v0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher;->RECOMMENDED_PROFILE:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;
+
+    return-object v0
+.end method
+
+.method static constructor <clinit>()V
+    .locals 12
+
+    new-instance v0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;
+
+    const/4 v10, 0x0
+
+    const-string v11, "32"
+
+    const-string v1, "bluejay"
+
+    const-string v2, "Pixel 6a"
+
+    const-string v3, "google"
+
+    const-string v4, "bluejay"
+
+    const-string v5, "bluejay"
+
+    const-string v6, "google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys"
+
+    const-string v7, "CP4A.261205.008.B2"
+
+    const-string v8, "2026-12-05"
+
+    const-string v9, "2026-11-21"
+
+    invoke-direct/range {v0 .. v11}, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;)V
+
+    sput-object v0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher;->RECOMMENDED_PROFILE:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;
 
     const-string v0, "^[^/]+/[^/]+/[^:]+:[^/]+/[^/]+/[^:]+:[^/]+/[^:]+$"
 
@@ -1168,6 +1208,14 @@
 
     :cond_59
     return-object p1
+.end method
+
+.method public static recommendedProfile()Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;
+    .locals 1
+
+    sget-object v0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher;->RECOMMENDED_PROFILE:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;
+
+    return-object v0
 .end method
 
 .method private static request(Ljava/lang/String;)Ljava/lang/String;

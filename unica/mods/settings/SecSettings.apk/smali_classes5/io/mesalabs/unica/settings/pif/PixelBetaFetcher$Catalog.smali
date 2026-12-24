@@ -138,3 +138,80 @@
 
     return-void
 .end method
+
+
+# virtual methods
+.method public withRecommended()Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;
+    .locals 8
+
+    new-instance v1, Ljava/util/ArrayList;
+
+    iget-object v0, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->profiles:Ljava/util/List;
+
+    invoke-interface {v0}, Ljava/util/List;->size()I
+
+    move-result v0
+
+    add-int/lit8 v0, v0, 0x1
+
+    invoke-direct {v1, v0}, Ljava/util/ArrayList;-><init>(I)V
+
+    invoke-static {}, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher;->-$$Nest$sfgetRECOMMENDED_PROFILE()Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;
+
+    move-result-object v0
+
+    invoke-interface {v1, v0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    iget-object v0, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->profiles:Ljava/util/List;
+
+    invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v0
+
+    :goto_1a
+    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v2
+
+    if-eqz v2, :cond_34
+
+    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v2
+
+    check-cast v2, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;
+
+    const-string v3, "bluejay"
+
+    iget-object v4, v2, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;->codename:Ljava/lang/String;
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v3
+
+    if-nez v3, :cond_33
+
+    invoke-interface {v1, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    :cond_33
+    goto :goto_1a
+
+    :cond_34
+    new-instance v0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;
+
+    iget-object v3, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->defaultInitialSdk:Ljava/lang/String;
+
+    iget-object v4, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->generationOrder:Ljava/util/List;
+
+    iget-object v5, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->pickerOrder:Ljava/util/List;
+
+    iget-object v6, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->models:Ljava/util/Map;
+
+    iget-object v7, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->initialSdk:Ljava/util/Map;
+
+    const-string v2, "bluejay"
+
+    invoke-direct/range {v0 .. v7}, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;-><init>(Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;)V
+
+    return-object v0
+.end method

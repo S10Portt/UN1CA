@@ -28,6 +28,12 @@ public final class PixelBetaFetcher {
     static final String CATALOG_URL =
             "https://raw.githubusercontent.com/PixelOS-External/pixel_catalog/main/catalog.json";
     static final String ALLOWED_HOST = "raw.githubusercontent.com";
+    /** PixelOS Play Integrity guide recommendation: certified Pixel 6a Android 17 build. */
+    public static final String RECOMMENDED_CODENAME = "bluejay";
+    private static final Profile RECOMMENDED_PROFILE = new Profile(
+            "bluejay", "Pixel 6a", "google", "bluejay", "bluejay",
+            "google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys",
+            "CP4A.261205.008.B2", "2026-12-05", "2026-11-21", false, "32");
     private static final int CATALOG_MAX_BYTES = 1024 * 1024;
     private static final int CATALOG_MAX_PROFILES = 256;
     private static final int CATALOG_MAX_NAMES = 64;
@@ -88,6 +94,20 @@ public final class PixelBetaFetcher {
             this.models = Collections.unmodifiableMap(models);
             this.initialSdk = Collections.unmodifiableMap(initialSdk);
         }
+
+        public Catalog withRecommended() {
+            List<Profile> ordered = new ArrayList<>(profiles.size() + 1);
+            ordered.add(RECOMMENDED_PROFILE);
+            for (Profile profile : profiles) {
+                if (!RECOMMENDED_CODENAME.equals(profile.codename)) ordered.add(profile);
+            }
+            return new Catalog(ordered, RECOMMENDED_CODENAME, defaultInitialSdk,
+                    generationOrder, pickerOrder, models, initialSdk);
+        }
+    }
+
+    public static Profile recommendedProfile() {
+        return RECOMMENDED_PROFILE;
     }
 
     private final Source source;

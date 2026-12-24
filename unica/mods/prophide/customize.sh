@@ -100,6 +100,7 @@ cat <<'EOF' >> "$SEPOLICY"
 (allow gmscore_app unica_pif_override_prop (file (getattr open read map)))
 (allow system_app unica_pif_override_prop (file (getattr open read map)))
 (allow system_server unica_pif_override_prop (file (getattr open read map)))
+(allow shell unica_pif_override_prop (file (getattr open read map)))
 EOF
 
 PROP_CONTEXTS="$WORK_DIR/system/system/etc/selinux/plat_property_contexts"

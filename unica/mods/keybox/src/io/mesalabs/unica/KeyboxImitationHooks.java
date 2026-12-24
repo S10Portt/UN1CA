@@ -71,6 +71,71 @@ public final class KeyboxImitationHooks {
         }
     }
 
+    /**
+     * Tags that ask KeyMint to produce an attestation certificate or device IDs.
+     * Keystore2 requests an RKP attestation key when ATTESTATION_CHALLENGE is
+     * present and some devices also refuse ATTESTATION_ID_* (CANNOT_ATTEST_IDS).
+     * The hardware key is still generated without them; PifAttestation builds
+     * the keybox-signed certificate with the original challenge and IDs after.
+     */
+    static boolean isAttestationOnlyTag(int tag) {
+        switch (tag) {
+            case 0x900002c4: // ATTESTATION_CHALLENGE
+            case 0x900002c5: // ATTESTATION_APPLICATION_ID
+            case 0x900002c6: // ATTESTATION_ID_BRAND
+            case 0x900002c7: // ATTESTATION_ID_DEVICE
+            case 0x900002c8: // ATTESTATION_ID_PRODUCT
+            case 0x900002c9: // ATTESTATION_ID_SERIAL
+            case 0x900002ca: // ATTESTATION_ID_IMEI
+            case 0x900002cb: // ATTESTATION_ID_MEID
+            case 0x900002cc: // ATTESTATION_ID_MANUFACTURER
+            case 0x900002cd: // ATTESTATION_ID_MODEL
+            case 0x900002d0: // DEVICE_UNIQUE_ATTESTATION
+            case 0x900002d3: // ATTESTATION_ID_SECOND_IMEI
+            case 0x700000ca: // INCLUDE_UNIQUE_ID
+            case 0x700003ec: // RESET_SINCE_ID_ROTATION
+            case 0x800003ee: // CERTIFICATE_SERIAL
+            case 0x900003ef: // CERTIFICATE_SUBJECT
+            case 0x600003f0: // CERTIFICATE_NOT_BEFORE
+            case 0x600003f1: // CERTIFICATE_NOT_AFTER
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    static KeyParameter[] stripAttestationParams(List<KeyParameter> params)
+            throws ReflectiveOperationException {
+        List<KeyParameter> filtered = new ArrayList<>(params.size());
+        for (KeyParameter param : params) {
+            int tag = param.getClass().getField("tag").getInt(param);
+            if (!isAttestationOnlyTag(tag)) filtered.add(param);
+        }
+        return filtered.toArray(new KeyParameter[0]);
+    }
+
+    static String describe(Throwable failure) {
+        if (failure instanceof java.lang.reflect.InvocationTargetException
+                && ((java.lang.reflect.InvocationTargetException) failure).getCause() != null) {
+            failure = ((java.lang.reflect.InvocationTargetException) failure).getCause();
+        }
+        if (failure == null) return "unknown";
+        String name = failure.getClass().getSimpleName();
+        try {
+            if ("ServiceSpecificException".equals(name)) {
+                int code = failure.getClass().getField("errorCode").getInt(failure);
+                return name + "(" + code + ")";
+            }
+            if ("KeyStoreException".equals(name)) {
+                Object code = failure.getClass().getMethod("getErrorCode").invoke(failure);
+                return name + "(" + code + ")";
+            }
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+        }
+        String message = failure.getMessage();
+        return message == null || message.isEmpty() ? name : name + ": " + message;
+    }
+
     public static KeyMetadata onGenerateKey(
             IKeystoreSecurityLevel security,
             KeyDescriptor descriptor,
@@ -93,7 +158,12 @@ public final class KeyboxImitationHooks {
             KeyMetadata hwMetadata = null;
             Throwable hwFailure = null;
             try {
-                hwMetadata = security.generateKey(descriptor, attestationKey, params, flags, entropy);
+                // Strip challenge/ID/certificate request tags so Keystore2 does not
+                // require RKPD and KeyMint does not reject unprovisioned IDs. The
+                // resulting hardware key is re-signed with the keybox certificate
+                // carrying the original challenge and spoofed identity below.
+                KeyParameter[] hardwareParams = stripAttestationParams(paramList);
+                hwMetadata = security.generateKey(descriptor, attestationKey, hardwareParams, flags, entropy);
             } catch (Throwable t) {
                 hwFailure = t;
             }
@@ -104,9 +174,11 @@ public final class KeyboxImitationHooks {
                 }
                 if (hwMetadata.certificate != null && hwMetadata.certificate.length > 0) {
                     try {
-                        return resignHardwareMetadata(hwMetadata, descriptor, paramList);
+                        KeyMetadata attested = resignHardwareMetadata(hwMetadata, descriptor, paramList);
+                        Log.i(TAG, "Attested hardware TEE key with keybox certificate");
+                        return attested;
                     } catch (Exception e) {
-                        Log.w(TAG, "Hardware certificate re-signing failed");
+                        Log.w(TAG, "Hardware certificate re-signing failed: " + describe(e));
                         return hwMetadata;
                     }
                 }
@@ -122,13 +194,14 @@ public final class KeyboxImitationHooks {
             }
 
             if (hwFailure != null) {
-                Log.i(TAG, "TEE key generation unavailable; using software attestation fallback");
+                Log.i(TAG, "TEE key generation unavailable (" + describe(hwFailure)
+                        + "); using software attestation fallback");
             }
             return generateAndImportSoftwareKey(security, descriptor, paramList);
         } catch (RemoteException | RuntimeException e) {
             throw e;
         } catch (Exception e) {
-            Log.w(TAG, "Software attestation fallback failed");
+            Log.w(TAG, "Software attestation fallback failed: " + describe(e));
             return null;
         } finally {
             IN_HOOK.remove();

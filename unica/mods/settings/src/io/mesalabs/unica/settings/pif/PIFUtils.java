@@ -147,7 +147,7 @@ public final class PIFUtils {
         ThreadUtils.postOnBackgroundThread(() -> {
             try {
                 PixelBetaFetcher fetcher = new PixelBetaFetcher();
-                PixelBetaFetcher.Catalog catalog = fetcher.discover();
+                PixelBetaFetcher.Catalog catalog = fetcher.discover().withRecommended();
                 uiHandler.post(() -> showDevicePicker(context, togglePref, fetcher, catalog));
             } catch (Exception e) {
                 Log.e(TAG, "Failed to fetch Pixel fingerprint catalog", e);
@@ -157,6 +157,11 @@ public final class PIFUtils {
     }
 
     private static int defaultProfileIndex(PixelBetaFetcher.Catalog catalog) {
+        for (int i = 0; i < catalog.profiles.size(); i++) {
+            if (PixelBetaFetcher.RECOMMENDED_CODENAME.equals(catalog.profiles.get(i).codename)) {
+                return i;
+            }
+        }
         String recommended = catalog.defaultCodename;
         if (recommended != null) {
             for (int i = 0; i < catalog.profiles.size(); i++) {
@@ -282,6 +287,9 @@ public final class PIFUtils {
         // Write fingerprint last so init's on property:persist.sys.pif.fingerprint=* trigger
         // runs pif_prop_sync after every other field is committed.
         SemSystemProperties.set("persist.sys.pif.fingerprint", json.getString("FINGERPRINT"));
+        // Any profile chosen in Settings is an explicit user choice; stop the one-time
+        // legacy default migration in pif_prop_sync from replacing it on the next boot.
+        SemSystemProperties.set("persist.sys.unica.pif_profile_recommended", "1");
     }
 
     private static boolean isUiContextAlive(Context context) {

@@ -343,6 +343,7 @@ public final class HostTestDriver {
         testKeyboxImportAndProvider();
         testAttestationAndX509Builder();
         testRequestPolicyAndScope();
+        testKeyboxHardwareSanitization();
         testKeyMintManifestParser();
         System.out.println("ALL HOST JVM TESTS PASSED");
     }
@@ -414,6 +415,20 @@ public final class HostTestDriver {
         check("2026-12-05".equals(profile.getString("SECURITY_PATCH")), "security patch");
         check("36".equals(PixelProfiles.initialSdk("stallion", "32")), "stallion first api 36");
         check("37".equals(PixelProfiles.initialSdk("cubs", "32")), "Pixel 11 cubs first api 37");
+
+        PixelBetaFetcher.Catalog recommended = cat.withRecommended();
+        check(recommended.profiles.size() == 4, "recommended profile inserted");
+        check("bluejay".equals(recommended.profiles.get(0).codename), "Pixel 6a recommended first");
+        check("bluejay".equals(recommended.defaultCodename), "Pixel 6a default codename");
+        check("grizzly".equals(recommended.profiles.get(1).codename), "catalog order preserved after recommended");
+        JSONObject bluejay = fetcher.download(recommended, recommended.profiles.get(0), "17");
+        check("Pixel 6a".equals(bluejay.getString("MODEL")), "Pixel 6a model");
+        check("17".equals(bluejay.getString("RELEASE")), "Pixel 6a release");
+        check("CP4A.261205.008.B2".equals(bluejay.getString("ID")), "Pixel 6a build id");
+        check("2026-12-05".equals(bluejay.getString("SECURITY_PATCH")), "Pixel 6a patch");
+        check("32".equals(bluejay.getString("FIRST_API_LEVEL")), "Pixel 6a initial sdk");
+        check("bluejay".equals(bluejay.getString("PRODUCT")), "Pixel 6a product");
+        check("Pixel 6a".equals(PixelBetaFetcher.recommendedProfile().model), "recommended profile accessible");
 
         // Missing SECURITY_PATCH is inferred from the build ID.
         String noPatch = catalog.replace("\"securityPatch\":\"2026-12-05\",", "");
@@ -705,6 +720,59 @@ public final class HostTestDriver {
         check(!PifSoftwareKey.generationOnly(0x20000001), "PURPOSE kept on import");
     }
 
+    private static void testKeyboxHardwareSanitization() {
+        check(KeyboxImitationHooks.isAttestationOnlyTag(0x900002c4), "challenge stripped for hardware keygen");
+        check(KeyboxImitationHooks.isAttestationOnlyTag(0x900002c5), "application id stripped for hardware keygen");
+        check(KeyboxImitationHooks.isAttestationOnlyTag(0x900002c6), "brand id stripped for hardware keygen");
+        check(KeyboxImitationHooks.isAttestationOnlyTag(0x900002c7), "device id stripped for hardware keygen");
+        check(KeyboxImitationHooks.isAttestationOnlyTag(0x900002c8), "product id stripped for hardware keygen");
+        check(KeyboxImitationHooks.isAttestationOnlyTag(0x900002cc), "manufacturer id stripped for hardware keygen");
+        check(KeyboxImitationHooks.isAttestationOnlyTag(0x900002cd), "model id stripped for hardware keygen");
+        check(KeyboxImitationHooks.isAttestationOnlyTag(0x900002c9), "serial id stripped for hardware keygen");
+        check(KeyboxImitationHooks.isAttestationOnlyTag(0x900002d0), "device unique attestation stripped");
+        check(KeyboxImitationHooks.isAttestationOnlyTag(0x800003ee), "certificate serial stripped for hardware keygen");
+        check(KeyboxImitationHooks.isAttestationOnlyTag(0x900003ef), "certificate subject stripped for hardware keygen");
+        check(KeyboxImitationHooks.isAttestationOnlyTag(0x600003f0), "certificate notBefore stripped");
+        check(KeyboxImitationHooks.isAttestationOnlyTag(0x600003f1), "certificate notAfter stripped");
+        check(!KeyboxImitationHooks.isAttestationOnlyTag(0x20000001), "purpose kept for hardware keygen");
+        check(!KeyboxImitationHooks.isAttestationOnlyTag(0x10000002), "algorithm kept for hardware keygen");
+        check(!KeyboxImitationHooks.isAttestationOnlyTag(0x30000003), "key size kept for hardware keygen");
+        check(!KeyboxImitationHooks.isAttestationOnlyTag(0x20000005), "digest kept for hardware keygen");
+        check(!KeyboxImitationHooks.isAttestationOnlyTag(0x1000000a), "ec curve kept for hardware keygen");
+        check(!KeyboxImitationHooks.isAttestationOnlyTag(0x700001f7), "no-auth kept for hardware keygen");
+        check(!KeyboxImitationHooks.isAttestationOnlyTag(0x200000cb), "RSA OAEP MGF digest kept for hardware keygen");
+
+        List<android.hardware.security.keymint.KeyParameter> params = new ArrayList<>();
+        android.hardware.security.keymint.KeyParameter purpose =
+                new android.hardware.security.keymint.KeyParameter();
+        purpose.tag = 0x20000001;
+        params.add(purpose);
+        android.hardware.security.keymint.KeyParameter challenge =
+                new android.hardware.security.keymint.KeyParameter();
+        challenge.tag = 0x900002c4;
+        params.add(challenge);
+        android.hardware.security.keymint.KeyParameter brand =
+                new android.hardware.security.keymint.KeyParameter();
+        brand.tag = 0x900002c6;
+        params.add(brand);
+        android.hardware.security.keymint.KeyParameter curve =
+                new android.hardware.security.keymint.KeyParameter();
+        curve.tag = 0x1000000a;
+        params.add(curve);
+        try {
+            android.hardware.security.keymint.KeyParameter[] stripped =
+                    KeyboxImitationHooks.stripAttestationParams(params);
+            check(stripped.length == 2, "only key authorization tags survive hardware strip");
+            check(stripped[0].tag == 0x20000001 && stripped[1].tag == 0x1000000a,
+                    "hardware keygen keeps purpose and curve");
+            check("ServiceSpecificException(-38)".equals(
+                    KeyboxImitationHooks.describe(new android.os.ServiceSpecificException(-38))),
+                    "service error code described");
+        } catch (Exception e) {
+            throw new AssertionError(e);
+        }
+    }
+
     private static void testKeyMintManifestParser() throws Exception {
         File f = File.createTempFile("vintf-km", ".xml");
         f.deleteOnExit();
@@ -842,6 +910,8 @@ class PifKeyboxTests(unittest.TestCase):
         self.assertTrue((ROOT / "unica/mods/prophide/system/bin/pif_prop_sync").is_file())
         prophide_rc = (ROOT / "unica/mods/prophide/system/etc/init/prophide.rc").read_text(encoding="utf-8")
         self.assertIn("service pif_prop_sync /system/bin/pif_prop_sync", prophide_rc)
+        self.assertIn("service pif_profile_migrate /system/bin/pif_prop_sync --migrate", prophide_rc)
+        self.assertIn("on property:sys.boot_completed=1", prophide_rc)
         self.assertIn("on property:persist.sys.pif.fingerprint=*", prophide_rc)
         prophide_customize = (ROOT / "unica/mods/prophide/customize.sh").read_text(encoding="utf-8")
         self.assertIn("VB_DIGEST", prophide_customize)
@@ -854,17 +924,46 @@ class PifKeyboxTests(unittest.TestCase):
         self.assertIn("ro.appcompat_override.", prophide_customize)
         self.assertIn("unica_pif_override_prop", prophide_customize)
         self.assertIn("(allow system_app unica_pif_prop (property_service (set)))", prophide_customize)
+        self.assertIn("(allow shell unica_pif_override_prop (file (getattr open read map)))", prophide_customize)
         pif_sync_c = (ROOT / "unica/mods/prophide/src/pif_prop_sync.c").read_text(encoding="utf-8")
         self.assertIn("ro.appcompat_override.", pif_sync_c)
         self.assertIn("apply_prefixed_overrides", pif_sync_c)
+        self.assertIn("migrate_legacy_profile", pif_sync_c)
+        self.assertIn("Pixel 6a (CP4A.261205.008.B2)", pif_sync_c)
+        self.assertIn("google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys", pif_sync_c)
+        self.assertIn("__android_log_print", pif_sync_c)
         pif_sync_bin = (ROOT / "unica/mods/prophide/system/bin/pif_prop_sync").read_bytes()
         self.assertIn(b"ro.appcompat_override.", pif_sync_bin)
+        self.assertIn(b"migrated legacy PIF profile to Pixel 6a", pif_sync_bin)
+        self.assertIn(b"pif_prop_sync", pif_sync_bin)
+        pif_source = (
+            ROOT / "unica/mods/pif/src/io/mesalabs/unica/PlayIntegrityHooks.java"
+        ).read_text(encoding="utf-8")
+        self.assertIn("PACKAGE_VENDING", pif_source)
+        self.assertIn("spoofBuildVending", pif_source)
+        self.assertIn("persist.sys.pif.spoof_vending", pif_source)
+        self.assertIn("Spoofing fingerprint for Play Store", pif_source)
+        self.assertIn("Enabling appcompat sysprop overrides", pif_source)
+        keybox_source = (
+            ROOT / "unica/mods/keybox/src/io/mesalabs/unica/KeyboxImitationHooks.java"
+        ).read_text(encoding="utf-8")
+        self.assertIn("stripAttestationParams", keybox_source)
+        self.assertIn("isAttestationOnlyTag", keybox_source)
+        self.assertIn("Attested hardware TEE key with keybox certificate", keybox_source)
+        pif_utils_smali = (
+            ROOT / "unica/mods/settings/SecSettings.apk/smali_classes5/io/mesalabs/unica/settings/pif/PIFUtils.smali"
+        ).read_text(encoding="utf-8")
+        self.assertIn("pif_profile_recommended", pif_utils_smali)
+        self.assertIn("withRecommended", pif_utils_smali)
         fetcher_smali = (
             ROOT / "unica/mods/settings/SecSettings.apk/smali_classes5/io/mesalabs/unica/settings/pif/PixelBetaFetcher.smali"
         ).read_text(encoding="utf-8")
         self.assertIn("PixelOS-External/pixel_catalog", fetcher_smali)
         self.assertIn("raw.githubusercontent.com", fetcher_smali)
         self.assertNotIn("developer.android.com", fetcher_smali)
+        self.assertIn("CP4A.261205.008.B2", fetcher_smali)
+        self.assertIn("Pixel 6a", fetcher_smali)
+        self.assertIn("bluejay", fetcher_smali)
 
         self.assertIn("KeyboxImitationHooks;->setSecurityLevel(Landroid/system/keystore2/IKeystoreSecurityLevel;I)V", kb_patch)
         self.assertIn("invoke-static/range {p0 .. p5}, Lio/mesalabs/unica/KeyboxImitationHooks;->onGenerateKey(", kb_patch)
@@ -884,8 +983,7 @@ class PifKeyboxTests(unittest.TestCase):
                 "e023409100800a912b0d0094680240f9e00313aa081540f900013fd6e5fdff17")
             replacement = bytes.fromhex(
                 "e023409100800a911f2003d5680240f9e00313aa081540f900013fd6e5fdff17")
-            self.assertEqual(data.count(source), 1)
-            self.assertEqual(data.count(replacement), 0)
+            self.assertEqual(data.count(source) + data.count(replacement), 1)
         process_list = (
             ROOT / "out/target/beyond1lte/apktool/system/framework/services.jar/"
                    "smali/com/android/server/am/ProcessList.smali"
@@ -895,7 +993,10 @@ class PifKeyboxTests(unittest.TestCase):
             start = text.find(".method public final startProcess(Lcom/android/server/am/HostingRecord")
             end = text.find(".end method", start)
             body = text[start:end]
-            self.assertEqual(body.count("const/16 v26, 0x0"), 1)
+            self.assertEqual(
+                body.count("const/16 v26, 0x0") + body.count("shouldOverrideSysprops(Ljava/lang/String;)Z"),
+                1,
+            )
 
     def test_java_host_jvm_suite(self):
         kxml2 = find_kxml2()

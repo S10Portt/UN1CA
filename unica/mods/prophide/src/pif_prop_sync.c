@@ -8,6 +8,7 @@
  * folder that Zygote bind-mounts for the same process.
  */
 #define _GNU_SOURCE
+#include <android/log.h>
 #include <ctype.h>
 #include <dirent.h>
 #include <errno.h>
@@ -29,7 +30,6 @@
 #define PROP_DIR "/dev/__properties__"
 #define OVERRIDE_DIR "/dev/__properties__/appcompat_override"
 #define OVERRIDE_PROP_INFO "/dev/__properties__/appcompat_override/property_info"
-#define TMP_PROP_FILE "/dev/__properties__/.pif_props"
 #define REZETPROP_BIN "/system/bin/rezetprop"
 #define OVERRIDE_PREFIX "ro.appcompat_override."
 #define MAX_OVERRIDES 256
@@ -47,6 +47,7 @@ static const char *const PARTITIONS[] = {
 };
 
 static void log_msg(const char *msg) {
+    __android_log_print(ANDROID_LOG_INFO, "pif_prop_sync", "%s", msg);
     int fd = open("/dev/kmsg", O_WRONLY | O_CLOEXEC);
     if (fd >= 0) {
         dprintf(fd, "pif_prop_sync: %s\n", msg);
@@ -274,6 +275,87 @@ static bool clone_property_dir(void) {
     return ok;
 }
 
+static bool set_persist_prop(const char *name, const char *value) {
+    pid_t pid = fork();
+    if (pid < 0) return false;
+    if (pid == 0) {
+        char *argv[] = {
+            (char *)REZETPROP_BIN,
+            (char *)name,
+            (char *)value,
+            NULL,
+        };
+        execv(REZETPROP_BIN, argv);
+        _exit(127);
+    }
+    int status = 0;
+    while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
+    if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) return false;
+    char check[PROP_VALUE_MAX + 1];
+    int len = __system_property_get(name, check);
+    if (len < 0) len = 0;
+    check[len] = '\0';
+    return len == (int)strlen(value) && strcmp(check, value) == 0;
+}
+
+/* One-time migration for installs that received the old Android 18 beta
+ * preview profile from the public catalog default. PixelOS recommends the
+ * certified Pixel 6a Android 17 fingerprint for Play Integrity. Any profile
+ * saved from Settings sets the marker and is never replaced here. */
+static bool migrate_legacy_profile(void) {
+    char enabled[32];
+    if (read_clean_prop("persist.sys.unica.pif", enabled, sizeof(enabled)) &&
+        (strcmp(enabled, "false") == 0 || strcmp(enabled, "0") == 0)) {
+        return false;
+    }
+    char marker[32];
+    if (read_clean_prop("persist.sys.unica.pif_profile_recommended", marker, sizeof(marker)) &&
+        strcmp(marker, "1") == 0) {
+        return false;
+    }
+    char device[64];
+    char build_id[128];
+    if (!read_clean_prop("persist.sys.pif.device", device, sizeof(device)) ||
+        !read_clean_prop("persist.sys.pif.id", build_id, sizeof(build_id))) {
+        return false;
+    }
+    if (strcmp(device, "grizzly") != 0 || strcmp(build_id, "DP21.261204.009") != 0) {
+        return false;
+    }
+
+    static const struct {
+        const char *name;
+        const char *value;
+    } props[] = {
+        {"persist.sys.pif.version", "Pixel 6a (CP4A.261205.008.B2)"},
+        {"persist.sys.pif.product", "bluejay"},
+        {"persist.sys.pif.device", "bluejay"},
+        {"persist.sys.pif.manufacturer", "Google"},
+        {"persist.sys.pif.brand", "google"},
+        {"persist.sys.pif.model", "Pixel 6a"},
+        {"persist.sys.pif.release", "17"},
+        {"persist.sys.pif.incremental", "16937301"},
+        {"persist.sys.pif.id", "CP4A.261205.008.B2"},
+        {"persist.sys.pif.type", "user"},
+        {"persist.sys.pif.tags", "release-keys"},
+        {"persist.sys.pif.security_patch", "2026-12-05"},
+        {"persist.sys.pif.first_api_level", "32"},
+        {"persist.sys.pif.hardware", "null"},
+        {"persist.sys.pif.sdk_int", "null"},
+        {"persist.sys.pif.fingerprint",
+         "google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys"},
+        {"persist.sys.unica.pif_profile_recommended", "1"},
+    };
+    for (size_t i = 0; i < sizeof(props) / sizeof(props[0]); i++) {
+        if (!set_persist_prop(props[i].name, props[i].value)) {
+            log_msg("legacy PIF profile migration failed");
+            return false;
+        }
+    }
+    log_msg("migrated legacy PIF profile to Pixel 6a (bluejay)");
+    return true;
+}
+
 static bool run_rezetprop_file(const char *path) {
     pid_t pid = fork();
     if (pid < 0) {
@@ -305,8 +387,10 @@ static bool run_rezetprop_file(const char *path) {
  * area. The properties are only consulted after Zygote reloads properties for
  * a process that requested --bind-mount-sysprop-overrides. */
 static bool apply_prefixed_overrides(const struct prop_entry *entries, size_t count) {
-    unlink(TMP_PROP_FILE);
-    int fd = open(TMP_PROP_FILE, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+    char tmp[PATH_MAX];
+    snprintf(tmp, sizeof(tmp), "%s/.pif_props.%d", PROP_DIR, (int)getpid());
+    unlink(tmp);
+    int fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
     if (fd < 0) {
         log_msg("open prefix prop file failed");
         return false;
@@ -315,20 +399,21 @@ static bool apply_prefixed_overrides(const struct prop_entry *entries, size_t co
         if (dprintf(fd, "%s%s=%s\n", OVERRIDE_PREFIX,
                     entries[i].name, entries[i].value) < 0) {
             close(fd);
-            unlink(TMP_PROP_FILE);
+            unlink(tmp);
             return false;
         }
     }
     close(fd);
 
-    bool ok = run_rezetprop_file(TMP_PROP_FILE);
-    unlink(TMP_PROP_FILE);
+    bool ok = run_rezetprop_file(tmp);
+    unlink(tmp);
     return ok;
 }
 
 static bool apply_overrides(const struct prop_entry *entries, size_t count) {
     char prop_file_real[PATH_MAX];
-    snprintf(prop_file_real, sizeof(prop_file_real), "%s/.pif_props", OVERRIDE_DIR);
+    snprintf(prop_file_real, sizeof(prop_file_real), "%s/.pif_props.%d",
+             OVERRIDE_DIR, (int)getpid());
 
     unlink(prop_file_real);
     int fd = open(prop_file_real, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
@@ -361,12 +446,16 @@ static bool apply_overrides(const struct prop_entry *entries, size_t count) {
         return false;
     }
 
-    bool ok = run_rezetprop_file(TMP_PROP_FILE);
-    unlink(TMP_PROP_FILE);
+    bool ok = run_rezetprop_file(prop_file_real);
+    unlink(prop_file_real);
     return ok;
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+    if (argc > 1 && argv[1] != NULL && strcmp(argv[1], "--migrate") == 0) {
+        migrate_legacy_profile();
+        return 0;
+    }
     int sdk = read_sdk_int();
     char enabled[32];
     if (read_clean_prop("persist.sys.unica.pif", enabled, sizeof(enabled)) &&

@@ -225,22 +225,59 @@
 .method private static defaultProfileIndex(Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;)I
     .locals 5
 
-    iget-object v0, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->defaultCodename:Ljava/lang/String;
+    const/4 v0, 0x0
 
-    const/4 v1, 0x0
+    move v1, v0
 
-    if-eqz v0, :cond_22
+    :goto_2
+    iget-object v2, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->profiles:Ljava/util/List;
 
-    move v2, v1
+    invoke-interface {v2}, Ljava/util/List;->size()I
 
-    :goto_6
+    move-result v2
+
+    if-ge v1, v2, :cond_20
+
+    iget-object v2, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->profiles:Ljava/util/List;
+
+    invoke-interface {v2, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
+
+    move-result-object v2
+
+    check-cast v2, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;
+
+    iget-object v2, v2, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;->codename:Ljava/lang/String;
+
+    const-string v3, "bluejay"
+
+    invoke-virtual {v3, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_1d
+
+    return v1
+
+    :cond_1d
+    add-int/lit8 v1, v1, 0x1
+
+    goto :goto_2
+
+    :cond_20
+    iget-object v1, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->defaultCodename:Ljava/lang/String;
+
+    if-eqz v1, :cond_41
+
+    move v2, v0
+
+    :goto_25
     iget-object v3, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->profiles:Ljava/util/List;
 
     invoke-interface {v3}, Ljava/util/List;->size()I
 
     move-result v3
 
-    if-ge v2, v3, :cond_22
+    if-ge v2, v3, :cond_41
 
     iget-object v3, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->profiles:Ljava/util/List;
 
@@ -252,49 +289,49 @@
 
     iget-object v3, v3, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;->codename:Ljava/lang/String;
 
-    invoke-virtual {v0, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v3
 
-    if-eqz v3, :cond_1f
+    if-eqz v3, :cond_3e
 
     return v2
 
-    :cond_1f
+    :cond_3e
     add-int/lit8 v2, v2, 0x1
 
-    goto :goto_6
+    goto :goto_25
 
-    :cond_22
-    iget-object v0, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->generationOrder:Ljava/util/List;
+    :cond_41
+    iget-object v1, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->generationOrder:Ljava/util/List;
 
-    invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+    invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
-    move-result-object v0
+    move-result-object v1
 
-    :goto_28
-    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
+    :goto_47
+    invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v2
 
-    if-eqz v2, :cond_52
+    if-eqz v2, :cond_71
 
-    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     move-result-object v2
 
     check-cast v2, Ljava/lang/String;
 
-    move v3, v1
+    move v3, v0
 
-    :goto_35
+    :goto_54
     iget-object v4, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->profiles:Ljava/util/List;
 
     invoke-interface {v4}, Ljava/util/List;->size()I
 
     move-result v4
 
-    if-ge v3, v4, :cond_51
+    if-ge v3, v4, :cond_70
 
     iget-object v4, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->profiles:Ljava/util/List;
 
@@ -310,20 +347,20 @@
 
     move-result v4
 
-    if-eqz v4, :cond_4e
+    if-eqz v4, :cond_6d
 
     return v3
 
-    :cond_4e
+    :cond_6d
     add-int/lit8 v3, v3, 0x1
 
-    goto :goto_35
+    goto :goto_54
 
-    :cond_51
-    goto :goto_28
+    :cond_70
+    goto :goto_47
 
-    :cond_52
-    return v1
+    :cond_71
+    return v0
 .end method
 
 .method private static discoverDevices(Landroid/content/Context;Landroidx/preference/Preference;)V
@@ -749,17 +786,21 @@
 
     move-result-object v1
 
+    invoke-virtual {v1}, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->withRecommended()Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;
+
+    move-result-object v1
+
     new-instance v2, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;
 
     invoke-direct {v2, p1, p2, v0, v1}, Lio/mesalabs/unica/settings/pif/PIFUtils$$ExternalSyntheticLambda7;-><init>(Landroid/content/Context;Landroidx/preference/Preference;Lio/mesalabs/unica/settings/pif/PixelBetaFetcher;Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;)V
 
     invoke-virtual {p0, v2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
-    :try_end_11
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_11} :catch_12
+    :try_end_15
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_15} :catch_16
 
-    goto :goto_22
+    goto :goto_26
 
-    :catch_12
+    :catch_16
     move-exception p2
 
     const-string v0, "PIFUtils"
@@ -774,7 +815,7 @@
 
     invoke-virtual {p0, p2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 
-    :goto_22
+    :goto_26
     return-void
 .end method
 
@@ -1259,6 +1300,12 @@
     const-string v0, "persist.sys.pif.fingerprint"
 
     invoke-static {v0, p0}, Landroid/os/SemSystemProperties;->set(Ljava/lang/String;Ljava/lang/String;)V
+
+    const-string p0, "persist.sys.unica.pif_profile_recommended"
+
+    const-string v0, "1"
+
+    invoke-static {p0, v0}, Landroid/os/SemSystemProperties;->set(Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
 .end method

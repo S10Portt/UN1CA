@@ -34,6 +34,9 @@ public final class PlayIntegrityHooks {
     private static final boolean DEBUG = false;
     private static final String PACKAGE_GMS = "com.google.android.gms";
     private static final String PROCESS_GMS_UNSTABLE = "com.google.android.gms.unstable";
+    private static final String PACKAGE_VENDING = "com.android.vending";
+    private static final String PROCESS_VENDING = "com.android.vending";
+    private static final String SPOOF_VENDING_PROP = "persist.sys.pif.spoof_vending";
     private static final ComponentName GMS_ADD_ACCOUNT_ACTIVITY =
             ComponentName.unflattenFromString("com.google.android.gms/.auth.uiflows.minutemaid.MinuteMaidActivity");
     private static final String[] PARTITIONS = {
@@ -75,13 +78,34 @@ public final class PlayIntegrityHooks {
         } catch (Throwable ignored) {
         }
 
-        // Only spoof Build and SystemProperties in DroidGuard (com.google.android.gms.unstable).
-        // Play Store (com.android.vending) keeps its stock Build fields while
-        // attestation reads the stored PIF profile directly.
+        // Build + SystemProperties spoofing is scoped to DroidGuard
+        // (com.google.android.gms.unstable). Play Store only gets the certified
+        // fingerprint, matching PixelOS SpoofManager/PlayIntegritySpoofService.
         if (PACKAGE_GMS.equals(packageName) && shouldTryToCertifyDevice()) {
-            dlog("Spoofing build for GMS unstable process");
+            Log.i(TAG, "Spoofing build for GMS unstable process");
             spoofBuildGms();
+        } else if (PACKAGE_VENDING.equals(packageName)
+                && PROCESS_VENDING.equals(processName)
+                && isVendingFingerprintSpoofEnabled()) {
+            spoofBuildVending();
         }
+    }
+
+    private static boolean isVendingFingerprintSpoofEnabled() {
+        try {
+            String value = SemSystemProperties.get(SPOOF_VENDING_PROP, "1");
+            return value == null
+                    || (!"0".equals(value.trim()) && !"false".equalsIgnoreCase(value.trim()));
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
+    private static void spoofBuildVending() {
+        PifProfile profile = PifProfile.load(PifProfile.currentRomRelease());
+        if (profile.fingerprint == null) return;
+        setPropValue("FINGERPRINT", profile.fingerprint);
+        Log.i(TAG, "Spoofing fingerprint for Play Store");
     }
 
     /**
@@ -143,9 +167,13 @@ public final class PlayIntegrityHooks {
         try {
             String fingerprint = SemSystemProperties.get(
                     "persist.sys.pif.fingerprint", "null");
-            return fingerprint != null
+            boolean active = fingerprint != null
                     && !fingerprint.trim().isEmpty()
                     && !"null".equals(fingerprint.trim());
+            if (active) {
+                Log.i(TAG, "Enabling appcompat sysprop overrides for " + processName);
+            }
+            return active;
         } catch (Throwable ignored) {
             return false;
         }

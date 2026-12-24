@@ -11,8 +11,20 @@ service pif_prop_sync /system/bin/pif_prop_sync
     disabled
     oneshot
 
+# One-time boot migration from the old preview default profile to the
+# recommended Pixel 6a profile. Setting the props triggers pif_prop_sync.
+service pif_profile_migrate /system/bin/pif_prop_sync --migrate
+    user root
+    group root
+    seclabel u:r:init:s0
+    disabled
+    oneshot
+
 on property:service.bootanim.exit=1
     start prophide
+
+on property:sys.boot_completed=1
+    start pif_profile_migrate
 
 on property:persist.sys.pif.fingerprint=*
     start pif_prop_sync
