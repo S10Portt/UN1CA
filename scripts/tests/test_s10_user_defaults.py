@@ -67,14 +67,14 @@ exit 0
         failed = self.run_script(env)
         self.assertNotEqual(failed.returncode, 0)
         saved = json.loads(db.read_text())
-        self.assertNotEqual(saved['global'].get(MARKER), '2')
+        self.assertNotEqual(saved['global'].get(MARKER), '3')
         self.assertEqual(saved['global'][KEYS[1]], '1')
 
         ok = self.run_script(env, {'TEST_FAIL_KEY': ''})
         self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
         saved = json.loads(db.read_text())
         self.assertEqual([saved['global'][key] for key in KEYS], ['0.5'] * 3)
-        self.assertEqual(saved['global'][MARKER], '2')
+        self.assertEqual(saved['global'][MARKER], '3')
         self.assertNotIn('development_settings_enabled', saved['global'])
         self.assertGreaterEqual(len(sleep_count.read_text().splitlines()), 1)
 
@@ -108,7 +108,7 @@ exit 0
         self.assertEqual(result.returncode, 0)
         saved = json.loads(db.read_text())
         self.assertEqual([saved['global'][key] for key in KEYS], ['0.5'] * 3)
-        self.assertEqual(saved['global'][MARKER], '2')
+        self.assertEqual(saved['global'][MARKER], '3')
 
         saved['global'][KEYS[0]] = '2.0'
         saved['global']['device_provisioned'] = '0'
@@ -119,6 +119,53 @@ exit 0
         self.assertEqual(result.returncode, 0)
         self.assertEqual(json.loads(db.read_text()), saved)
         self.assertEqual(sleep_count.read_text(), before)
+
+    def test_v2_reset_restores_defaults_and_custom_values_are_preserved(self):
+        reset_database = {
+            'global': {key: '1.0' for key in KEYS} | {
+                MARKER: '2', 'device_provisioned': '1',
+            },
+            'secure': {'user_setup_complete': '1'},
+        }
+        folder, db, sleep_count, env = self.fixture(reset_database)
+        result = self.run_script(env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        saved = json.loads(db.read_text())
+        self.assertEqual([saved['global'][key] for key in KEYS], ['0.5'] * 3)
+        self.assertEqual(saved['global'][MARKER], '3')
+
+        custom_database = {
+            'global': {KEYS[0]: '0.5', KEYS[1]: '1.5', KEYS[2]: '0.0'} | {
+                MARKER: '2', 'device_provisioned': '1',
+            },
+            'secure': {'user_setup_complete': '1'},
+        }
+        folder, db, sleep_count, env = self.fixture(custom_database)
+        result = self.run_script(env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        saved = json.loads(db.read_text())
+        self.assertEqual([saved['global'][key] for key in KEYS], ['0.5', '1.5', '0.0'])
+        self.assertEqual(saved['global'][MARKER], '3')
+
+    def test_animation_reset_guards_are_wired(self):
+        settings_customize = (ROOT / 'unica/mods/settings/customize.sh').read_text(encoding='utf-8')
+        for controller in (
+            'WindowAnimationScalePreferenceController',
+            'TransitionAnimationScalePreferenceController',
+            'AnimatorDurationScalePreferenceController',
+        ):
+            self.assertIn(controller, settings_customize)
+        self.assertIn('onDeveloperOptionsSwitchDisabled()V', settings_customize)
+        self.assertIn('invoke-interface {v0, v1, v2}, Landroid/view/IWindowManager;->setAnimationScale(IF)V', settings_customize)
+        self.assertIn("'nop'", settings_customize)
+        pif_customize = (ROOT / 'unica/mods/pif/customize.sh').read_text(encoding='utf-8')
+        self.assertIn('Settings$Global.smali', pif_customize)
+        self.assertIn('AnimationScaleGuard;->shouldBlockPutString', pif_customize)
+        self.assertIn('putString(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)Z', pif_customize)
+        guard = (ROOT / 'unica/mods/pif/src/io/mesalabs/unica/AnimationScaleGuard.java').read_text(encoding='utf-8')
+        self.assertIn('com.samsung.android.lool', guard)
+        for key in KEYS:
+            self.assertIn(key, guard)
 
     def test_init_insertion_is_ordered_idempotent_and_guarded(self):
         with tempfile.TemporaryDirectory() as tmp:

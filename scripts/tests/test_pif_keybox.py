@@ -344,6 +344,7 @@ public final class HostTestDriver {
         testAttestationAndX509Builder();
         testRequestPolicyAndScope();
         testKeyboxHardwareSanitization();
+        testAnimationScaleGuard();
         testKeyMintManifestParser();
         System.out.println("ALL HOST JVM TESTS PASSED");
     }
@@ -773,6 +774,16 @@ public final class HostTestDriver {
         }
     }
 
+    private static void testAnimationScaleGuard() {
+        check(AnimationScaleGuard.isAnimationScaleKey("window_animation_scale"), "window scale key recognized");
+        check(AnimationScaleGuard.isAnimationScaleKey("transition_animation_scale"), "transition scale key recognized");
+        check(AnimationScaleGuard.isAnimationScaleKey("animator_duration_scale"), "animator scale key recognized");
+        check(!AnimationScaleGuard.isAnimationScaleKey("dc_backup_window_animation_scale"), "Device Care backup key ignored");
+        check(!AnimationScaleGuard.isAnimationScaleKey("window_animation_scale_extra"), "unrelated key ignored");
+        check(!AnimationScaleGuard.shouldBlockPutString("window_animation_scale"), "non Device Care process keeps write access");
+        check(!AnimationScaleGuard.shouldBlockPutString(null), "null key not blocked");
+    }
+
     private static void testKeyMintManifestParser() throws Exception {
         File f = File.createTempFile("vintf-km", ".xml");
         f.deleteOnExit();
@@ -897,6 +908,8 @@ class PifKeyboxTests(unittest.TestCase):
         self.assertIn("onSystemPropertiesGetInt(Ljava/lang/String;)Ljava/lang/Integer;", pif_customize)
         self.assertIn("smali/com/android/server/am/ProcessList.smali", pif_customize)
         self.assertIn("shouldOverrideSysprops(Ljava/lang/String;)Z", pif_customize)
+        self.assertIn("Settings$Global.smali", pif_customize)
+        self.assertIn("AnimationScaleGuard;->shouldBlockPutString", pif_customize)
         self.assertIn("libandroid_runtime.so", pif_customize)
         self.assertIn("8ede0094201400b4212a0010e2030191ff7f04a9ff2b00f98cde0094", pif_customize)
         self.assertIn("const/16 v26, 0x0", pif_customize)
@@ -1060,6 +1073,7 @@ class PifKeyboxTests(unittest.TestCase):
 
             real_sources = [
                 ROOT / "unica/mods/pif/src/io/mesalabs/unica/PifProfile.java",
+                ROOT / "unica/mods/pif/src/io/mesalabs/unica/AnimationScaleGuard.java",
                 ROOT / "unica/mods/keybox/src/io/mesalabs/unica/IKeyboxProvider.java",
                 ROOT / "unica/mods/keybox/src/io/mesalabs/unica/KeyProviderManager.java",
                 ROOT / "unica/mods/keybox/src/io/mesalabs/unica/PifCertificatePolicy.java",

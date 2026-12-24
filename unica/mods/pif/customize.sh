@@ -39,6 +39,15 @@ SMALI_PATCH "system" "system/framework/framework.jar" \
 APPLY_PATCH "system" "system/framework/services.jar" \
     "$MODPATH/services.jar/0001-Introduce-PlayIntegrityHooks.patch"
 
+# Keep Samsung Device Care power-mode handling from overwriting the user's
+# animation scales (it writes them directly through Settings.Global).
+SMALI_PATCH "system" "system/framework/framework.jar" \
+    'smali_classes3/android/provider/Settings$Global.smali' "replace" \
+    'putString(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)Z' \
+    'invoke-virtual {p0}, Landroid/content/ContentResolver;->getUserId()I' \
+    '    invoke-static {p1}, Lio/mesalabs/unica/AnimationScaleGuard;->shouldBlockPutString(Ljava/lang/String;)Z\n\n    move-result v0\n\n    if-eqz v0, :cond_unica_animation_scale_guard\n\n    const/4 v0, 0x0\n\n    return v0\n\n    :cond_unica_animation_scale_guard\n    invoke-virtual {p0}, Landroid/content/ContentResolver;->getUserId()I' \
+    > /dev/null
+
 if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt 37 ]; then
     SMALI_PATCH "system" "system/framework/services.jar" \
         "smali/com/android/server/am/ProcessList.smali" "replace" \

@@ -18,6 +18,153 @@ index c724b464..0579bc5c 100644
      invoke-direct {p0, p1}, Landroid/security/keystore2/AndroidKeyStoreSpi;->getKeyMetadata(Ljava/lang/String;)Landroid/system/keystore2/KeyEntryResponse;
  
      move-result-object p0
+diff --git a/smali_classes6/io/mesalabs/unica/AnimationScaleGuard.smali b/smali_classes6/io/mesalabs/unica/AnimationScaleGuard.smali
+new file mode 100644
+index 00000000..11111111
+--- /dev/null
++++ b/smali_classes6/io/mesalabs/unica/AnimationScaleGuard.smali
+@@ -0,0 +1,141 @@
++.class public final Lio/mesalabs/unica/AnimationScaleGuard;
++.super Ljava/lang/Object;
++.source "AnimationScaleGuard.java"
++
++
++# static fields
++.field private static final DEVICE_CARE_PACKAGE:Ljava/lang/String; = "com.samsung.android.lool"
++
++
++# direct methods
++.method private constructor <init>()V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method public static isAnimationScaleKey(Ljava/lang/String;)Z
++    .locals 1
++
++    const-string v0, "window_animation_scale"
++
++    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_1b
++
++    const-string v0, "transition_animation_scale"
++
++    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_1b
++
++    const-string v0, "animator_duration_scale"
++
++    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result p0
++
++    if-eqz p0, :cond_19
++
++    goto :goto_1b
++
++    :cond_19
++    const/4 p0, 0x0
++
++    goto :goto_1c
++
++    :cond_1b
++    :goto_1b
++    const/4 p0, 0x1
++
++    :goto_1c
++    return p0
++.end method
++
++.method private static isDeviceCareProcess()Z
++    .locals 3
++
++    const-string v0, "com.samsung.android.lool"
++
++    :try_start_2
++    invoke-static {}, Landroid/app/Application;->getProcessName()Ljava/lang/String;
++
++    move-result-object v1
++
++    if-eqz v1, :cond_18
++
++    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v2
++
++    if-nez v2, :cond_16
++
++    const-string v2, "com.samsung.android.lool:"
++
++    invoke-virtual {v1, v2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
++
++    move-result v1
++    :try_end_14
++    .catchall {:try_start_2 .. :try_end_14} :catchall_19
++
++    if-eqz v1, :cond_18
++
++    :cond_16
++    const/4 v0, 0x1
++
++    return v0
++
++    :cond_18
++    goto :goto_1a
++
++    :catchall_19
++    move-exception v1
++
++    :goto_1a
++    :try_start_1a
++    invoke-static {}, Landroid/app/ActivityThread;->currentPackageName()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++    :try_end_22
++    .catchall {:try_start_1a .. :try_end_22} :catchall_23
++
++    return v0
++
++    :catchall_23
++    move-exception v0
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++.method public static shouldBlockPutString(Ljava/lang/String;)Z
++    .locals 0
++
++    invoke-static {p0}, Lio/mesalabs/unica/AnimationScaleGuard;->isAnimationScaleKey(Ljava/lang/String;)Z
++
++    move-result p0
++
++    if-nez p0, :cond_8
++
++    const/4 p0, 0x0
++
++    return p0
++
++    :cond_8
++    invoke-static {}, Lio/mesalabs/unica/AnimationScaleGuard;->isDeviceCareProcess()Z
++
++    move-result p0
++
++    return p0
++.end method
 diff --git a/smali_classes6/io/mesalabs/unica/PifProfile.smali b/smali_classes6/io/mesalabs/unica/PifProfile.smali
 new file mode 100644
 index 00000000..11111111
