@@ -1,0 +1,4 @@
+id=suspend_hidl
+name=Legacy suspend compatibility
+author=GoRhanHee
+description=Forwards the HIDL wake locks of the S10 vendor (RIL, sensors, GNSS) to the Android 17 AIDL suspend service. Taken from platform/sm8250.

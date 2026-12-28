@@ -1,0 +1,6 @@
+id=screenshot_keys
+name=Volume down + power screenshot without a side key
+version=v1
+versionCode=1
+author=GoRhanHee
+description=The source firmware only takes the screenshot on devices with a side key. Enable that code path on the S10 series too.

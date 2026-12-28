@@ -115,8 +115,11 @@ SET_METADATA "system" "system/lib64/s10-swcodec" 0 0 755 "u:object_r:system_lib_
 SET_METADATA "system" "system/lib64/s10-swcodec/libui.so" 0 0 644 "u:object_r:system_lib_file:s0" || return 1
 SET_PROP "system" "debug.renderengine.backend" "skiaglthreaded"
 SET_PROP "system" "debug.hwui.renderer" "skiagl"
+SET_PROP "system" "service.sf.prime_shader_cache" "0"
 SET_PROP "system" "debug.codec2.stop_hal_before_surface" "1"
 SET_PROP "system" "ro.config.isolated_compilation_enabled" "false"
+# Exynos 9820 uses Keymaster 4.0 (no IRemotelyProvisionedComponent / RKPD).
+SET_PROP "product" "remote_provisioning.tee.rkp_only" "0"
 LOG_STEP_OUT
 
 LOG_STEP_IN "- Configuring /metadata cache bind, ueventd, MediaProvider, and SurfaceFlinger cpuset"

@@ -131,6 +131,17 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ] && [ ! -e "$WORK_DIR/system/system/
     ADD_TO_WORK_DIR "$COMPAT32_FW" "system" "system/bin/boringssl_self_test32" 0 2000 755 "u:object_r:boringssl_self_test_exec:s0" || return 1
     ADD_TO_WORK_DIR "$MODPATH/compat32/boot" "system" "system/etc/init/unica.native32-selftest.rc" 0 0 644 "u:object_r:system_file:s0" || return 1
 
+    # 32-bit OMX HAL loads libmedia.so which links libandroidicu.so; install the
+    # matching 32-bit ICU runtime directly into /system/lib.
+    (cd "$MODPATH/compat32/icu/system/lib" && sha256sum --quiet --strict -c ../SHA256SUMS) || {
+        ABORT "compat32: 32-bit ICU libraries failed SHA256SUMS verification"
+        return 1
+    }
+    for _ICU_LIB in "libandroidicu.so" "libicu.so" "libicui18n.so" "libicuuc.so"; do
+        ADD_TO_WORK_DIR "$MODPATH/compat32/icu" "system" "system/lib/$_ICU_LIB" 0 0 644 "u:object_r:system_lib_file:s0" || return 1
+    done
+    unset _ICU_LIB
+
     SOURCE_FW_ROOT="$FW_DIR/$(cut -d "/" -f 1 -s <<< "$SOURCE_FIRMWARE")_$(cut -d "/" -f 2 -s <<< "$SOURCE_FIRMWARE")"
     for APEX_KIND in runtime i18n; do
         python3 -B "$SRC_DIR/scripts/utils/apex_ext4.py" graft-compat32 "$APEX_KIND" \

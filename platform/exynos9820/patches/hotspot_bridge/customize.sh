@@ -18,5 +18,17 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
             fi
         done
         unset _OVL
+
+        # Exynos 9820 hostapd fails to start SoftAP with ACS enabled (no explicit channel).
+        _SOFTAP_BOOLS="$APKTOOL_DIR/vendor/overlay/SoftapOverlay/SoftapOverlay.apk/res/values/bools.xml"
+        DECODE_APK "vendor" "overlay/SoftapOverlay/SoftapOverlay.apk" || return 1
+        LOG "- Disabling automatic channel selection in /vendor/overlay/SoftapOverlay/SoftapOverlay.apk"
+        EVAL "sed -i \"/config_wifi_softap_acs_supported/s/true/false/\" \"$_SOFTAP_BOOLS\"" || return 1
+        if ! grep -q "config_wifi_softap_acs_supported\">false" "$_SOFTAP_BOOLS"; then
+            LOGE "config_wifi_softap_acs_supported not found in /vendor/overlay/SoftapOverlay/SoftapOverlay.apk"
+            unset _SOFTAP_BOOLS
+            return 1
+        fi
+        unset _SOFTAP_BOOLS
     fi
 fi
