@@ -1,0 +1,4 @@
+id=gpu_boost
+name=GPU composition boost
+author=GoRhanHee
+description=Raises the GPU clock floor used while SurfaceFlinger composes with the GPU, to avoid dropped frames in blurs and app transitions.

@@ -515,6 +515,53 @@ for _FP_DIR in \
     done < <(grep -rl -F "/sys/class/fingerprint/fingerprint/position" "$_FP_DIR"/smali* 2>/dev/null || true)
 done
 unset _FP_DIR _FP_SMALI
+
+LOG "- Preventing ScreenCaptureHelper double-crop and fixing MobileData QS ToggleClick (SystemUI.apk)"
+python3 -B - "$APKTOOL_DIR/system_ext/priv-app/SystemUI/SystemUI.apk" <<'PY' || return 1
+from pathlib import Path
+import re
+import sys
+
+ui_dir = Path(sys.argv[1])
+matches = list(ui_dir.glob("smali*/com/android/systemui/screenshot/sep/ScreenCaptureHelper.smali"))
+if len(matches) != 1:
+    raise SystemExit(f"Expected 1 ScreenCaptureHelper.smali, found {len(matches)}")
+sc_path = matches[0]
+sc_text = sc_path.read_text(encoding="utf-8")
+owner = "Lcom/android/systemui/screenshot/sep/ScreenCaptureHelper;"
+m = re.search(r"^\.method public final getExcludeSystemUIRect\(\)V\n.*?^\.end method$", sc_text, re.M | re.S)
+if not m:
+    raise SystemExit("Missing ScreenCaptureHelper.getExcludeSystemUIRect()V")
+new_lines = []
+changed = 0
+already = 0
+for line in m.group(0).splitlines():
+    if "iget " in line and f"{owner}->screenWidth:I" in line:
+        new_lines.append(line.replace("->screenWidth:I", "->displayWidth:I"))
+        changed += 1
+    elif "iget " in line and f"{owner}->screenHeight:I" in line:
+        new_lines.append(line.replace("->screenHeight:I", "->displayHeight:I"))
+        changed += 1
+    else:
+        if "iget " in line and (f"{owner}->displayWidth:I" in line or f"{owner}->displayHeight:I" in line):
+            already += 1
+        new_lines.append(line)
+if changed == 6 and already == 0:
+    sc_path.write_text(sc_text[:m.start()] + "\n".join(new_lines) + sc_text[m.end():], encoding="utf-8")
+    print("Patched ScreenCaptureHelper.getExcludeSystemUIRect() to read displayWidth/displayHeight")
+elif not (changed == 0 and already == 6):
+    raise SystemExit(f"Unexpected ScreenCaptureHelper field reads: changed={changed}, already={already}")
+PY
+
+if [ -f "$MODPATH/SystemUI.apk/0001-Fix-mobile-data-QS-tile-toggle-click.patch" ]; then
+    if LC_ALL=C git -C "$SRC_DIR" apply --check --directory="$APKTOOL_DIR/system_ext/priv-app/SystemUI/SystemUI.apk" --unsafe-paths \
+            "$MODPATH/SystemUI.apk/0001-Fix-mobile-data-QS-tile-toggle-click.patch" 2>/dev/null; then
+        APPLY_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
+            "$MODPATH/SystemUI.apk/0001-Fix-mobile-data-QS-tile-toggle-click.patch" || return 1
+    else
+        LOGW "0001-Fix-mobile-data-QS-tile-toggle-click.patch does not fit this donor, skipping"
+    fi
+fi
 LOG_STEP_OUT
 
 if [ -f "$MODPATH/framework.jar/0001-Do-not-advertise-detached-Surface-support.patch" ]; then

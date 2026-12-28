@@ -4,6 +4,16 @@ TARGET_FIRMWARE_PATH="$(cut -d "/" -f 1 -s <<< "$TARGET_FIRMWARE")_$(cut -d "/" 
 DELETE_FROM_WORK_DIR "system" "system/saiv"
 ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/saiv" 0 0 755 "u:object_r:system_file:s0"
 
+# Preserve source-only SAIV models loaded by One UI 9 libraries (libImageCropper / libLttEngine)
+# when the legacy target firmware does not ship them.
+for MODEL in "imageCropper" "text_alignment"; do
+    if [ ! -d "$WORK_DIR/system/system/saiv/$MODEL" ] && \
+            [ -d "$FW_DIR/$SOURCE_FIRMWARE_PATH/system/system/saiv/$MODEL" ]; then
+        ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "system" "system/saiv/$MODEL" 0 0 755 "u:object_r:system_file:s0"
+    fi
+done
+unset MODEL
+
 # SEC_PRODUCT_FEATURE_VISION_CONFIG_FACE_RECOGNITION_SOLUTION
 SOURCE_VISION_CONFIG_FACE_RECOGNITION_SOLUTION="$(GET_FLOATING_FEATURE_CONFIG "$FW_DIR/$SOURCE_FIRMWARE_PATH/system/system/etc/floating_feature.xml" "SEC_FLOATING_FEATURE_GALLERY_CONFIG_FACE_CLUSTER_VERSION")"
 TARGET_VISION_CONFIG_FACE_RECOGNITION_SOLUTION="$(GET_FLOATING_FEATURE_CONFIG "$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/etc/floating_feature.xml" "SEC_FLOATING_FEATURE_GALLERY_CONFIG_FACE_CLUSTER_VERSION")"

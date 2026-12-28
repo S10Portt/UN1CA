@@ -47,12 +47,20 @@ truncate -s 0 "$WORK_DIR/system/system/etc/vpl_apks_count_list.txt"
 
 # eSIM
 [[ "$TARGET_COMMON_SUPPORT_EMBEDDED_SIM" == "false" ]] && SYSTEM_DEBLOAT+="
+system/etc/autoinstalls/autoinstalls-com.google.android.euicc.xml
+system/etc/default-permissions/default-permissions-com.google.android.euicc.xml
 system/etc/permissions/privapp-permissions-com.samsung.android.app.esimkeystring.xml
+system/etc/permissions/privapp-permissions-com.samsung.euicc.mep.xml
 system/etc/permissions/privapp-permissions-com.samsung.euicc.xml
+system/etc/permissions/privapp-permissions-google-euicc.xml
 system/etc/sysconfig/preinstalled-packages-com.samsung.android.app.esimkeystring.xml
 system/etc/sysconfig/preinstalled-packages-com.samsung.euicc.xml
 system/priv-app/EsimKeyString
+system/priv-app/EuiccGoogle
 system/priv-app/EuiccService
+"
+[[ "$TARGET_COMMON_SUPPORT_EMBEDDED_SIM" == "false" ]] && PRODUCT_DEBLOAT+="
+app/GoogleLpaOverlay
 "
 
 # SmartFPSAdjuster

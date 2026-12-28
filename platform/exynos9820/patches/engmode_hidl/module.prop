@@ -1,0 +1,4 @@
+id=engmode_hidl
+name=HIDL EngineeringMode libraries
+author=Yacinegti-DZ, GoRhanHee
+description=One UI 9 waits 5 seconds for the AIDL EngineeringMode service at each lookup, SystemUI does it at each screen on. The S10 vendor only has the HIDL one, so use the S23 FE libraries that talk to it.

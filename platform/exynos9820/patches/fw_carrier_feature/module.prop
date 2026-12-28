@@ -1,0 +1,4 @@
+id=fw_carrier_feature
+name=No carrier feature reload without a feature file (One UI 9)
+author=MinsOS
+description=The prism and optics partitions of the S10 are empty, so there is no carrier feature file and SemCarrierFeature loads everything again at each read, also on the main thread of SystemUI.
