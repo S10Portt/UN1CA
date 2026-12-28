@@ -564,6 +564,19 @@ if [ -f "$MODPATH/SystemUI.apk/0001-Fix-mobile-data-QS-tile-toggle-click.patch" 
 fi
 LOG_STEP_OUT
 
+if [ -f "$MODPATH/services.jar/0001-Recover-from-RemoteDisplay-listen-failure.patch" ]; then
+    LOG_STEP_IN "- Guarding WifiDisplayController against RemoteDisplay.listen failures (services.jar)"
+    DECODE_APK "system" "system/framework/services.jar" || return 1
+    if LC_ALL=C git -C "$SRC_DIR" apply --check --directory="$APKTOOL_DIR/system/framework/services.jar" --unsafe-paths \
+            "$MODPATH/services.jar/0001-Recover-from-RemoteDisplay-listen-failure.patch" 2>/dev/null; then
+        APPLY_PATCH "system" "system/framework/services.jar" \
+            "$MODPATH/services.jar/0001-Recover-from-RemoteDisplay-listen-failure.patch" || return 1
+    else
+        LOGW "0001-Recover-from-RemoteDisplay-listen-failure.patch does not fit this donor, skipping"
+    fi
+    LOG_STEP_OUT
+fi
+
 if [ -f "$MODPATH/framework.jar/0001-Do-not-advertise-detached-Surface-support.patch" ]; then
     LOG_STEP_IN "- Disabling unsupported detached-surface feature on legacy OMX (framework.jar)"
     DECODE_APK "system" "system/framework/framework.jar" || return 1

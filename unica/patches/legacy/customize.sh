@@ -155,10 +155,24 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
     fi
 fi
 
-# Support legacy Face HAL (pre-API 34, SDK < 37)
-if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt "37" ] && [ "$TARGET_PLATFORM_SDK_VERSION" -lt "34" ]; then
+# Support legacy Face HAL (pre-API 34)
+if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "34" ]; then
     if [ ! -f "$WORK_DIR/vendor/bin/hw/vendor.samsung.hardware.biometrics.face@3.0-service" ]; then
         PATCHED=true
+        if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge "37" ]; then
+            # V3_0 extends V2_0 and calls its methods with the 2.0 interface token; point getService()
+            # to 2.0 and register callbacks via the 2.0 path.
+            SMALI_PATCH "system" "system/framework/services.jar" \
+                "smali_classes2/vendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFace.smali" "replace" \
+                'getService()Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFace;' \
+                'vendor.samsung.hardware.biometrics.face@3.0::ISehBiometricsFace' \
+                'vendor.samsung.hardware.biometrics.face@2.0::ISehBiometricsFace' || return 1
+            SMALI_PATCH "system" "system/framework/services.jar" \
+                "smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlSessionAdapter.smali" "replace" \
+                'semSetSehCallback()J' \
+                'sget-boolean v2, Lcom/android/server/biometrics/SemBiometricFeature;->FEATURE_JDM_HAL:Z' \
+                'const/4 v2, 0x1' || return 1
+        else
         APPLY_PATCH "system" "system/framework/services.jar" \
             "$MODPATH/face/services.jar/0001-Fallback-to-Face-HIDL-2.0.patch"
         SMALI_PATCH "system" "system/framework/services.jar" \
@@ -183,6 +197,7 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -lt "37" ] && [ "$TARGET_PLATFORM_SDK_VERSIO
             "smali_classes2/vendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback\$Proxy.smali" "remove"
         SMALI_PATCH "system" "system/framework/services.jar" \
             "smali_classes2/vendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback.smali" "remove"
+        fi
     fi
 fi
 
