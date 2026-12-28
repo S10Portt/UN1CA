@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/ArtisanRomS10/android_kernel_samsung_exynos9820.git",
-  "commit": "7741c3d5bfa76d9b6f2a4df8fe6c2ba7834052bd",
+  "commit": "86595ab5bb2059261ded79030529f16e1453c503",
   "local_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "scope": "Exynos 9820 Android 17 kernel revision (seventeen): SELinux netlink_xperm (policycap 9), close_range (436), SECURITY_PERF_EVENTS_RESTRICT, ONEUI7_WORKAROUND retained for p3sxxx Light HAL, and first_stage_mount /cache ramdisk fstab."
+  "scope": "Exynos 9820 Android 17 kernel revision (seventeen): SELinux netlink_xperm (policycap 9), close_range (436), SECURITY_PERF_EVENTS_RESTRICT, ONEUI7_WORKAROUND retained for p3sxxx Light HAL, first_stage_mount /cache ramdisk fstab, and dwc3 EP0 / f_fs MTP stall recovery fixes."
 }
