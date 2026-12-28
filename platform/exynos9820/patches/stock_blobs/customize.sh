@@ -47,6 +47,26 @@ if [[ "$TARGET_CODENAME" == "beyond1lte" ]]; then
         ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib64/${_MFP_DEP}" 0 0 644 "u:object_r:system_lib_file:s0"
     done
     unset _MFP_DEP
+    for _CAM64 in \
+        "libPortraitDistortionCorrectionCali.arcsoft.so" \
+        "libMultiFrameProcessing30.camera.samsung.so" \
+        "libMultiFrameProcessing30.snapwrapper.camera.samsung.so" \
+        "libMultiFrameProcessing30Tuning.camera.samsung.so"; do
+        ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib64/${_CAM64}" 0 0 644 "u:object_r:system_lib_file:s0" || return 1
+    done
+    unset _CAM64
+    LOG_STEP_OUT
+
+    LOG_STEP_IN "- Adding Polarr SDK blobs for shot suggestions"
+    (cd "$MODPATH/polarr/system" && sha256sum --quiet --strict -c ../SHA256SUMS) || {
+        ABORT "stock_blobs: Polarr SDK blobs failed SHA256SUMS verification"
+        return 1
+    }
+    ADD_TO_WORK_DIR "$MODPATH/polarr" "system" "system/etc/public.libraries-polarr.txt" 0 0 644 "u:object_r:system_file:s0" || return 1
+    for _POLARR in "libBestComposition.polarr.so" "libFeature.polarr.so" "libTracking.polarr.so"; do
+        ADD_TO_WORK_DIR "$MODPATH/polarr" "system" "system/lib64/${_POLARR}" 0 0 644 "u:object_r:system_lib_file:s0" || return 1
+    done
+    unset _POLARR
     LOG_STEP_OUT
 
     # GZD7 task profiles require sf and foreground-boost groups absent in HWC1.

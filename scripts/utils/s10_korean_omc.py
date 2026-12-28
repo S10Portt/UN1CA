@@ -299,7 +299,49 @@ def _copy_korean_tree(source_root, partition, staging):
         shutil.copytree(source, destination, copy_function=shutil.copy2, symlinks=True)
 
 
-def stage_partition(base_image, partition, source_root, staging):
+def _lte_connections_dir(repo=None):
+    base = Path(repo) if repo is not None else Path(__file__).resolve().parents[2]
+    return base / "target/beyond1lte/auxiliary/korean_lte_connections"
+
+
+def replace_customer_connections(customer_xml, lte_connections_xml):
+    matches = list(re.finditer(r"<Connections>.*?</Connections>", customer_xml, re.S))
+    if len(matches) != 1:
+        raise ValueError(f"Expected 1 <Connections> block in customer.xml, found {len(matches)}")
+    replacement = lte_connections_xml.strip()
+    if not (replacement.startswith("<Connections>") and replacement.endswith("</Connections>")):
+        raise ValueError("Invalid LTE <Connections> template")
+    updated = customer_xml[:matches[0].start()] + replacement + customer_xml[matches[0].end():]
+    if "5g.sktelecom.com" in updated:
+        raise ValueError("5G SKT APN still present after LTE replacement")
+    return updated
+
+
+def apply_korean_lte_apns(staging, repo=None):
+    """Replace 5G carrier APNs in Korean customer.xml files with stock S10+ LTE APNs."""
+    staging = Path(staging)
+    conn_dir = _lte_connections_dir(repo)
+    replaced = 0
+    for code in KOREAN_CODES:
+        rel = (
+            Path("configs/carriers/single") / code / "conf/customer.xml"
+            if code in KOREAN_SINGLE
+            else Path("configs/carriers") / code / "conf/customer.xml"
+        )
+        customer_path = staging / rel
+        if not customer_path.is_file():
+            continue
+        template_path = conn_dir / f"{code}.xml"
+        if not template_path.is_file():
+            raise ValueError(f"Missing Korean LTE Connections template: {template_path}")
+        original = customer_path.read_text(encoding="utf-8")
+        updated = replace_customer_connections(original, template_path.read_text(encoding="utf-8"))
+        _write_preserve_mode(customer_path, updated.encode("utf-8"))
+        replaced += 1
+    return replaced
+
+
+def stage_partition(base_image, partition, source_root, staging, repo=None):
     staging = Path(staging)
     if staging.exists():
         shutil.rmtree(staging)
@@ -317,6 +359,8 @@ def stage_partition(base_image, partition, source_root, staging):
         lost_found.unlink()
 
     _copy_korean_tree(source_root, partition, staging)
+    if partition == "optics":
+        apply_korean_lte_apns(staging, repo=repo)
     if partition == "prism":
         source = Path(source_root) / "etc"
         target = staging / "etc"
@@ -427,5 +471,28 @@ def build_images(base_prism, base_optics, csc_source, output_prism, output_optic
         ("prism", base_prism, output_prism),
         ("optics", base_optics, output_optics),
     ):
-        staging = stage_partition(base, part, trees[part], work / ("stage-" + part))
+        staging = stage_partition(base, part, trees[part], work / ("stage-" + part), repo=repo)
         build_ext4(staging, output, part, manifest["partitions"][part]["image_bytes"], repo)
+
+
+def upgrade_optics_lte_apns(optics_image, output_image, size_bytes, work, repo):
+    """Deterministically upgrade an existing merged Korean optics.img with S10+ LTE APNs."""
+    staging = Path(work) / "stage-optics-lte"
+    if staging.exists():
+        shutil.rmtree(staging)
+    staging.mkdir(parents=True)
+    result = subprocess.run(
+        [_debugfs(), "-R", f"rdump / {staging}", str(optics_image)],
+        capture_output=True, text=True,
+    )
+    if result.returncode or not any(staging.iterdir()):
+        raise ValueError(f"failed to unpack optics image: {(result.stdout + result.stderr).strip()}")
+    lost_found = staging / "lost+found"
+    if lost_found.is_dir():
+        shutil.rmtree(lost_found)
+    elif lost_found.exists():
+        lost_found.unlink()
+    replaced = apply_korean_lte_apns(staging, repo=repo)
+    if replaced != len(KOREAN_CODES):
+        raise ValueError(f"Expected {len(KOREAN_CODES)} Korean customer.xml files, replaced {replaced}")
+    return build_ext4(staging, output_image, "optics", size_bytes, repo)

@@ -131,6 +131,38 @@ class MetadataMergeTest(unittest.TestCase):
         self.assertEqual(package.get('name'), 'lgt.call')
         self.assertEqual(omc.merge_sw_configuration(merged, SOURCE_SW), merged)
 
+    def test_korean_lte_apn_replacement_replaces_5g_apns_idempotently(self):
+        sample = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<CustomerData><Settings><Connections>'
+            '<Profile><APN>5g.sktelecom.com</APN></Profile>'
+            '</Connections></Settings></CustomerData>\n'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = Path(tmp)
+            for code in ('KTC', 'LUC', 'SKC'):
+                p = stage / 'configs/carriers' / code / 'conf/customer.xml'
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(sample, encoding='utf-8')
+            koo = stage / 'configs/carriers/single/KOO/conf/customer.xml'
+            koo.parent.mkdir(parents=True, exist_ok=True)
+            koo.write_text(sample, encoding='utf-8')
+            self.assertEqual(omc.apply_korean_lte_apns(stage, repo=ROOT), 4)
+            for path in (
+                stage / 'configs/carriers/KTC/conf/customer.xml',
+                stage / 'configs/carriers/LUC/conf/customer.xml',
+                stage / 'configs/carriers/SKC/conf/customer.xml',
+                koo,
+            ):
+                text = path.read_text(encoding='utf-8')
+                self.assertNotIn('5g.sktelecom.com', text)
+                self.assertIn('<APN>lte.sktelecom.com</APN>', text)
+                self.assertIn('<APN>lte.ktfwing.com</APN>', text)
+                self.assertIn('<APN>internet.lguplus.co.kr</APN>', text)
+            first_bytes = koo.read_bytes()
+            self.assertEqual(omc.apply_korean_lte_apns(stage, repo=ROOT), 4)
+            self.assertEqual(koo.read_bytes(), first_bytes)
+
     def test_label_rules(self):
         self.assertEqual(omc.label_for('prism', '/'), omc.SYSTEM_FILE)
         self.assertEqual(omc.label_for('prism', '/etc/init/init.rc'), omc.SYSTEM_FILE)

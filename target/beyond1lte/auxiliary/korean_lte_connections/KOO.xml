@@ -1,0 +1,461 @@
+<Connections>
+      <NbProfileHandle>6</NbProfileHandle>
+      <ProfileHandle>
+        <NbNetProfile>4</NbNetProfile>
+        <NetworkName>SK Telecom</NetworkName>
+        <ProfBrowser>SK Telecom</ProfBrowser>
+        <ProfMMS>SK Telecom MMS</ProfMMS>
+        <ProfRCS>SK Telecom</ProfRCS>
+        <ProfIMS>SK Telecom IMS</ProfIMS>
+        <ProfIA>SK Telecom IA</ProfIA>
+      </ProfileHandle>
+      <ProfileHandle>
+        <NbNetProfile>3</NbNetProfile>
+        <NetworkName>SK Telecom Roaming</NetworkName>
+        <ProfBrowser>SK Telecom Roaming</ProfBrowser>
+        <ProfMMS>SK Telecom Roaming MMS</ProfMMS>
+        <ProfIMS>SK Telecom Roaming IMS</ProfIMS>
+      </ProfileHandle>
+      <ProfileHandle>
+        <NbNetProfile>4</NbNetProfile>
+        <NetworkName>KT</NetworkName>
+        <ProfBrowser>KT</ProfBrowser>
+        <ProfMMS>KT MMS</ProfMMS>
+        <ProfRCS>KT</ProfRCS>
+        <ProfIMS>KT IMS</ProfIMS>
+        <ProfIA>KT IA</ProfIA>
+      </ProfileHandle>
+      <ProfileHandle>
+        <NbNetProfile>3</NbNetProfile>
+        <NetworkName>KT Roaming</NetworkName>
+        <ProfBrowser>KT Roaming</ProfBrowser>
+        <ProfMMS>KT Roaming MMS</ProfMMS>
+        <ProfIMS>KT Roaming IMS</ProfIMS>
+      </ProfileHandle>
+      <ProfileHandle>
+        <NbNetProfile>5</NbNetProfile>
+        <NetworkName>LG U+</NetworkName>
+        <ProfBrowser>LG U+</ProfBrowser>
+        <ProfMMS>LG U+ MMS</ProfMMS>
+        <ProfIntSharing>LG U+ Tethering</ProfIntSharing>
+        <ProfRCS>LG U+</ProfRCS>
+        <ProfIMS>LG U+ IMS</ProfIMS>
+        <ProfIA>LG U+ IA</ProfIA>
+      </ProfileHandle>
+      <ProfileHandle>
+        <NbNetProfile>4</NbNetProfile>
+        <NetworkName>LG U+ Roaming</NetworkName>
+        <ProfBrowser>LG U+ Roaming</ProfBrowser>
+        <ProfMMS>LG U+ Roaming MMS</ProfMMS>
+        <ProfIntSharing>LG U+ Roaming Tethering</ProfIntSharing>
+        <ProfIMS>LG U+ Roaming IMS</ProfIMS>
+      </ProfileHandle>
+      <NbProfile>23</NbProfile>
+      <Profile>
+        <NetworkName>SK Telecom</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>enable</EnableStatus>
+        <ProfileName>SK Telecom</ProfileName>
+        <Auth>none</Auth>
+        <Bearer>ps</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1440</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN>lte.sktelecom.com</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>SK Telecom</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <RoamingIpVersion>ipv4v6</RoamingIpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>enable</EnableStatus>
+        <RoamingEnableStatus>enable</RoamingEnableStatus>
+        <ProfileName>SK Telecom IA</ProfileName>
+        <Auth>none</Auth>
+        <Protocol>http</Protocol>
+        <MTUSize>1440</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN />
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>SK Telecom</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>enable</EnableStatus>
+        <HiddenStatus>hidden</HiddenStatus>
+        <ProfileName>SK Telecom IMS</ProfileName>
+        <Auth>none</Auth>
+        <Bearer>ps</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1440</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN>ims</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>SK Telecom</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>enable</EnableStatus>
+        <HiddenStatus>hidden</HiddenStatus>
+        <ProfileName>SK Telecom MMS</ProfileName>
+        <URL>http://omms.nate.com:9082/oma_mms</URL>
+        <Auth>none</Auth>
+        <Bearer>ps</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1440</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <Proxy>
+          <ServAddr>lteoma.nate.com</ServAddr>
+          <Port>9093</Port>
+        </Proxy>
+        <PSparam>
+          <APN>ims</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>SK Telecom Roaming</NetworkName>
+        <Editable>no</Editable>
+        <EnableStatus>disable</EnableStatus>
+        <RoamingEnableStatus>enable</RoamingEnableStatus>
+        <ProfileName>SK Telecom Roaming</ProfileName>
+        <Auth>none</Auth>
+        <Bearer>ps</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1440</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN>lte.sktelecom.com</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>SK Telecom Roaming</NetworkName>
+        <Editable>no</Editable>
+        <EnableStatus>disable</EnableStatus>
+        <RoamingEnableStatus>enable</RoamingEnableStatus>
+        <ProfileName>SK Telecom Roaming MMS</ProfileName>
+        <URL>http://omms.nate.com:9082/oma_mms</URL>
+        <Auth>none</Auth>
+        <Bearer>ps</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1440</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <Proxy>
+          <ServAddr>lteoma.nate.com</ServAddr>
+          <Port>9093</Port>
+        </Proxy>
+        <PSparam>
+          <APN>lte.sktelecom.com</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>SK Telecom Roaming</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <RoamingIpVersion>ipv4v6</RoamingIpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>disable</EnableStatus>
+        <HiddenStatus>hidden</HiddenStatus>
+        <RoamingEnableStatus>enable</RoamingEnableStatus>
+        <ProfileName>SK Telecom Roaming IMS</ProfileName>
+        <Auth>none</Auth>
+        <Bearer>lte</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1440</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN>ims</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>KT</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>enable</EnableStatus>
+        <ProfileName>KT</ProfileName>
+        <Auth>none</Auth>
+        <Bearer>ps</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1450</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN>lte.ktfwing.com</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>KT</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <RoamingIpVersion>ipv4v6</RoamingIpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>enable</EnableStatus>
+        <RoamingEnableStatus>enable</RoamingEnableStatus>
+        <ProfileName>KT IA</ProfileName>
+        <Auth>none</Auth>
+        <Protocol>http</Protocol>
+        <MTUSize>1450</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN />
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>KT</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>enable</EnableStatus>
+        <HiddenStatus>hidden</HiddenStatus>
+        <ProfileName>KT MMS</ProfileName>
+        <URL>http://mmsc.ktfwing.com:9082</URL>
+        <Auth>none</Auth>
+        <Bearer>ps</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1450</MTUSize>
+        <Skip464XLAT>enable</Skip464XLAT>
+        <PSparam>
+          <APN>IMS</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>KT</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>enable</EnableStatus>
+        <HiddenStatus>hidden</HiddenStatus>
+        <ProfileName>KT IMS</ProfileName>
+        <Auth>none</Auth>
+        <Bearer>ps</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1450</MTUSize>
+        <Skip464XLAT>enable</Skip464XLAT>
+        <PSparam>
+          <APN>IMS</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>KT Roaming</NetworkName>
+        <Editable>no</Editable>
+        <EnableStatus>disable</EnableStatus>
+        <RoamingEnableStatus>enable</RoamingEnableStatus>
+        <ProfileName>KT Roaming</ProfileName>
+        <Auth>none</Auth>
+        <Bearer>ps</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1450</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN>lte.ktfwing.com</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>KT Roaming</NetworkName>
+        <Editable>no</Editable>
+        <EnableStatus>disable</EnableStatus>
+        <RoamingEnableStatus>enable</RoamingEnableStatus>
+        <ProfileName>KT Roaming MMS</ProfileName>
+        <URL>http://mmsc.ktfwing.com:9082</URL>
+        <Auth>none</Auth>
+        <Bearer>ps</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1450</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN>lte.ktfwing.com</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>KT Roaming</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <RoamingIpVersion>ipv4v6</RoamingIpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>disable</EnableStatus>
+        <HiddenStatus>hidden</HiddenStatus>
+        <RoamingEnableStatus>enable</RoamingEnableStatus>
+        <ProfileName>KT Roaming IMS</ProfileName>
+        <Auth>none</Auth>
+        <Bearer>lte</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1450</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN>IMS</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>LG U+</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>enable</EnableStatus>
+        <ProfileName>LG U+</ProfileName>
+        <Auth>none</Auth>
+        <Bearer>ps</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1428</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN>internet.lguplus.co.kr</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>LG U+</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <RoamingIpVersion>ipv4v6</RoamingIpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>enable</EnableStatus>
+        <RoamingEnableStatus>enable</RoamingEnableStatus>
+        <ProfileName>LG U+ IA</ProfileName>
+        <Auth>none</Auth>
+        <Protocol>http</Protocol>
+        <MTUSize>1428</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN />
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>LG U+</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>enable</EnableStatus>
+        <HiddenStatus>hidden</HiddenStatus>
+        <ProfileName>LG U+ MMS</ProfileName>
+        <URL>http://omammsc.uplus.co.kr:9084</URL>
+        <Auth>none</Auth>
+        <Bearer>ps</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1428</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN>IMS</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>LG U+</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>enable</EnableStatus>
+        <HiddenStatus>hidden</HiddenStatus>
+        <ProfileName>LG U+ IMS</ProfileName>
+        <Auth>none</Auth>
+        <Bearer>ps</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1428</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN>IMS</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>LG U+</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>enable</EnableStatus>
+        <HiddenStatus>hidden</HiddenStatus>
+        <ProfileName>LG U+ Tethering</ProfileName>
+        <Auth>none</Auth>
+        <Bearer>ps</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1428</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN>tethering.lguplus.co.kr</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>LG U+ Roaming</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <RoamingIpVersion>ipv4v6</RoamingIpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>disable</EnableStatus>
+        <RoamingEnableStatus>enable</RoamingEnableStatus>
+        <ProfileName>LG U+ Roaming</ProfileName>
+        <Auth>none</Auth>
+        <Bearer>ps</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1428</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN>internet.lguplus.co.kr</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>LG U+ Roaming</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <RoamingIpVersion>ipv4v6</RoamingIpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>disable</EnableStatus>
+        <RoamingEnableStatus>enable</RoamingEnableStatus>
+        <ProfileName>LG U+ Roaming MMS</ProfileName>
+        <URL>http://omammsc.uplus.co.kr:9084</URL>
+        <Auth>none</Auth>
+        <Bearer>ps</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1428</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN>internet.lguplus.co.kr</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>LG U+ Roaming</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <RoamingIpVersion>ipv4v6</RoamingIpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>disable</EnableStatus>
+        <RoamingEnableStatus>enable</RoamingEnableStatus>
+        <ProfileName>LG U+ Roaming Tethering</ProfileName>
+        <Auth>none</Auth>
+        <Bearer>ps</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1428</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN>internet.lguplus.co.kr</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+      <Profile>
+        <NetworkName>LG U+ Roaming</NetworkName>
+        <IpVersion>ipv4v6</IpVersion>
+        <RoamingIpVersion>ipv4v6</RoamingIpVersion>
+        <Editable>no</Editable>
+        <EnableStatus>disable</EnableStatus>
+        <HiddenStatus>hidden</HiddenStatus>
+        <RoamingEnableStatus>enable</RoamingEnableStatus>
+        <ProfileName>LG U+ Roaming IMS</ProfileName>
+        <Auth>none</Auth>
+        <Bearer>lte</Bearer>
+        <Protocol>http</Protocol>
+        <MTUSize>1428</MTUSize>
+        <Skip464XLAT>disable</Skip464XLAT>
+        <PSparam>
+          <APN>IMS</APN>
+          <TrafficClass>subscribed</TrafficClass>
+        </PSparam>
+      </Profile>
+    </Connections>
