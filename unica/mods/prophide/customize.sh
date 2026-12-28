@@ -104,13 +104,18 @@ cat <<'EOF' >> "$SEPOLICY"
 EOF
 
 PROP_CONTEXTS="$WORK_DIR/system/system/etc/selinux/plat_property_contexts"
-if [ -f "$PROP_CONTEXTS" ] && ! grep -q '^persist\.sys\.pif\.' "$PROP_CONTEXTS"; then
-    cat <<'EOF' >> "$PROP_CONTEXTS"
-# Play Integrity staging props and Android 17 appcompat overrides for DroidGuard
-persist.sys.pif.                       u:object_r:unica_pif_prop:s0
-persist.sys.unica.                     u:object_r:unica_pif_prop:s0
-ro.appcompat_override.                 u:object_r:unica_pif_override_prop:s0
-EOF
+if [ -f "$PROP_CONTEXTS" ]; then
+    for ENTRY in \
+        "persist.sys.pif.                       u:object_r:unica_pif_prop:s0" \
+        "persist.sys.unica.                     u:object_r:unica_pif_prop:s0" \
+        "ro.appcompat_override.                 u:object_r:unica_pif_override_prop:s0"; do
+        PREFIX="${ENTRY%% *}"
+        PREFIX_RE="${PREFIX//./\\.}"
+        if ! grep -q "^${PREFIX_RE}[[:space:]]" "$PROP_CONTEXTS"; then
+            printf '%s\n' "$ENTRY" >> "$PROP_CONTEXTS" || return 1
+        fi
+    done
+    unset ENTRY PREFIX PREFIX_RE
 fi
 
 unset VBIMG AVBINFO AVBSIZE PK_OFFSET PK_SIZE VB_DIGEST PK_DIGEST SEPOLICY PROP_CONTEXTS

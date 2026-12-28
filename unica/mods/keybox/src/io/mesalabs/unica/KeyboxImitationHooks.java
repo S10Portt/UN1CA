@@ -155,6 +155,15 @@ public final class KeyboxImitationHooks {
 
         IN_HOOK.set(Boolean.TRUE);
         try {
+            int algorithm = PifSoftwareKey.algorithm(paramList);
+            IssuerMaterial issuer;
+            try {
+                issuer = loadIssuer(algorithm);
+            } catch (Exception e) {
+                Log.w(TAG, "Keybox issuer unavailable before key generation: " + describe(e));
+                return null;
+            }
+
             KeyMetadata hwMetadata = null;
             Throwable hwFailure = null;
             try {
@@ -174,12 +183,12 @@ public final class KeyboxImitationHooks {
                 }
                 if (hwMetadata.certificate != null && hwMetadata.certificate.length > 0) {
                     try {
-                        KeyMetadata attested = resignHardwareMetadata(hwMetadata, descriptor, paramList);
+                        KeyMetadata attested = resignHardwareMetadata(hwMetadata, descriptor, paramList, issuer);
                         Log.i(TAG, "Attested hardware TEE key with keybox certificate");
                         return attested;
                     } catch (Exception e) {
                         Log.w(TAG, "Hardware certificate re-signing failed: " + describe(e));
-                        return hwMetadata;
+                        hwFailure = e;
                     }
                 }
             }
@@ -211,9 +220,8 @@ public final class KeyboxImitationHooks {
     private static KeyMetadata resignHardwareMetadata(
             KeyMetadata hwMetadata,
             KeyDescriptor descriptor,
-            List<KeyParameter> paramList) throws Exception {
-        int algorithm = PifSoftwareKey.algorithm(paramList);
-        IssuerMaterial issuer = loadIssuer(algorithm);
+            List<KeyParameter> paramList,
+            IssuerMaterial issuer) throws Exception {
         if (PifCertificatePolicy.existingChain(hwMetadata.certificate, issuer.chain) != null) {
             return hwMetadata;
         }
@@ -242,7 +250,7 @@ public final class KeyboxImitationHooks {
                 appId,
                 PifAttestation.spoofedIdentity(),
                 PifAttestation.firstApiLevel(),
-                PifAttestation.runtimeHalVersion());
+                0);
         byte[] leafDer = X509CertBuilder.buildAttestedLeaf(
                 publicKey,
                 serial,
@@ -286,7 +294,7 @@ public final class KeyboxImitationHooks {
                 appId,
                 PifAttestation.spoofedIdentity(),
                 PifAttestation.firstApiLevel(),
-                PifAttestation.runtimeHalVersion());
+                0);
         byte[] leafDer = X509CertBuilder.buildAttestedLeaf(
                 pair.getPublic(),
                 serial,

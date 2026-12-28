@@ -161,7 +161,7 @@ exit 0
         pif_customize = (ROOT / 'unica/mods/pif/customize.sh').read_text(encoding='utf-8')
         self.assertIn('Settings$Global.smali', pif_customize)
         self.assertIn('AnimationScaleGuard;->shouldBlockPutString', pif_customize)
-        self.assertIn('putString(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)Z', pif_customize)
+        self.assertIn('putStringForUser(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZIZ)Z', pif_customize)
         guard = (ROOT / 'unica/mods/pif/src/io/mesalabs/unica/AnimationScaleGuard.java').read_text(encoding='utf-8')
         self.assertIn('com.samsung.android.lool', guard)
         for key in KEYS:

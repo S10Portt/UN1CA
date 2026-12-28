@@ -28,6 +28,12 @@ if [ "$(settings get global device_provisioned)" != "1" ] ||
 fi
 sleep 2
 
+# Re-read marker after waiting in case another path updated it while SetupWizard ran.
+MARKER_VALUE="$(settings get global "$MARKER")"
+if [ "$MARKER_VALUE" = "$TARGET_VERSION" ]; then
+    exit 0
+fi
+
 NEED_APPLY=true
 if [ "$MARKER_VALUE" = "2" ]; then
     for KEY in window_animation_scale transition_animation_scale animator_duration_scale; do
@@ -49,4 +55,5 @@ if [ "$NEED_APPLY" = true ]; then
         esac
     done
 fi
-settings put global "$MARKER" "$TARGET_VERSION"
+settings put global "$MARKER" "$TARGET_VERSION" || exit 1
+[ "$(settings get global "$MARKER")" = "$TARGET_VERSION" ] || exit 1

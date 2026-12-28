@@ -30,6 +30,7 @@
 #define PROP_DIR "/dev/__properties__"
 #define OVERRIDE_DIR "/dev/__properties__/appcompat_override"
 #define OVERRIDE_PROP_INFO "/dev/__properties__/appcompat_override/property_info"
+#define APPLIED_KEYS_FILE "/dev/__properties__/.pif_applied_keys"
 #define REZETPROP_BIN "/system/bin/rezetprop"
 #define OVERRIDE_PREFIX "ro.appcompat_override."
 #define MAX_OVERRIDES 256
@@ -383,10 +384,75 @@ static bool run_rezetprop_file(const char *path) {
     return true;
 }
 
+static bool contains_key(const struct prop_entry *entries, size_t count, const char *name) {
+    for (size_t i = 0; i < count; i++) {
+        if (strcmp(entries[i].name, name) == 0) return true;
+    }
+    return false;
+}
+
+static size_t read_applied_keys(char keys[][MAX_NAME_LEN], size_t max_keys) {
+    FILE *fp = fopen(APPLIED_KEYS_FILE, "re");
+    if (!fp) return 0;
+    size_t n = 0;
+    char line[MAX_NAME_LEN + 8];
+    while (n < max_keys && fgets(line, sizeof(line), fp) != NULL) {
+        size_t len = strlen(line);
+        while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) {
+            line[--len] = '\0';
+        }
+        if (len > 0 && len < MAX_NAME_LEN) {
+            snprintf(keys[n], MAX_NAME_LEN, "%s", line);
+            n++;
+        }
+    }
+    fclose(fp);
+    return n;
+}
+
+static void write_applied_keys(const struct prop_entry *entries, size_t count) {
+    if (count == 0) {
+        unlink(APPLIED_KEYS_FILE);
+        return;
+    }
+    char tmp[PATH_MAX];
+    snprintf(tmp, sizeof(tmp), "%s.%d", APPLIED_KEYS_FILE, (int)getpid());
+    unlink(tmp);
+    int fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+    if (fd < 0) return;
+    for (size_t i = 0; i < count; i++) {
+        if (dprintf(fd, "%s\n", entries[i].name) < 0) {
+            close(fd);
+            unlink(tmp);
+            return;
+        }
+    }
+    close(fd);
+    if (rename(tmp, APPLIED_KEYS_FILE) != 0) {
+        unlink(tmp);
+    }
+}
+
 /* Android 17+ uses ro.appcompat_override.<name> props in the normal property
  * area. The properties are only consulted after Zygote reloads properties for
- * a process that requested --bind-mount-sysprop-overrides. */
+ * a process that requested --bind-mount-sysprop-overrides.
+ * Never delete live property names (-d leaves holes in the property area);
+ * restore removed keys to their base property value (or empty string). */
 static bool apply_prefixed_overrides(const struct prop_entry *entries, size_t count) {
+    char prev_keys[MAX_OVERRIDES][MAX_NAME_LEN];
+    size_t prev_count = read_applied_keys(prev_keys, MAX_OVERRIDES);
+
+    size_t stale_count = 0;
+    for (size_t i = 0; i < prev_count; i++) {
+        if (!contains_key(entries, count, prev_keys[i])) {
+            stale_count++;
+        }
+    }
+    if (count == 0 && stale_count == 0) {
+        unlink(APPLIED_KEYS_FILE);
+        return true;
+    }
+
     char tmp[PATH_MAX];
     snprintf(tmp, sizeof(tmp), "%s/.pif_props.%d", PROP_DIR, (int)getpid());
     unlink(tmp);
@@ -403,11 +469,34 @@ static bool apply_prefixed_overrides(const struct prop_entry *entries, size_t co
             return false;
         }
     }
+    for (size_t i = 0; i < prev_count; i++) {
+        if (contains_key(entries, count, prev_keys[i])) continue;
+        char base_val[PROP_VALUE_MAX + 1] = {0};
+        int len = __system_property_get(prev_keys[i], base_val);
+        if (len < 0) base_val[0] = '\0';
+        else base_val[len] = '\0';
+        if (dprintf(fd, "%s%s=%s\n", OVERRIDE_PREFIX,
+                    prev_keys[i], base_val) < 0) {
+            close(fd);
+            unlink(tmp);
+            return false;
+        }
+    }
     close(fd);
 
     bool ok = run_rezetprop_file(tmp);
     unlink(tmp);
+    if (ok) {
+        write_applied_keys(entries, count);
+    }
     return ok;
+}
+
+static void clear_active_overrides(int sdk) {
+    unlink(OVERRIDE_PROP_INFO);
+    if (sdk >= 37) {
+        apply_prefixed_overrides(NULL, 0);
+    }
 }
 
 static bool apply_overrides(const struct prop_entry *entries, size_t count) {
@@ -460,7 +549,7 @@ int main(int argc, char **argv) {
     char enabled[32];
     if (read_clean_prop("persist.sys.unica.pif", enabled, sizeof(enabled)) &&
         (strcmp(enabled, "false") == 0 || strcmp(enabled, "0") == 0)) {
-        unlink(OVERRIDE_PROP_INFO);
+        clear_active_overrides(sdk);
         log_msg("PIF disabled; cleared appcompat override");
         return 0;
     }
@@ -498,7 +587,7 @@ int main(int argc, char **argv) {
     read_clean_prop("persist.sys.pif.sdk_int", sdk_int, sizeof(sdk_int));
 
     if (!fp[0]) {
-        unlink(OVERRIDE_PROP_INFO);
+        clear_active_overrides(sdk);
         log_msg("no PIF fingerprint configured");
         return 0;
     }
@@ -586,7 +675,7 @@ int main(int argc, char **argv) {
     add_override(entries, &count, "sys.usb.state", "mtp");
 
     if (count == 0) {
-        unlink(OVERRIDE_PROP_INFO);
+        clear_active_overrides(sdk);
         return 0;
     }
 

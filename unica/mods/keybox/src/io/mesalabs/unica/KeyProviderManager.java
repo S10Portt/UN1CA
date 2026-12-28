@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import org.xmlpull.v1.XmlPullParser;
 
 /**
@@ -25,18 +26,41 @@ public final class KeyProviderManager {
     private static final String TAG = "KeyProviderManager";
     private static final String KEYBOX_SETTING = "unica_keybox_data";
     private static volatile IKeyboxProvider sInstance;
+    private static String sCachedRawXml;
+    private static boolean sHasCached;
 
     private KeyProviderManager() {}
 
     public static IKeyboxProvider getProvider() {
-        IKeyboxProvider current = sInstance;
-        if (current != null && current.hasKeybox()) return current;
+        String raw = readConfiguredKeyboxXml();
         synchronized (KeyProviderManager.class) {
-            current = sInstance;
-            if (current != null && current.hasKeybox()) return current;
-            DefaultKeyboxProvider loaded = new DefaultKeyboxProvider();
+            if (sHasCached && Objects.equals(sCachedRawXml, raw)) {
+                return sInstance;
+            }
+            DefaultKeyboxProvider loaded = new DefaultKeyboxProvider(false);
+            loaded.loadXml(raw);
+            sCachedRawXml = raw;
             sInstance = loaded;
+            sHasCached = true;
             return loaded;
+        }
+    }
+
+    static void invalidateCache() {
+        synchronized (KeyProviderManager.class) {
+            sCachedRawXml = null;
+            sInstance = null;
+            sHasCached = false;
+        }
+    }
+
+    private static String readConfiguredKeyboxXml() {
+        try {
+            Context ctx = getApplicationContext();
+            if (ctx == null) return null;
+            return Settings.Secure.getString(ctx.getContentResolver(), KEYBOX_SETTING);
+        } catch (Throwable ignored) {
+            return null;
         }
     }
 

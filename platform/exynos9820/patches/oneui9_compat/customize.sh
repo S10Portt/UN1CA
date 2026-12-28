@@ -292,11 +292,11 @@ if len(ce_matches) != 1:
 ce_path = ce_matches[0]
 ce_text = ce_path.read_text(encoding="utf-8")
 call = "    invoke-interface {v0, p1, p2, p3, v1}, Landroid/os/IVold;->unlockCeStorage(ILjava/lang/String;[BZ)V"
-if 'const-string p2, "!"' not in ce_text:
-    method = re.search(r"^\.method public final unlockCeStorage\(I\[B\[B\)V\n.*?^\.end method$", ce_text, re.M | re.S)
-    if not method or call not in method.group(0) or ce_text.count(call) != 1:
-        raise SystemExit("Unexpected StorageManagerInternalImpl.unlockCeStorage smali")
-    replacement = '    const-string p2, "!"\n\n' + call
+replacement = '    const-string p2, "!"\n\n' + call
+method = re.search(r"^\.method public final unlockCeStorage\(I\[B\[B\)V\n.*?^\.end method$", ce_text, re.M | re.S)
+if not method or call not in method.group(0) or ce_text.count(call) != 1:
+    raise SystemExit("Unexpected StorageManagerInternalImpl.unlockCeStorage smali")
+if replacement not in method.group(0):
     ce_path.write_text(ce_text.replace(call, replacement, 1), encoding="utf-8")
     print("Patched StorageManagerInternalImpl.unlockCeStorage with tokenless '!' sentinel")
 
@@ -309,6 +309,8 @@ for dq_path in dq_matches:
     if old in dq_text:
         dq_path.write_text(dq_text.replace(old, new), encoding="utf-8")
         print(f"Patched {dq_path.relative_to(svc_dir)}: waitForService -> checkService")
+    else:
+        print(f"Skipping {dq_path.relative_to(svc_dir)}: dummy client without waitForService")
 
 # 3. Resync wallpaper tokens on aborted boot transition (prevents black lock wallpaper until first unlock)
 wm = "Lcom/android/server/wm/"

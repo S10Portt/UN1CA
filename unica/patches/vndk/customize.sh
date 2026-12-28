@@ -98,6 +98,31 @@ if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ] && [ ! -e "$WORK_DIR/system/system/
     if $COMPAT32_STAGEFRIGHT_ADDED; then
         HEX_PATCH "$WORK_DIR/system/system/lib/libstagefright.so" \
             "726f2e70726f647563742e6d6f64656c00" "726f2e626f6f742e656d2e6d6f64656c00" || return 1
+        # Legacy runs alphabetically before vndk, so apply 32-bit libstagefright.so
+        # HDR10+ and FORTIFY fread bounds fixes immediately after compat32 graft.
+        if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
+            if xxd -p -c 0 "$WORK_DIR/system/system/lib/libstagefright.so" | grep -q "002847d102205390"; then
+                HEX_PATCH "$WORK_DIR/system/system/lib/libstagefright.so" \
+                    "002847d102205390" "002847e002205390" || return 1
+            elif xxd -p -c 0 "$WORK_DIR/system/system/lib/libstagefright.so" | grep -q "ceec002848d1724c0620"; then
+                HEX_PATCH "$WORK_DIR/system/system/lib/libstagefright.so" \
+                    "ceec002848d1724c0620" "ceec002848e0724c0620" || return 1
+            elif xxd -p -c 0 "$WORK_DIR/system/system/lib/libstagefright.so" | grep -q "aaea002879d1264c0620"; then
+                HEX_PATCH "$WORK_DIR/system/system/lib/libstagefright.so" \
+                    "aaea002879d1264c0620" "aaea002879e0264c0620" || return 1
+            elif ! xxd -p -c 0 "$WORK_DIR/system/system/lib/libstagefright.so" | \
+                    grep -qE "002847e002205390|ceec002848e0724c0620|aaea002879e0264c0620"; then
+                ABORT "No known legacy HDR patch available for grafted 32-bit libstagefright.so"
+                return 1
+            fi
+        fi
+        if xxd -p -c 0 "$WORK_DIR/system/system/lib/libstagefright.so" | grep -q "204601214ff400722b46"; then
+            HEX_PATCH "$WORK_DIR/system/system/lib/libstagefright.so" \
+                "204601214ff400722b46" "204601214ff0fe022b46" || return 1
+        elif xxd -p -c 0 "$WORK_DIR/system/system/lib/libstagefright.so" | grep -q "01214ff4007230462b460097"; then
+            HEX_PATCH "$WORK_DIR/system/system/lib/libstagefright.so" \
+                "01214ff4007230462b460097" "01214ff0fe0230462b460097" || return 1
+        fi
     fi
     unset COMPAT32_STAGEFRIGHT_ADDED
 
