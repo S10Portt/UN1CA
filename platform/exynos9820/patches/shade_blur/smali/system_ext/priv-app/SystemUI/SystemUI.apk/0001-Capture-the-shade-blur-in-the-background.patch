@@ -1,0 +1,185 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GoRhanHee <gorhanhee01@gmail.com>
+Date: Sat, 26 Dec 2026 01:20:00 +0900
+Subject: [PATCH] Capture the shade blur in the background
+
+---
+diff --git a/smali_classes2/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder$1$1$3.smali b/smali_classes2/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder$1$1$3.smali
+index a4de7ca..a49c3c8 100644
+--- a/smali_classes2/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder$1$1$3.smali
++++ b/smali_classes2/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder$1$1$3.smali
+@@ -143,6 +143,17 @@
+     return-object p0
+ 
+     :cond_0
++    sget-object p1, Lcom/android/systemui/blur/di/SecPanelBlurBinding$BlurType;->QUICK_PANEL:Lcom/android/systemui/blur/di/SecPanelBlurBinding$BlurType;
++
++    if-ne v0, p1, :cond_not_quick_panel
++
++    iget-object p1, p0, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder$1$1$3;->this$0:Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;
++
++    invoke-static {p1}, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurTask;->start(Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;)V
++
++    goto :cond_3
++
++    :cond_not_quick_panel
+     iget-object p1, p0, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder$1$1$3;->this$0:Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;
+ 
+     iget-object p1, p1, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;->secCapturedBlurBitmapGenerator:Lcom/android/systemui/blur/domain/interactor/SecCapturedBlurBitmapGenerator;
+diff --git a/smali_classes2/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurTask.smali b/smali_classes2/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurTask.smali
+new file mode 100644
+index 0000000..70b419b
+--- /dev/null
++++ b/smali_classes2/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurTask.smali
+@@ -0,0 +1,151 @@
++.class public final Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurTask;
++.super Ljava/lang/Object;
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# static fields
++.field private static sPending:Z
++
++
++# instance fields
++.field private final mBinder:Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;
++
++.field private mBlur:Landroid/graphics/drawable/BitmapDrawable;
++
++.field private mCaptured:Z
++
++
++# direct methods
++.method private constructor <init>(Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;)V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurTask;->mBinder:Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;
++
++    return-void
++.end method
++
++# Main thread only, as is sPending
++.method public static start(Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;)V
++    .locals 2
++
++    sget-boolean v0, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurTask;->sPending:Z
++
++    if-nez v0, :cond_0
++
++    const/4 v0, 0x1
++
++    sput-boolean v0, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurTask;->sPending:Z
++
++    new-instance v0, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurTask;
++
++    invoke-direct {v0, p0}, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurTask;-><init>(Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;)V
++
++    sget-object v1, Landroid/os/AsyncTask;->THREAD_POOL_EXECUTOR:Ljava/util/concurrent/Executor;
++
++    invoke-interface {v1, v0}, Ljava/util/concurrent/Executor;->execute(Ljava/lang/Runnable;)V
++
++    :cond_0
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .locals 5
++
++    iget-object v0, p0, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurTask;->mBinder:Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;
++
++    iget-boolean v1, p0, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurTask;->mCaptured:Z
++
++    if-nez v1, :cond_0
++
++    # In the background: capture and blur, then run again on the main thread
++    iget-object v1, v0, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;->secCapturedBlurBitmapGenerator:Lcom/android/systemui/blur/domain/interactor/SecCapturedBlurBitmapGenerator;
++
++    sget-object v2, Lcom/android/systemui/blur/di/SecPanelBlurBinding$BlurType;->QUICK_PANEL:Lcom/android/systemui/blur/di/SecPanelBlurBinding$BlurType;
++
++    invoke-virtual {v1, v2}, Lcom/android/systemui/blur/domain/interactor/SecCapturedBlurBitmapGenerator;->getBlurredBitmapWithEffect(Lcom/android/systemui/blur/di/SecPanelBlurBinding$BlurType;)Landroid/graphics/drawable/BitmapDrawable;
++
++    move-result-object v1
++
++    iput-object v1, p0, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurTask;->mBlur:Landroid/graphics/drawable/BitmapDrawable;
++
++    const/4 v1, 0x1
++
++    iput-boolean v1, p0, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurTask;->mCaptured:Z
++
++    iget-object v0, v0, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;->mainUIHandler:Landroid/os/Handler;
++
++    invoke-virtual {v0, p0}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
++
++    return-void
++
++    :cond_0
++    const/4 v1, 0x0
++
++    sput-boolean v1, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurTask;->sPending:Z
++
++    iget-object v1, p0, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurTask;->mBlur:Landroid/graphics/drawable/BitmapDrawable;
++
++    if-eqz v1, :cond_1
++
++    # Too late if the shade was closed or an unlock screen came up meanwhile
++    iget-boolean v2, v0, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;->bouncerShowing:Z
++
++    if-nez v2, :cond_1
++
++    iget-object v0, v0, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;->view:Lcom/android/systemui/statusbar/phone/CapturedBlurContainer;
++
++    invoke-virtual {v0}, Landroid/view/View;->getAlpha()F
++
++    move-result v2
++
++    const/4 v3, 0x0
++
++    cmpl-float v2, v2, v3
++
++    if-lez v2, :cond_1
++
++    invoke-virtual {v0}, Landroid/view/View;->getBackground()Landroid/graphics/drawable/Drawable;
++
++    move-result-object v2
++
++    if-nez v2, :cond_1
++
++    const/4 v2, 0x0
++
++    invoke-virtual {v1, v2}, Landroid/graphics/drawable/BitmapDrawable;->setAlpha(I)V
++
++    invoke-virtual {v0, v1}, Landroid/view/View;->setBackgroundDrawable(Landroid/graphics/drawable/Drawable;)V
++
++    const/4 v0, 0x2
++
++    new-array v0, v0, [I
++
++    const/4 v3, 0x1
++
++    const/16 v4, 0xff
++
++    aput v4, v0, v3
++
++    const-string v3, "alpha"
++
++    invoke-static {v1, v3, v0}, Landroid/animation/ObjectAnimator;->ofInt(Ljava/lang/Object;Ljava/lang/String;[I)Landroid/animation/ObjectAnimator;
++
++    move-result-object v0
++
++    const-wide/16 v3, 0x64
++
++    invoke-virtual {v0, v3, v4}, Landroid/animation/ObjectAnimator;->setDuration(J)Landroid/animation/ObjectAnimator;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Landroid/animation/ObjectAnimator;->start()V
++
++    :cond_1
++    return-void
++.end method

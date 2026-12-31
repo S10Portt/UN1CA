@@ -1,0 +1,4 @@
+id=shade_blur
+name=Capture the shade blur in the background
+author=GoRhanHee
+description=SystemUI captures the screen on its main thread each time the shade opens, which blocks it for 15 to 20 ms and for up to half a second on the lock screen. Do it on another thread and fade the blur in. Live blur and the unlock screens stay as they are.
