@@ -13,6 +13,10 @@ import java.util.regex.Pattern;
 final class PifProfile {
     static final int MAX_API_LEVEL = 37;
     private static final String SENTINEL = "null";
+    // Clean-install fallback used until pif_prop_sync seeds the default profile.
+    private static final String DEFAULT_FINGERPRINT =
+            "google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys";
+    private static final String DEFAULT_SECURITY_PATCH = "2026-12-05";
     private static final Pattern FINGERPRINT_PATTERN = Pattern.compile(
             "^([^/:\\s]+)/([^/:\\s]+)/([^/:\\s]+):([^/:\\s]+)/([^/:\\s]+)/([^/:\\s]+):([^/:\\s]+)/([^/:\\s]+)$");
     private static final Pattern NUMERIC_RELEASE = Pattern.compile("[0-9]+(?:\\.[0-9]+)*");
@@ -82,10 +86,25 @@ final class PifProfile {
         String firstApiRaw = readProp("persist.sys.pif.first_api_level");
         String hardware = readProp("persist.sys.pif.hardware");
         String sdkRaw = readProp("persist.sys.pif.sdk_int");
+        if (fingerprint == null && product == null && device == null
+                && manufacturer == null && brand == null && model == null
+                && release == null && incremental == null && buildId == null
+                && buildType == null && buildTags == null && securityPatch == null
+                && firstApiRaw == null && hardware == null && sdkRaw == null) {
+            return defaultProfile(ownRelease);
+        }
         return fromValues(
                 fingerprint, product, device, manufacturer, brand, model,
                 release, incremental, buildId, buildType, buildTags,
                 securityPatch, firstApiRaw, hardware, sdkRaw, ownRelease);
+    }
+
+    static PifProfile defaultProfile(String ownRelease) {
+        return fromValues(
+                DEFAULT_FINGERPRINT, "bluejay", "bluejay", "Google", "google",
+                "Pixel 6a", "17", "16937301", "CP4A.261205.008.B2", "user",
+                "release-keys", DEFAULT_SECURITY_PATCH, "32", null, null,
+                ownRelease);
     }
 
     static PifProfile fromValues(

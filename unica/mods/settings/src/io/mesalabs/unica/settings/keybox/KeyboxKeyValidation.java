@@ -94,6 +94,9 @@ final class KeyboxKeyValidation {
         signer.update(challenge);
         if (!signer.verify(proof)) throw new GeneralSecurityException();
 
+        for (X509Certificate cert : chain) {
+            cert.checkValidity();
+        }
         for (int i = 0; i + 1 < chain.size(); i++) {
             if (!chain.get(i).getIssuerX500Principal().equals(chain.get(i + 1).getSubjectX500Principal())) {
                 throw new GeneralSecurityException();

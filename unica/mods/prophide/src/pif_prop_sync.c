@@ -33,6 +33,7 @@
 #define APPLIED_KEYS_FILE "/dev/__properties__/.pif_applied_keys"
 #define REZETPROP_BIN "/system/bin/rezetprop"
 #define OVERRIDE_PREFIX "ro.appcompat_override."
+#define OVERRIDE_ACTIVE_PROP "sys.pif.overrides"
 #define MAX_OVERRIDES 256
 #define MAX_NAME_LEN 128
 #define MAX_VAL_LEN 256
@@ -276,16 +277,17 @@ static bool clone_property_dir(void) {
     return ok;
 }
 
-static bool set_persist_prop(const char *name, const char *value) {
+static bool run_rezetprop_value(const char *name, const char *value, bool bypass) {
     pid_t pid = fork();
     if (pid < 0) return false;
     if (pid == 0) {
-        char *argv[] = {
-            (char *)REZETPROP_BIN,
-            (char *)name,
-            (char *)value,
-            NULL,
-        };
+        char *argv[6];
+        int i = 0;
+        argv[i++] = (char *)REZETPROP_BIN;
+        if (bypass) argv[i++] = (char *)"-n";
+        argv[i++] = (char *)name;
+        argv[i++] = (char *)value;
+        argv[i] = NULL;
         execv(REZETPROP_BIN, argv);
         _exit(127);
     }
@@ -299,16 +301,66 @@ static bool set_persist_prop(const char *name, const char *value) {
     return len == (int)strlen(value) && strcmp(check, value) == 0;
 }
 
+static bool set_persist_prop(const char *name, const char *value) {
+    return run_rezetprop_value(name, value, false);
+}
+
+static void set_override_active(bool active) {
+    if (!run_rezetprop_value(OVERRIDE_ACTIVE_PROP, active ? "1" : "", true)) {
+        log_msg("failed to update sys.pif.overrides");
+    }
+}
+
+static const struct {
+    const char *name;
+    const char *value;
+} BLUEJAY_PROFILE[] = {
+    {"persist.sys.pif.version", "Pixel 6a (CP4A.261205.008.B2)"},
+    {"persist.sys.pif.product", "bluejay"},
+    {"persist.sys.pif.device", "bluejay"},
+    {"persist.sys.pif.manufacturer", "Google"},
+    {"persist.sys.pif.brand", "google"},
+    {"persist.sys.pif.model", "Pixel 6a"},
+    {"persist.sys.pif.release", "17"},
+    {"persist.sys.pif.incremental", "16937301"},
+    {"persist.sys.pif.id", "CP4A.261205.008.B2"},
+    {"persist.sys.pif.type", "user"},
+    {"persist.sys.pif.tags", "release-keys"},
+    {"persist.sys.pif.security_patch", "2026-12-05"},
+    {"persist.sys.pif.first_api_level", "32"},
+    {"persist.sys.pif.hardware", "null"},
+    {"persist.sys.pif.sdk_int", "null"},
+    {"persist.sys.pif.fingerprint",
+     "google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys"},
+};
+
+static bool apply_bluejay_profile(const char *success_log, const char *failure_log) {
+    for (size_t i = 0; i < sizeof(BLUEJAY_PROFILE) / sizeof(BLUEJAY_PROFILE[0]); i++) {
+        if (!set_persist_prop(BLUEJAY_PROFILE[i].name, BLUEJAY_PROFILE[i].value)) {
+            log_msg(failure_log);
+            return false;
+        }
+    }
+    if (!set_persist_prop("persist.sys.unica.pif_profile_recommended", "1")) {
+        log_msg(failure_log);
+        return false;
+    }
+    log_msg(success_log);
+    return true;
+}
+
+static bool pif_disabled(void) {
+    char enabled[32];
+    return read_clean_prop("persist.sys.unica.pif", enabled, sizeof(enabled)) &&
+           (strcmp(enabled, "false") == 0 || strcmp(enabled, "0") == 0);
+}
+
 /* One-time migration for installs that received the old Android 18 beta
  * preview profile from the public catalog default. PixelOS recommends the
  * certified Pixel 6a Android 17 fingerprint for Play Integrity. Any profile
  * saved from Settings sets the marker and is never replaced here. */
 static bool migrate_legacy_profile(void) {
-    char enabled[32];
-    if (read_clean_prop("persist.sys.unica.pif", enabled, sizeof(enabled)) &&
-        (strcmp(enabled, "false") == 0 || strcmp(enabled, "0") == 0)) {
-        return false;
-    }
+    if (pif_disabled()) return false;
     char marker[32];
     if (read_clean_prop("persist.sys.unica.pif_profile_recommended", marker, sizeof(marker)) &&
         strcmp(marker, "1") == 0) {
@@ -323,38 +375,31 @@ static bool migrate_legacy_profile(void) {
     if (strcmp(device, "grizzly") != 0 || strcmp(build_id, "DP21.261204.009") != 0) {
         return false;
     }
+    return apply_bluejay_profile(
+            "migrated legacy PIF profile to Pixel 6a (bluejay)",
+            "legacy PIF profile migration failed");
+}
 
-    static const struct {
-        const char *name;
-        const char *value;
-    } props[] = {
-        {"persist.sys.pif.version", "Pixel 6a (CP4A.261205.008.B2)"},
-        {"persist.sys.pif.product", "bluejay"},
-        {"persist.sys.pif.device", "bluejay"},
-        {"persist.sys.pif.manufacturer", "Google"},
-        {"persist.sys.pif.brand", "google"},
-        {"persist.sys.pif.model", "Pixel 6a"},
-        {"persist.sys.pif.release", "17"},
-        {"persist.sys.pif.incremental", "16937301"},
-        {"persist.sys.pif.id", "CP4A.261205.008.B2"},
-        {"persist.sys.pif.type", "user"},
-        {"persist.sys.pif.tags", "release-keys"},
-        {"persist.sys.pif.security_patch", "2026-12-05"},
-        {"persist.sys.pif.first_api_level", "32"},
-        {"persist.sys.pif.hardware", "null"},
-        {"persist.sys.pif.sdk_int", "null"},
-        {"persist.sys.pif.fingerprint",
-         "google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys"},
-        {"persist.sys.unica.pif_profile_recommended", "1"},
-    };
-    for (size_t i = 0; i < sizeof(props) / sizeof(props[0]); i++) {
-        if (!set_persist_prop(props[i].name, props[i].value)) {
-            log_msg("legacy PIF profile migration failed");
-            return false;
-        }
+/* Seed a working default on clean installs (or after data migration) when the
+ * user has never saved a profile. The marker preserves an explicit later clear
+ * and PIF disabled state is left untouched. */
+static bool seed_default_profile(void) {
+    if (pif_disabled()) return false;
+    char fingerprint[PROP_VALUE_MAX + 1];
+    if (read_clean_prop("persist.sys.pif.fingerprint", fingerprint, sizeof(fingerprint))) {
+        return false;
     }
-    log_msg("migrated legacy PIF profile to Pixel 6a (bluejay)");
-    return true;
+    char seeded[32];
+    if (read_clean_prop("persist.sys.unica.pif_default_seeded", seeded, sizeof(seeded)) &&
+        strcmp(seeded, "1") == 0) {
+        return false;
+    }
+    if (!apply_bluejay_profile(
+                "seeded default PIF profile: Pixel 6a (bluejay)",
+                "default PIF profile seed failed")) {
+        return false;
+    }
+    return set_persist_prop("persist.sys.unica.pif_default_seeded", "1");
 }
 
 static bool run_rezetprop_file(const char *path) {
@@ -493,6 +538,7 @@ static bool apply_prefixed_overrides(const struct prop_entry *entries, size_t co
 }
 
 static void clear_active_overrides(int sdk) {
+    set_override_active(false);
     unlink(OVERRIDE_PROP_INFO);
     if (sdk >= 37) {
         apply_prefixed_overrides(NULL, 0);
@@ -543,16 +589,16 @@ static bool apply_overrides(const struct prop_entry *entries, size_t count) {
 int main(int argc, char **argv) {
     if (argc > 1 && argv[1] != NULL && strcmp(argv[1], "--migrate") == 0) {
         migrate_legacy_profile();
+        seed_default_profile();
         return 0;
     }
     int sdk = read_sdk_int();
-    char enabled[32];
-    if (read_clean_prop("persist.sys.unica.pif", enabled, sizeof(enabled)) &&
-        (strcmp(enabled, "false") == 0 || strcmp(enabled, "0") == 0)) {
+    if (pif_disabled()) {
         clear_active_overrides(sdk);
         log_msg("PIF disabled; cleared appcompat override");
         return 0;
     }
+    seed_default_profile();
 
     char fp[MAX_VAL_LEN] = {0};
     char product[MAX_VAL_LEN] = {0};
@@ -681,8 +727,10 @@ int main(int argc, char **argv) {
 
     if (sdk >= 37) {
         if (!apply_prefixed_overrides(entries, count)) {
+            set_override_active(false);
             return 1;
         }
+        set_override_active(true);
         char summary[128];
         snprintf(summary, sizeof(summary),
                  "synced %zu ro.appcompat_override properties", count);
@@ -691,14 +739,17 @@ int main(int argc, char **argv) {
     }
 
     if (!clone_property_dir()) {
+        set_override_active(false);
         unlink(OVERRIDE_PROP_INFO);
         return 1;
     }
 
     if (!apply_overrides(entries, count)) {
+        set_override_active(false);
         unlink(OVERRIDE_PROP_INFO);
         return 1;
     }
+    set_override_active(true);
 
     char summary[96];
     snprintf(summary, sizeof(summary), "synced %zu native appcompat overrides", count);

@@ -1204,6 +1204,1804 @@ index 00000000..11111111
 +
 +    return-object v0
 +.end method
+diff --git a/smali_classes6/io/mesalabs/unica/KeyboxCertificateHacker$Cursor.smali b/smali_classes6/io/mesalabs/unica/KeyboxCertificateHacker$Cursor.smali
+new file mode 100644
+index 00000000..11111111
+--- /dev/null
++++ b/smali_classes6/io/mesalabs/unica/KeyboxCertificateHacker$Cursor.smali
+@@ -0,0 +1,322 @@
++.class final Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;
++.super Ljava/lang/Object;
++.source "KeyboxCertificateHacker.java"
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingClass;
++    value = Lio/mesalabs/unica/KeyboxCertificateHacker;
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x1a
++    name = "Cursor"
++.end annotation
++
++
++# instance fields
++.field private final data:[B
++
++.field private pos:I
++
++
++# direct methods
++.method constructor <init>([B)V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->data:[B
++
++    return-void
++.end method
++
++
++# virtual methods
++.method hasRemaining()Z
++    .locals 2
++
++    iget v0, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    iget-object v1, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->data:[B
++
++    array-length v1, v1
++
++    if-ge v0, v1, :cond_9
++
++    const/4 v0, 0x1
++
++    goto :goto_a
++
++    :cond_9
++    const/4 v0, 0x0
++
++    :goto_a
++    return v0
++.end method
++
++.method readElement()Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++    .locals 9
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    iget v0, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    iget v1, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    iget-object v2, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->data:[B
++
++    array-length v2, v2
++
++    if-ge v1, v2, :cond_d3
++
++    iget-object v1, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->data:[B
++
++    iget v2, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    add-int/lit8 v3, v2, 0x1
++
++    iput v3, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    aget-byte v1, v1, v2
++
++    and-int/lit16 v1, v1, 0xff
++
++    and-int/lit8 v2, v1, 0x1f
++
++    const/16 v3, 0x80
++
++    const/16 v4, 0x1f
++
++    const/4 v5, 0x0
++
++    if-ne v2, v4, :cond_59
++
++    nop
++
++    const/4 v2, 0x1
++
++    move v6, v2
++
++    move v4, v5
++
++    :goto_22
++    if-eqz v6, :cond_58
++
++    iget v6, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    iget-object v7, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->data:[B
++
++    array-length v7, v7
++
++    if-ge v6, v7, :cond_50
++
++    iget-object v6, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->data:[B
++
++    iget v7, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    add-int/lit8 v8, v7, 0x1
++
++    iput v8, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    aget-byte v6, v6, v7
++
++    and-int/lit16 v6, v6, 0xff
++
++    shl-int/lit8 v4, v4, 0x7
++
++    and-int/lit8 v7, v6, 0x7f
++
++    or-int/2addr v4, v7
++
++    and-int/2addr v6, v3
++
++    if-eqz v6, :cond_41
++
++    move v6, v2
++
++    goto :goto_42
++
++    :cond_41
++    move v6, v5
++
++    :goto_42
++    const v7, 0x1fffff
++
++    if-gt v4, v7, :cond_48
++
++    goto :goto_22
++
++    :cond_48
++    new-instance v0, Ljava/lang/IllegalArgumentException;
++
++    const-string v1, "Tag too large"
++
++    invoke-direct {v0, v1}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
++
++    throw v0
++
++    :cond_50
++    new-instance v0, Ljava/lang/IllegalArgumentException;
++
++    const-string v1, "Truncated high tag"
++
++    invoke-direct {v0, v1}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
++
++    throw v0
++
++    :cond_58
++    move v2, v4
++
++    :cond_59
++    iget v4, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    iget-object v6, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->data:[B
++
++    array-length v6, v6
++
++    if-ge v4, v6, :cond_cb
++
++    iget-object v4, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->data:[B
++
++    iget v6, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    add-int/lit8 v7, v6, 0x1
++
++    iput v7, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    aget-byte v4, v4, v6
++
++    and-int/lit16 v4, v4, 0xff
++
++    if-lt v4, v3, :cond_9b
++
++    and-int/lit8 v3, v4, 0x7f
++
++    if-eqz v3, :cond_93
++
++    const/4 v4, 0x4
++
++    if-gt v3, v4, :cond_93
++
++    iget-object v4, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->data:[B
++
++    array-length v4, v4
++
++    iget v6, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    sub-int/2addr v4, v6
++
++    if-gt v3, v4, :cond_93
++
++    nop
++
++    move v4, v5
++
++    :goto_7f
++    if-ge v5, v3, :cond_9b
++
++    shl-int/lit8 v4, v4, 0x8
++
++    iget-object v6, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->data:[B
++
++    iget v7, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    add-int/lit8 v8, v7, 0x1
++
++    iput v8, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    aget-byte v6, v6, v7
++
++    and-int/lit16 v6, v6, 0xff
++
++    or-int/2addr v4, v6
++
++    add-int/lit8 v5, v5, 0x1
++
++    goto :goto_7f
++
++    :cond_93
++    new-instance v0, Ljava/lang/IllegalArgumentException;
++
++    const-string v1, "Invalid DER length"
++
++    invoke-direct {v0, v1}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
++
++    throw v0
++
++    :cond_9b
++    if-ltz v4, :cond_c3
++
++    iget-object v3, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->data:[B
++
++    array-length v3, v3
++
++    iget v5, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    sub-int/2addr v3, v5
++
++    if-gt v4, v3, :cond_c3
++
++    iget-object v3, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->data:[B
++
++    iget v5, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    iget v6, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    add-int/2addr v6, v4
++
++    invoke-static {v3, v5, v6}, Ljava/util/Arrays;->copyOfRange([BII)[B
++
++    move-result-object v3
++
++    iget v5, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    add-int/2addr v5, v4
++
++    iput v5, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    iget-object v4, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->data:[B
++
++    iget v5, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->pos:I
++
++    invoke-static {v4, v0, v5}, Ljava/util/Arrays;->copyOfRange([BII)[B
++
++    move-result-object v0
++
++    new-instance v4, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++
++    invoke-direct {v4, v1, v2, v3, v0}, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;-><init>(II[B[B)V
++
++    return-object v4
++
++    :cond_c3
++    new-instance v0, Ljava/lang/IllegalArgumentException;
++
++    const-string v1, "Truncated DER value"
++
++    invoke-direct {v0, v1}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
++
++    throw v0
++
++    :cond_cb
++    new-instance v0, Ljava/lang/IllegalArgumentException;
++
++    const-string v1, "Truncated DER length"
++
++    invoke-direct {v0, v1}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
++
++    throw v0
++
++    :cond_d3
++    new-instance v0, Ljava/lang/IllegalArgumentException;
++
++    const-string v1, "Truncated DER"
++
++    invoke-direct {v0, v1}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
++
++    throw v0
++.end method
+diff --git a/smali_classes6/io/mesalabs/unica/KeyboxCertificateHacker$Element.smali b/smali_classes6/io/mesalabs/unica/KeyboxCertificateHacker$Element.smali
+new file mode 100644
+index 00000000..11111111
+--- /dev/null
++++ b/smali_classes6/io/mesalabs/unica/KeyboxCertificateHacker$Element.smali
+@@ -0,0 +1,42 @@
++.class final Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++.super Ljava/lang/Object;
++.source "KeyboxCertificateHacker.java"
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingClass;
++    value = Lio/mesalabs/unica/KeyboxCertificateHacker;
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x1a
++    name = "Element"
++.end annotation
++
++
++# instance fields
++.field final content:[B
++
++.field final firstTagByte:I
++
++.field final raw:[B
++
++.field final tagNumber:I
++
++
++# direct methods
++.method constructor <init>(II[B[B)V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput p1, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->firstTagByte:I
++
++    iput p2, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->tagNumber:I
++
++    iput-object p3, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->content:[B
++
++    iput-object p4, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->raw:[B
++
++    return-void
++.end method
+diff --git a/smali_classes6/io/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust.smali b/smali_classes6/io/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust.smali
+new file mode 100644
+index 00000000..11111111
+--- /dev/null
++++ b/smali_classes6/io/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust.smali
+@@ -0,0 +1,38 @@
++.class final Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;
++.super Ljava/lang/Object;
++.source "KeyboxCertificateHacker.java"
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingClass;
++    value = Lio/mesalabs/unica/KeyboxCertificateHacker;
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x1a
++    name = "RootOfTrust"
++.end annotation
++
++
++# instance fields
++.field final bootHash:[B
++
++.field final bootKey:[B
++
++.field final hasBootHash:Z
++
++
++# direct methods
++.method constructor <init>([B[BZ)V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;->bootKey:[B
++
++    iput-object p2, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;->bootHash:[B
++
++    iput-boolean p3, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;->hasBootHash:Z
++
++    return-void
++.end method
+diff --git a/smali_classes6/io/mesalabs/unica/KeyboxCertificateHacker.smali b/smali_classes6/io/mesalabs/unica/KeyboxCertificateHacker.smali
+new file mode 100644
+index 00000000..11111111
+--- /dev/null
++++ b/smali_classes6/io/mesalabs/unica/KeyboxCertificateHacker.smali
+@@ -0,0 +1,1372 @@
++.class final Lio/mesalabs/unica/KeyboxCertificateHacker;
++.super Ljava/lang/Object;
++.source "KeyboxCertificateHacker.java"
++
++
++# annotations
++.annotation system Ldalvik/annotation/MemberClasses;
++    value = {
++        Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;,
++        Lio/mesalabs/unica/KeyboxCertificateHacker$Element;,
++        Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;
++    }
++.end annotation
++
++
++# static fields
++.field static final ATTESTATION_OID:Ljava/lang/String; = "1.3.6.1.4.1.11129.2.1.17"
++
++.field private static final TAG_ATTESTATION_ID_BRAND:I = 0x2c6
++
++.field private static final TAG_ATTESTATION_ID_DEVICE:I = 0x2c7
++
++.field private static final TAG_ATTESTATION_ID_MANUFACTURER:I = 0x2cc
++
++.field private static final TAG_ATTESTATION_ID_MODEL:I = 0x2cd
++
++.field private static final TAG_ATTESTATION_ID_PRODUCT:I = 0x2c8
++
++.field private static final TAG_BOOT_PATCH_LEVEL:I = 0x2cf
++
++.field private static final TAG_MODULE_HASH:I = 0x2d4
++
++.field private static final TAG_OS_PATCH_LEVEL:I = 0x2c2
++
++.field private static final TAG_OS_VERSION:I = 0x2c1
++
++.field private static final TAG_ROOT_OF_TRUST:I = 0x2c0
++
++.field private static final TAG_VENDOR_PATCH_LEVEL:I = 0x2ce
++
++
++# direct methods
++.method private constructor <init>()V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method private static authorizationListDer(Ljava/util/Map;)[B
++    .locals 3
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "(",
++            "Ljava/util/Map<",
++            "Ljava/lang/Integer;",
++            "[B>;)[B"
++        }
++    .end annotation
++
++    new-instance v0, Ljava/util/ArrayList;
++
++    invoke-interface {p0}, Ljava/util/Map;->size()I
++
++    move-result v1
++
++    invoke-direct {v0, v1}, Ljava/util/ArrayList;-><init>(I)V
++
++    new-instance v1, Ljava/util/TreeMap;
++
++    invoke-direct {v1, p0}, Ljava/util/TreeMap;-><init>(Ljava/util/Map;)V
++
++    invoke-virtual {v1}, Ljava/util/TreeMap;->entrySet()Ljava/util/Set;
++
++    move-result-object p0
++
++    invoke-interface {p0}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
++
++    move-result-object p0
++
++    :goto_16
++    invoke-interface {p0}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v1
++
++    if-eqz v1, :cond_3a
++
++    invoke-interface {p0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v1
++
++    check-cast v1, Ljava/util/Map$Entry;
++
++    invoke-interface {v1}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
++
++    move-result-object v2
++
++    check-cast v2, Ljava/lang/Integer;
++
++    invoke-virtual {v2}, Ljava/lang/Integer;->intValue()I
++
++    move-result v2
++
++    invoke-interface {v1}, Ljava/util/Map$Entry;->getValue()Ljava/lang/Object;
++
++    move-result-object v1
++
++    check-cast v1, [B
++
++    invoke-static {v2, v1}, Lio/mesalabs/unica/PifAttestation;->context(I[B)[B
++
++    move-result-object v1
++
++    invoke-interface {v0, v1}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    goto :goto_16
++
++    :cond_3a
++    const/16 p0, 0x30
++
++    invoke-static {v0}, Lio/mesalabs/unica/PifAttestation;->join(Ljava/util/Collection;)[B
++
++    move-result-object v0
++
++    invoke-static {p0, v0}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++
++    move-result-object p0
++
++    return-object p0
++.end method
++
++.method static hackLeaf(Ljava/security/cert/X509Certificate;Ljava/security/cert/X509Certificate;Ljava/security/PrivateKey;)[B
++    .locals 34
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    const-string v0, "1.3.6.1.4.1.11129.2.1.17"
++
++    move-object/from16 v1, p0
++
++    invoke-virtual {v1, v0}, Ljava/security/cert/X509Certificate;->getExtensionValue(Ljava/lang/String;)[B
++
++    move-result-object v0
++
++    const/4 v2, 0x0
++
++    if-eqz v0, :cond_255
++
++    array-length v3, v0
++
++    if-nez v3, :cond_10
++
++    goto/16 :goto_255
++
++    :cond_10
++    invoke-static {v0}, Lio/mesalabs/unica/KeyboxCertificateHacker;->unwrapOctetString([B)[B
++
++    move-result-object v0
++
++    if-nez v0, :cond_17
++
++    return-object v2
++
++    :cond_17
++    new-instance v3, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;
++
++    invoke-direct {v3, v0}, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;-><init>([B)V
++
++    invoke-virtual {v3}, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->readElement()Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++
++    move-result-object v0
++
++    iget v3, v0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->firstTagByte:I
++
++    const/16 v4, 0x30
++
++    if-eq v3, v4, :cond_27
++
++    return-object v2
++
++    :cond_27
++    iget-object v0, v0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->content:[B
++
++    invoke-static {v0}, Lio/mesalabs/unica/KeyboxCertificateHacker;->parseElements([B)Ljava/util/List;
++
++    move-result-object v3
++
++    invoke-interface {v3}, Ljava/util/List;->size()I
++
++    move-result v0
++
++    const/16 v5, 0x8
++
++    if-eq v0, v5, :cond_36
++
++    return-object v2
++
++    :cond_36
++    const/4 v5, 0x0
++
++    invoke-interface {v3, v5}, Ljava/util/List;->get(I)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++
++    invoke-static {v0}, Lio/mesalabs/unica/KeyboxCertificateHacker;->integerValue(Lio/mesalabs/unica/KeyboxCertificateHacker$Element;)I
++
++    move-result v6
++
++    const/4 v7, 0x2
++
++    invoke-interface {v3, v7}, Ljava/util/List;->get(I)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++
++    invoke-static {v0}, Lio/mesalabs/unica/KeyboxCertificateHacker;->integerValue(Lio/mesalabs/unica/KeyboxCertificateHacker$Element;)I
++
++    move-result v8
++
++    const/4 v0, 0x6
++
++    invoke-interface {v3, v0}, Ljava/util/List;->get(I)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++
++    const/4 v9, 0x7
++
++    invoke-interface {v3, v9}, Ljava/util/List;->get(I)Ljava/lang/Object;
++
++    move-result-object v9
++
++    check-cast v9, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++
++    iget v10, v0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->firstTagByte:I
++
++    if-ne v10, v4, :cond_254
++
++    iget v10, v9, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->firstTagByte:I
++
++    if-eq v10, v4, :cond_64
++
++    goto/16 :goto_254
++
++    :cond_64
++    invoke-static {v0}, Lio/mesalabs/unica/KeyboxCertificateHacker;->parseAuthorizationList(Lio/mesalabs/unica/KeyboxCertificateHacker$Element;)Ljava/util/Map;
++
++    move-result-object v10
++
++    invoke-static {v9}, Lio/mesalabs/unica/KeyboxCertificateHacker;->parseAuthorizationList(Lio/mesalabs/unica/KeyboxCertificateHacker$Element;)Ljava/util/Map;
++
++    move-result-object v9
++
++    const/16 v11, 0x2c0
++
++    invoke-static {v11}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    invoke-interface {v9, v0}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, [B
++
++    invoke-static {v0}, Lio/mesalabs/unica/KeyboxCertificateHacker;->parseRootOfTrust([B)Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;
++
++    move-result-object v12
++
++    const/16 v13, 0x2c1
++
++    invoke-static {v13}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    invoke-interface {v9, v0}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
++
++    const/16 v14, 0x2c2
++
++    invoke-static {v14}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    invoke-interface {v9, v0}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
++
++    const/16 v15, 0x2ce
++
++    invoke-static {v15}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    invoke-interface {v9, v0}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
++
++    const/16 v16, 0x2cf
++
++    invoke-static/range {v16 .. v16}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    invoke-interface {v9, v0}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
++
++    nop
++
++    :try_start_a1
++    invoke-static {}, Lio/mesalabs/unica/PifAttestation;->spoofedIdentity()[[B
++
++    move-result-object v0
++    :try_end_a5
++    .catchall {:try_start_a1 .. :try_end_a5} :catchall_a6
++
++    goto :goto_a8
++
++    :catchall_a6
++    move-exception v0
++
++    move-object v0, v2
++
++    :goto_a8
++    move/from16 v17, v11
++
++    const/16 v11, 0x2cd
++
++    move/from16 v18, v13
++
++    const/16 v13, 0x2cc
++
++    move/from16 v19, v14
++
++    const/16 v14, 0x2c8
++
++    move/from16 v20, v15
++
++    const/16 v15, 0x2c7
++
++    const/16 v4, 0x2c6
++
++    move/from16 v21, v7
++
++    const/4 v7, 0x5
++
++    if-eqz v0, :cond_e8
++
++    move/from16 v22, v5
++
++    array-length v5, v0
++
++    if-ne v5, v7, :cond_ea
++
++    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v5
++
++    invoke-interface {v9, v5}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
++
++    invoke-static {v15}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v5
++
++    invoke-interface {v9, v5}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
++
++    invoke-static {v14}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v5
++
++    invoke-interface {v9, v5}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
++
++    invoke-static {v13}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v5
++
++    invoke-interface {v9, v5}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
++
++    invoke-static {v11}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v5
++
++    invoke-interface {v9, v5}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
++
++    goto :goto_ea
++
++    :cond_e8
++    move/from16 v22, v5
++
++    :cond_ea
++    :goto_ea
++    if-nez v12, :cond_ee
++
++    move-object v5, v2
++
++    goto :goto_f0
++
++    :cond_ee
++    iget-object v5, v12, Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;->bootKey:[B
++
++    :goto_f0
++    if-nez v12, :cond_f4
++
++    move-object v11, v2
++
++    goto :goto_f6
++
++    :cond_f4
++    iget-object v11, v12, Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;->bootHash:[B
++
++    :goto_f6
++    invoke-static {v5}, Lio/mesalabs/unica/PifAttestation;->isInvalidBootBytes([B)Z
++
++    move-result v23
++
++    if-nez v23, :cond_108
++
++    invoke-static {v11}, Lio/mesalabs/unica/PifAttestation;->isInvalidBootBytes([B)Z
++
++    move-result v23
++
++    if-eqz v23, :cond_103
++
++    goto :goto_108
++
++    :cond_103
++    move-object/from16 v13, p1
++
++    const/16 v23, 0x1
++
++    goto :goto_120
++
++    :cond_108
++    :goto_108
++    move-object/from16 v13, p1
++
++    const/16 v23, 0x1
++
++    invoke-static {v2, v13}, Lio/mesalabs/unica/PifAttestation;->resolveBootRoot([BLjava/security/cert/Certificate;)[[B
++
++    move-result-object v2
++
++    invoke-static {v5}, Lio/mesalabs/unica/PifAttestation;->isInvalidBootBytes([B)Z
++
++    move-result v25
++
++    if-eqz v25, :cond_118
++
++    aget-object v5, v2, v22
++
++    :cond_118
++    invoke-static {v11}, Lio/mesalabs/unica/PifAttestation;->isInvalidBootBytes([B)Z
++
++    move-result v25
++
++    if-eqz v25, :cond_120
++
++    aget-object v11, v2, v23
++
++    :cond_120
++    :goto_120
++    if-eqz v12, :cond_12a
++
++    iget-boolean v2, v12, Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;->hasBootHash:Z
++
++    if-eqz v2, :cond_127
++
++    goto :goto_12a
++
++    :cond_127
++    move/from16 v2, v22
++
++    goto :goto_12c
++
++    :cond_12a
++    :goto_12a
++    move/from16 v2, v23
++
++    :goto_12c
++    invoke-static/range {v17 .. v17}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v12
++
++    invoke-static {v5, v11, v2}, Lio/mesalabs/unica/KeyboxCertificateHacker;->rootOfTrustDer([B[BZ)[B
++
++    move-result-object v2
++
++    invoke-interface {v9, v12, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++
++    sget v2, Landroid/os/Build$VERSION;->SDK_INT:I
++
++    invoke-static/range {v18 .. v18}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v5
++
++    invoke-static {v2}, Lio/mesalabs/unica/KeyboxCertificateHacker;->osVersion(I)I
++
++    move-result v2
++
++    int-to-long v11, v2
++
++    invoke-static {v11, v12}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++
++    move-result-object v2
++
++    invoke-interface {v9, v5, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++
++    invoke-static {}, Lio/mesalabs/unica/KeyboxCertificateHacker;->patchDay()I
++
++    move-result v2
++
++    invoke-static/range {v19 .. v19}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v5
++
++    div-int/lit8 v11, v2, 0x64
++
++    int-to-long v11, v11
++
++    invoke-static {v11, v12}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++
++    move-result-object v11
++
++    invoke-interface {v9, v5, v11}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++
++    invoke-static/range {v20 .. v20}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v5
++
++    int-to-long v11, v2
++
++    invoke-static {v11, v12}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++
++    move-result-object v2
++
++    invoke-interface {v9, v5, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++
++    invoke-static/range {v16 .. v16}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v2
++
++    invoke-static {v11, v12}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++
++    move-result-object v5
++
++    invoke-interface {v9, v2, v5}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++
++    const/4 v2, 0x3
++
++    const/4 v5, 0x4
++
++    if-eqz v0, :cond_196
++
++    array-length v11, v0
++
++    if-ne v11, v7, :cond_196
++
++    aget-object v11, v0, v22
++
++    invoke-static {v9, v4, v11}, Lio/mesalabs/unica/KeyboxCertificateHacker;->putIdentity(Ljava/util/Map;I[B)V
++
++    aget-object v4, v0, v23
++
++    invoke-static {v9, v15, v4}, Lio/mesalabs/unica/KeyboxCertificateHacker;->putIdentity(Ljava/util/Map;I[B)V
++
++    aget-object v4, v0, v21
++
++    invoke-static {v9, v14, v4}, Lio/mesalabs/unica/KeyboxCertificateHacker;->putIdentity(Ljava/util/Map;I[B)V
++
++    aget-object v4, v0, v2
++
++    const/16 v11, 0x2cc
++
++    invoke-static {v9, v11, v4}, Lio/mesalabs/unica/KeyboxCertificateHacker;->putIdentity(Ljava/util/Map;I[B)V
++
++    aget-object v0, v0, v5
++
++    const/16 v4, 0x2cd
++
++    invoke-static {v9, v4, v0}, Lio/mesalabs/unica/KeyboxCertificateHacker;->putIdentity(Ljava/util/Map;I[B)V
++
++    :cond_196
++    const/16 v0, 0x190
++
++    if-lt v6, v0, :cond_1b9
++
++    if-lt v8, v0, :cond_1b9
++
++    const/16 v0, 0x2d4
++
++    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v4
++
++    invoke-interface {v10, v4}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
++
++    move-result v4
++
++    if-nez v4, :cond_1b9
++
++    invoke-static {}, Lio/mesalabs/unica/PifAttestation;->moduleHash()[B
++
++    move-result-object v4
++
++    if-eqz v4, :cond_1b9
++
++    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    invoke-static {v5, v4}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++
++    move-result-object v4
++
++    invoke-interface {v10, v0, v4}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++
++    :cond_1b9
++    nop
++
++    move/from16 v4, v22
++
++    invoke-interface {v3, v4}, Ljava/util/List;->get(I)Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++
++    iget-object v0, v0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->raw:[B
++
++    move/from16 v4, v23
++
++    invoke-interface {v3, v4}, Ljava/util/List;->get(I)Ljava/lang/Object;
++
++    move-result-object v4
++
++    check-cast v4, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++
++    iget-object v4, v4, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->raw:[B
++
++    move/from16 v6, v21
++
++    invoke-interface {v3, v6}, Ljava/util/List;->get(I)Ljava/lang/Object;
++
++    move-result-object v6
++
++    check-cast v6, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++
++    iget-object v6, v6, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->raw:[B
++
++    invoke-interface {v3, v2}, Ljava/util/List;->get(I)Ljava/lang/Object;
++
++    move-result-object v2
++
++    check-cast v2, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++
++    iget-object v2, v2, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->raw:[B
++
++    invoke-interface {v3, v5}, Ljava/util/List;->get(I)Ljava/lang/Object;
++
++    move-result-object v5
++
++    check-cast v5, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++
++    iget-object v5, v5, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->raw:[B
++
++    invoke-interface {v3, v7}, Ljava/util/List;->get(I)Ljava/lang/Object;
++
++    move-result-object v3
++
++    check-cast v3, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++
++    iget-object v3, v3, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->raw:[B
++
++    invoke-static {v10}, Lio/mesalabs/unica/KeyboxCertificateHacker;->authorizationListDer(Ljava/util/Map;)[B
++
++    move-result-object v30
++
++    invoke-static {v9}, Lio/mesalabs/unica/KeyboxCertificateHacker;->authorizationListDer(Ljava/util/Map;)[B
++
++    move-result-object v31
++
++    move-object/from16 v24, v0
++
++    move-object/from16 v27, v2
++
++    move-object/from16 v29, v3
++
++    move-object/from16 v25, v4
++
++    move-object/from16 v28, v5
++
++    move-object/from16 v26, v6
++
++    filled-new-array/range {v24 .. v31}, [[B
++
++    move-result-object v0
++
++    invoke-static {v0}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
++
++    move-result-object v0
++
++    invoke-static {v0}, Lio/mesalabs/unica/PifAttestation;->join(Ljava/util/Collection;)[B
++
++    move-result-object v0
++
++    const/16 v2, 0x30
++
++    invoke-static {v2, v0}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++
++    move-result-object v33
++
++    invoke-static {v1}, Lio/mesalabs/unica/KeyboxCertificateHacker;->keyUsageMask(Ljava/security/cert/X509Certificate;)I
++
++    move-result v32
++
++    nop
++
++    invoke-virtual {v1}, Ljava/security/cert/X509Certificate;->getPublicKey()Ljava/security/PublicKey;
++
++    move-result-object v25
++
++    invoke-virtual {v1}, Ljava/security/cert/X509Certificate;->getSerialNumber()Ljava/math/BigInteger;
++
++    move-result-object v26
++
++    invoke-virtual {v1}, Ljava/security/cert/X509Certificate;->getSubjectX500Principal()Ljavax/security/auth/x500/X500Principal;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljavax/security/auth/x500/X500Principal;->getEncoded()[B
++
++    move-result-object v27
++
++    invoke-virtual {v1}, Ljava/security/cert/X509Certificate;->getNotBefore()Ljava/util/Date;
++
++    move-result-object v28
++
++    invoke-virtual {v1}, Ljava/security/cert/X509Certificate;->getNotAfter()Ljava/util/Date;
++
++    move-result-object v29
++
++    move-object/from16 v31, p2
++
++    move-object/from16 v30, v13
++
++    invoke-static/range {v25 .. v33}, Lio/mesalabs/unica/X509CertBuilder;->buildAttestedLeaf(Ljava/security/PublicKey;Ljava/math/BigInteger;[BLjava/util/Date;Ljava/util/Date;Ljava/security/cert/X509Certificate;Ljava/security/PrivateKey;I[B)[B
++
++    move-result-object v0
++
++    const-string v1, "X.509"
++
++    invoke-static {v1}, Ljava/security/cert/CertificateFactory;->getInstance(Ljava/lang/String;)Ljava/security/cert/CertificateFactory;
++
++    move-result-object v1
++
++    new-instance v2, Ljava/io/ByteArrayInputStream;
++
++    invoke-direct {v2, v0}, Ljava/io/ByteArrayInputStream;-><init>([B)V
++
++    invoke-virtual {v1, v2}, Ljava/security/cert/CertificateFactory;->generateCertificate(Ljava/io/InputStream;)Ljava/security/cert/Certificate;
++
++    move-result-object v1
++
++    check-cast v1, Ljava/security/cert/X509Certificate;
++
++    invoke-virtual/range {p1 .. p1}, Ljava/security/cert/X509Certificate;->getPublicKey()Ljava/security/PublicKey;
++
++    move-result-object v2
++
++    invoke-virtual {v1, v2}, Ljava/security/cert/X509Certificate;->verify(Ljava/security/PublicKey;)V
++
++    return-object v0
++
++    :cond_254
++    :goto_254
++    return-object v2
++
++    :cond_255
++    :goto_255
++    return-object v2
++.end method
++
++.method private static integerValue(Lio/mesalabs/unica/KeyboxCertificateHacker$Element;)I
++    .locals 4
++
++    iget v0, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->firstTagByte:I
++
++    const/4 v1, 0x2
++
++    const/4 v2, 0x0
++
++    if-ne v0, v1, :cond_1e
++
++    iget-object v0, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->content:[B
++
++    array-length v0, v0
++
++    if-nez v0, :cond_c
++
++    goto :goto_1e
++
++    :cond_c
++    nop
++
++    iget-object p0, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->content:[B
++
++    array-length v0, p0
++
++    move v1, v2
++
++    :goto_11
++    if-ge v2, v0, :cond_1d
++
++    aget-byte v3, p0, v2
++
++    shl-int/lit8 v1, v1, 0x8
++
++    and-int/lit16 v3, v3, 0xff
++
++    or-int/2addr v1, v3
++
++    add-int/lit8 v2, v2, 0x1
++
++    goto :goto_11
++
++    :cond_1d
++    return v1
++
++    :cond_1e
++    :goto_1e
++    return v2
++.end method
++
++.method private static keyUsageMask(Ljava/security/cert/X509Certificate;)I
++    .locals 6
++
++    invoke-virtual {p0}, Ljava/security/cert/X509Certificate;->getKeyUsage()[Z
++
++    move-result-object p0
++
++    const/16 v0, 0x80
++
++    if-eqz p0, :cond_28
++
++    array-length v1, p0
++
++    if-nez v1, :cond_c
++
++    goto :goto_28
++
++    :cond_c
++    const/4 v1, 0x7
++
++    new-array v2, v1, [I
++
++    fill-array-data v2, :array_2a
++
++    nop
++
++    const/4 v3, 0x0
++
++    move v4, v3
++
++    :goto_15
++    if-ge v3, v1, :cond_24
++
++    array-length v5, p0
++
++    if-ge v3, v5, :cond_24
++
++    aget-boolean v5, p0, v3
++
++    if-eqz v5, :cond_21
++
++    aget v5, v2, v3
++
++    or-int/2addr v4, v5
++
++    :cond_21
++    add-int/lit8 v3, v3, 0x1
++
++    goto :goto_15
++
++    :cond_24
++    if-eqz v4, :cond_27
++
++    move v0, v4
++
++    :cond_27
++    return v0
++
++    :cond_28
++    :goto_28
++    return v0
++
++    nop
++
++    :array_2a
++    .array-data 4
++        0x80
++        0x40
++        0x20
++        0x10
++        0x8
++        0x4
++        0x2
++    .end array-data
++.end method
++
++.method private static octetStringContent(Lio/mesalabs/unica/KeyboxCertificateHacker$Element;)[B
++    .locals 2
++
++    iget v0, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->firstTagByte:I
++
++    const/4 v1, 0x4
++
++    if-ne v0, v1, :cond_8
++
++    iget-object p0, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->content:[B
++
++    goto :goto_9
++
++    :cond_8
++    const/4 p0, 0x0
++
++    :goto_9
++    return-object p0
++.end method
++
++.method private static osVersion(I)I
++    .locals 1
++
++    const/16 v0, 0x20
++
++    if-ne p0, v0, :cond_8
++
++    const p0, 0x1d524
++
++    return p0
++
++    :cond_8
++    const/16 v0, 0x1f
++
++    if-gt p0, v0, :cond_11
++
++    add-int/lit8 p0, p0, -0x13
++
++    mul-int/lit16 p0, p0, 0x2710
++
++    return p0
++
++    :cond_11
++    add-int/lit8 p0, p0, -0x14
++
++    mul-int/lit16 p0, p0, 0x2710
++
++    return p0
++.end method
++
++.method private static parseAuthorizationList(Lio/mesalabs/unica/KeyboxCertificateHacker$Element;)Ljava/util/Map;
++    .locals 4
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "(",
++            "Lio/mesalabs/unica/KeyboxCertificateHacker$Element;",
++            ")",
++            "Ljava/util/Map<",
++            "Ljava/lang/Integer;",
++            "[B>;"
++        }
++    .end annotation
++
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    new-instance v0, Ljava/util/TreeMap;
++
++    invoke-direct {v0}, Ljava/util/TreeMap;-><init>()V
++
++    iget-object p0, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->content:[B
++
++    invoke-static {p0}, Lio/mesalabs/unica/KeyboxCertificateHacker;->parseElements([B)Ljava/util/List;
++
++    move-result-object p0
++
++    invoke-interface {p0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
++
++    move-result-object p0
++
++    :goto_f
++    invoke-interface {p0}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v1
++
++    if-eqz v1, :cond_37
++
++    invoke-interface {p0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v1
++
++    check-cast v1, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++
++    iget v2, v1, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->firstTagByte:I
++
++    and-int/lit16 v2, v2, 0xc0
++
++    const/16 v3, 0x80
++
++    if-ne v2, v3, :cond_2f
++
++    iget v2, v1, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->tagNumber:I
++
++    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v2
++
++    iget-object v1, v1, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->content:[B
++
++    invoke-interface {v0, v2, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++
++    goto :goto_f
++
++    :cond_2f
++    new-instance p0, Ljava/lang/IllegalArgumentException;
++
++    const-string v0, "Not context tag"
++
++    invoke-direct {p0, v0}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
++
++    throw p0
++
++    :cond_37
++    return-object v0
++.end method
++
++.method private static parseElements([B)Ljava/util/List;
++    .locals 2
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "([B)",
++            "Ljava/util/List<",
++            "Lio/mesalabs/unica/KeyboxCertificateHacker$Element;",
++            ">;"
++        }
++    .end annotation
++
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    new-instance v0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;
++
++    invoke-direct {v0, p0}, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;-><init>([B)V
++
++    new-instance p0, Ljava/util/ArrayList;
++
++    invoke-direct {p0}, Ljava/util/ArrayList;-><init>()V
++
++    :goto_a
++    invoke-virtual {v0}, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->hasRemaining()Z
++
++    move-result v1
++
++    if-eqz v1, :cond_18
++
++    invoke-virtual {v0}, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->readElement()Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++
++    move-result-object v1
++
++    invoke-interface {p0, v1}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    goto :goto_a
++
++    :cond_18
++    return-object p0
++.end method
++
++.method private static parseRootOfTrust([B)Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;
++    .locals 6
++
++    const/4 v0, 0x0
++
++    if-eqz p0, :cond_52
++
++    array-length v1, p0
++
++    if-nez v1, :cond_7
++
++    goto :goto_52
++
++    :cond_7
++    :try_start_7
++    new-instance v1, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;
++
++    invoke-direct {v1, p0}, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;-><init>([B)V
++
++    invoke-virtual {v1}, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->readElement()Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++
++    move-result-object p0
++
++    iget v1, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->firstTagByte:I
++
++    const/16 v2, 0x30
++
++    if-eq v1, v2, :cond_17
++
++    return-object v0
++
++    :cond_17
++    iget-object p0, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->content:[B
++
++    invoke-static {p0}, Lio/mesalabs/unica/KeyboxCertificateHacker;->parseElements([B)Ljava/util/List;
++
++    move-result-object p0
++
++    invoke-interface {p0}, Ljava/util/List;->size()I
++
++    move-result v1
++
++    const/4 v2, 0x3
++
++    if-ge v1, v2, :cond_25
++
++    return-object v0
++
++    :cond_25
++    const/4 v1, 0x0
++
++    invoke-interface {p0, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
++
++    move-result-object v3
++
++    check-cast v3, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++
++    invoke-static {v3}, Lio/mesalabs/unica/KeyboxCertificateHacker;->octetStringContent(Lio/mesalabs/unica/KeyboxCertificateHacker$Element;)[B
++
++    move-result-object v3
++
++    invoke-interface {p0}, Ljava/util/List;->size()I
++
++    move-result v4
++
++    const/4 v5, 0x4
++
++    if-lt v4, v5, :cond_42
++
++    invoke-interface {p0, v2}, Ljava/util/List;->get(I)Ljava/lang/Object;
++
++    move-result-object v2
++
++    check-cast v2, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++
++    invoke-static {v2}, Lio/mesalabs/unica/KeyboxCertificateHacker;->octetStringContent(Lio/mesalabs/unica/KeyboxCertificateHacker$Element;)[B
++
++    move-result-object v2
++
++    goto :goto_43
++
++    :cond_42
++    move-object v2, v0
++
++    :goto_43
++    new-instance v4, Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;
++
++    invoke-interface {p0}, Ljava/util/List;->size()I
++
++    move-result p0
++
++    if-lt p0, v5, :cond_4c
++
++    const/4 v1, 0x1
++
++    :cond_4c
++    invoke-direct {v4, v3, v2, v1}, Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;-><init>([B[BZ)V
++    :try_end_4f
++    .catch Ljava/lang/Exception; {:try_start_7 .. :try_end_4f} :catch_50
++
++    return-object v4
++
++    :catch_50
++    move-exception p0
++
++    return-object v0
++
++    :cond_52
++    :goto_52
++    return-object v0
++.end method
++
++.method private static patchDay()I
++    .locals 3
++
++    invoke-static {}, Lio/mesalabs/unica/PifAttestation;->securityPatch()Ljava/lang/String;
++
++    move-result-object v0
++
++    :try_start_4
++    invoke-static {v0}, Ljava/time/LocalDate;->parse(Ljava/lang/CharSequence;)Ljava/time/LocalDate;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/time/LocalDate;->getYear()I
++
++    move-result v1
++
++    mul-int/lit16 v1, v1, 0x2710
++
++    invoke-virtual {v0}, Ljava/time/LocalDate;->getMonthValue()I
++
++    move-result v2
++
++    mul-int/lit8 v2, v2, 0x64
++
++    add-int/2addr v1, v2
++
++    invoke-virtual {v0}, Ljava/time/LocalDate;->getDayOfMonth()I
++
++    move-result v0
++    :try_end_19
++    .catch Ljava/lang/Exception; {:try_start_4 .. :try_end_19} :catch_1b
++
++    add-int/2addr v1, v0
++
++    return v1
++
++    :catch_1b
++    move-exception v0
++
++    const v0, 0x1352509
++
++    return v0
++.end method
++
++.method private static putIdentity(Ljava/util/Map;I[B)V
++    .locals 1
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "(",
++            "Ljava/util/Map<",
++            "Ljava/lang/Integer;",
++            "[B>;I[B)V"
++        }
++    .end annotation
++
++    if-eqz p2, :cond_11
++
++    array-length v0, p2
++
++    if-lez v0, :cond_11
++
++    invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object p1
++
++    const/4 v0, 0x4
++
++    invoke-static {v0, p2}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++
++    move-result-object p2
++
++    invoke-interface {p0, p1, p2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++
++    :cond_11
++    return-void
++.end method
++
++.method private static rootOfTrustDer([B[BZ)[B
++    .locals 3
++
++    new-instance v0, Ljava/util/ArrayList;
++
++    const/4 v1, 0x4
++
++    invoke-direct {v0, v1}, Ljava/util/ArrayList;-><init>(I)V
++
++    invoke-static {v1, p0}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++
++    move-result-object p0
++
++    invoke-interface {v0, p0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    const/4 p0, 0x3
++
++    new-array v2, p0, [B
++
++    fill-array-data v2, :array_34
++
++    invoke-interface {v0, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    new-array p0, p0, [B
++
++    fill-array-data p0, :array_3a
++
++    invoke-interface {v0, p0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    if-eqz p2, :cond_29
++
++    if-eqz p1, :cond_29
++
++    invoke-static {v1, p1}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++
++    move-result-object p0
++
++    invoke-interface {v0, p0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    :cond_29
++    const/16 p0, 0x30
++
++    invoke-static {v0}, Lio/mesalabs/unica/PifAttestation;->join(Ljava/util/Collection;)[B
++
++    move-result-object p1
++
++    invoke-static {p0, p1}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++
++    move-result-object p0
++
++    return-object p0
++
++    :array_34
++    .array-data 1
++        0x1t
++        0x1t
++        -0x1t
++    .end array-data
++
++    :array_3a
++    .array-data 1
++        0xat
++        0x1t
++        0x0t
++    .end array-data
++.end method
++
++.method private static unwrapOctetString([B)[B
++    .locals 2
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    new-instance v0, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;
++
++    invoke-direct {v0, p0}, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;-><init>([B)V
++
++    invoke-virtual {v0}, Lio/mesalabs/unica/KeyboxCertificateHacker$Cursor;->readElement()Lio/mesalabs/unica/KeyboxCertificateHacker$Element;
++
++    move-result-object p0
++
++    iget v0, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->firstTagByte:I
++
++    const/4 v1, 0x4
++
++    if-ne v0, v1, :cond_11
++
++    iget-object p0, p0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->content:[B
++
++    goto :goto_12
++
++    :cond_11
++    const/4 p0, 0x0
++
++    :goto_12
++    return-object p0
++.end method
 diff --git a/smali_classes6/io/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial.smali b/smali_classes6/io/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial.smali
 new file mode 100644
 index 00000000..11111111
@@ -1266,7 +3064,7 @@ new file mode 100644
 index 00000000..11111111
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/KeyboxImitationHooks.smali
-@@ -0,0 +1,1610 @@
+@@ -0,0 +1,1939 @@
 +.class public final Lio/mesalabs/unica/KeyboxImitationHooks;
 +.super Ljava/lang/Object;
 +.source "KeyboxImitationHooks.java"
@@ -1281,6 +3079,16 @@ index 00000000..11111111
 +
 +
 +# static fields
++.field private static final IN_CHAIN_HACK:Ljava/lang/ThreadLocal;
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "Ljava/lang/ThreadLocal<",
++            "Ljava/lang/Boolean;",
++            ">;"
++        }
++    .end annotation
++.end field
++
 +.field private static final IN_HOOK:Ljava/lang/ThreadLocal;
 +    .annotation system Ldalvik/annotation/Signature;
 +        value = {
@@ -1303,6 +3111,12 @@ index 00000000..11111111
 +    invoke-direct {v0}, Ljava/lang/ThreadLocal;-><init>()V
 +
 +    sput-object v0, Lio/mesalabs/unica/KeyboxImitationHooks;->IN_HOOK:Ljava/lang/ThreadLocal;
++
++    new-instance v0, Ljava/lang/ThreadLocal;
++
++    invoke-direct {v0}, Ljava/lang/ThreadLocal;-><init>()V
++
++    sput-object v0, Lio/mesalabs/unica/KeyboxImitationHooks;->IN_CHAIN_HACK:Ljava/lang/ThreadLocal;
 +
 +    return-void
 +.end method
@@ -1703,6 +3517,319 @@ index 00000000..11111111
 +    check-cast v0, Landroid/system/keystore2/KeyMetadata;
 +
 +    return-object v0
++.end method
++
++.method public static hackCertificateChain([Ljava/security/cert/Certificate;)[Ljava/security/cert/Certificate;
++    .locals 8
++
++    const-string v0, "KeyboxImitationHooks"
++
++    if-eqz p0, :cond_103
++
++    array-length v1, p0
++
++    if-eqz v1, :cond_103
++
++    const/4 v1, 0x0
++
++    aget-object v2, p0, v1
++
++    instance-of v2, v2, Ljava/security/cert/X509Certificate;
++
++    if-nez v2, :cond_10
++
++    goto/16 :goto_103
++
++    :cond_10
++    sget-object v2, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
++
++    sget-object v3, Lio/mesalabs/unica/KeyboxImitationHooks;->IN_CHAIN_HACK:Ljava/lang/ThreadLocal;
++
++    invoke-virtual {v3}, Ljava/lang/ThreadLocal;->get()Ljava/lang/Object;
++
++    move-result-object v3
++
++    invoke-virtual {v2, v3}, Ljava/lang/Boolean;->equals(Ljava/lang/Object;)Z
++
++    move-result v2
++
++    if-eqz v2, :cond_1f
++
++    return-object p0
++
++    :cond_1f
++    invoke-static {}, Lio/mesalabs/unica/KeyboxImitationHooks;->isCurrentProcessScoped()Z
++
++    move-result v2
++
++    if-nez v2, :cond_26
++
++    return-object p0
++
++    :cond_26
++    invoke-static {}, Lio/mesalabs/unica/KeyProviderManager;->isKeyboxAvailable()Z
++
++    move-result v2
++
++    if-nez v2, :cond_2d
++
++    return-object p0
++
++    :cond_2d
++    sget-object v2, Lio/mesalabs/unica/KeyboxImitationHooks;->IN_CHAIN_HACK:Ljava/lang/ThreadLocal;
++
++    sget-object v3, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
++
++    invoke-virtual {v2, v3}, Ljava/lang/ThreadLocal;->set(Ljava/lang/Object;)V
++
++    :try_start_34
++    aget-object v2, p0, v1
++
++    check-cast v2, Ljava/security/cert/X509Certificate;
++
++    const-string v3, "1.3.6.1.4.1.11129.2.1.17"
++
++    invoke-virtual {v2, v3}, Ljava/security/cert/X509Certificate;->getExtensionValue(Ljava/lang/String;)[B
++
++    move-result-object v3
++    :try_end_3e
++    .catch Ljava/lang/Exception; {:try_start_34 .. :try_end_3e} :catch_da
++    .catchall {:try_start_34 .. :try_end_3e} :catchall_fc
++
++    if-nez v3, :cond_47
++
++    nop
++
++    sget-object v0, Lio/mesalabs/unica/KeyboxImitationHooks;->IN_CHAIN_HACK:Ljava/lang/ThreadLocal;
++
++    invoke-virtual {v0}, Ljava/lang/ThreadLocal;->remove()V
++
++    return-object p0
++
++    :cond_47
++    :try_start_47
++    invoke-virtual {v2}, Ljava/security/cert/X509Certificate;->getPublicKey()Ljava/security/PublicKey;
++
++    move-result-object v3
++
++    invoke-interface {v3}, Ljava/security/PublicKey;->getAlgorithm()Ljava/lang/String;
++
++    move-result-object v3
++
++    const-string v4, "EC"
++
++    invoke-virtual {v4, v3}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
++
++    move-result v4
++
++    const/4 v5, 0x1
++
++    if-eqz v4, :cond_5a
++
++    const/4 v3, 0x3
++
++    goto :goto_63
++
++    :cond_5a
++    const-string v4, "RSA"
++
++    invoke-virtual {v4, v3}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
++
++    move-result v3
++
++    if-eqz v3, :cond_d3
++
++    move v3, v5
++
++    :goto_63
++    invoke-static {v3}, Lio/mesalabs/unica/KeyboxImitationHooks;->loadIssuer(I)Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;
++
++    move-result-object v3
++
++    iget-object v4, v3, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
++
++    invoke-interface {v4, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
++
++    move-result-object v4
++
++    check-cast v4, Ljava/security/cert/X509Certificate;
++    :try_end_6f
++    .catch Ljava/lang/Exception; {:try_start_47 .. :try_end_6f} :catch_da
++    .catchall {:try_start_47 .. :try_end_6f} :catchall_fc
++
++    :try_start_6f
++    invoke-virtual {v2}, Ljava/security/cert/X509Certificate;->getIssuerX500Principal()Ljavax/security/auth/x500/X500Principal;
++
++    move-result-object v6
++
++    invoke-virtual {v4}, Ljava/security/cert/X509Certificate;->getSubjectX500Principal()Ljavax/security/auth/x500/X500Principal;
++
++    move-result-object v7
++
++    invoke-virtual {v6, v7}, Ljavax/security/auth/x500/X500Principal;->equals(Ljava/lang/Object;)Z
++
++    move-result v6
++
++    if-eqz v6, :cond_8b
++
++    invoke-virtual {v4}, Ljava/security/cert/X509Certificate;->getPublicKey()Ljava/security/PublicKey;
++
++    move-result-object v6
++
++    invoke-virtual {v2, v6}, Ljava/security/cert/X509Certificate;->verify(Ljava/security/PublicKey;)V
++    :try_end_84
++    .catch Ljava/lang/Exception; {:try_start_6f .. :try_end_84} :catch_8c
++    .catchall {:try_start_6f .. :try_end_84} :catchall_fc
++
++    nop
++
++    sget-object v0, Lio/mesalabs/unica/KeyboxImitationHooks;->IN_CHAIN_HACK:Ljava/lang/ThreadLocal;
++
++    invoke-virtual {v0}, Ljava/lang/ThreadLocal;->remove()V
++
++    return-object p0
++
++    :cond_8b
++    goto :goto_8d
++
++    :catch_8c
++    move-exception v6
++
++    :goto_8d
++    :try_start_8d
++    iget-object v6, v3, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->privateKey:Ljava/security/PrivateKey;
++
++    invoke-static {v2, v4, v6}, Lio/mesalabs/unica/KeyboxCertificateHacker;->hackLeaf(Ljava/security/cert/X509Certificate;Ljava/security/cert/X509Certificate;Ljava/security/PrivateKey;)[B
++
++    move-result-object v2
++    :try_end_93
++    .catch Ljava/lang/Exception; {:try_start_8d .. :try_end_93} :catch_da
++    .catchall {:try_start_8d .. :try_end_93} :catchall_fc
++
++    if-nez v2, :cond_9b
++
++    sget-object v0, Lio/mesalabs/unica/KeyboxImitationHooks;->IN_CHAIN_HACK:Ljava/lang/ThreadLocal;
++
++    invoke-virtual {v0}, Ljava/lang/ThreadLocal;->remove()V
++
++    return-object p0
++
++    :cond_9b
++    :try_start_9b
++    const-string v4, "X.509"
++
++    invoke-static {v4}, Ljava/security/cert/CertificateFactory;->getInstance(Ljava/lang/String;)Ljava/security/cert/CertificateFactory;
++
++    move-result-object v4
++
++    new-instance v6, Ljava/io/ByteArrayInputStream;
++
++    invoke-direct {v6, v2}, Ljava/io/ByteArrayInputStream;-><init>([B)V
++
++    invoke-virtual {v4, v6}, Ljava/security/cert/CertificateFactory;->generateCertificate(Ljava/io/InputStream;)Ljava/security/cert/Certificate;
++
++    move-result-object v2
++
++    check-cast v2, Ljava/security/cert/X509Certificate;
++
++    new-instance v4, Ljava/util/ArrayList;
++
++    iget-object v6, v3, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
++
++    invoke-interface {v6}, Ljava/util/List;->size()I
++
++    move-result v6
++
++    add-int/2addr v6, v5
++
++    invoke-direct {v4, v6}, Ljava/util/ArrayList;-><init>(I)V
++
++    invoke-interface {v4, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    iget-object v2, v3, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
++
++    invoke-interface {v4, v2}, Ljava/util/List;->addAll(Ljava/util/Collection;)Z
++
++    const-string v2, "Hacked existing attestation chain with keybox certificate"
++
++    invoke-static {v0, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    new-array v1, v1, [Ljava/security/cert/Certificate;
++
++    invoke-interface {v4, v1}, Ljava/util/List;->toArray([Ljava/lang/Object;)[Ljava/lang/Object;
++
++    move-result-object v1
++
++    check-cast v1, [Ljava/security/cert/Certificate;
++    :try_end_cd
++    .catch Ljava/lang/Exception; {:try_start_9b .. :try_end_cd} :catch_da
++    .catchall {:try_start_9b .. :try_end_cd} :catchall_fc
++
++    sget-object p0, Lio/mesalabs/unica/KeyboxImitationHooks;->IN_CHAIN_HACK:Ljava/lang/ThreadLocal;
++
++    invoke-virtual {p0}, Ljava/lang/ThreadLocal;->remove()V
++
++    return-object v1
++
++    :cond_d3
++    nop
++
++    sget-object v0, Lio/mesalabs/unica/KeyboxImitationHooks;->IN_CHAIN_HACK:Ljava/lang/ThreadLocal;
++
++    invoke-virtual {v0}, Ljava/lang/ThreadLocal;->remove()V
++
++    return-object p0
++
++    :catch_da
++    move-exception v1
++
++    :try_start_db
++    invoke-static {v1}, Lio/mesalabs/unica/KeyboxImitationHooks;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
++
++    move-result-object v1
++
++    new-instance v2, Ljava/lang/StringBuilder;
++
++    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v3, "Hardware certificate chain hack failed: "
++
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-static {v0, v1}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
++    :try_end_f5
++    .catchall {:try_start_db .. :try_end_f5} :catchall_fc
++
++    nop
++
++    sget-object v0, Lio/mesalabs/unica/KeyboxImitationHooks;->IN_CHAIN_HACK:Ljava/lang/ThreadLocal;
++
++    invoke-virtual {v0}, Ljava/lang/ThreadLocal;->remove()V
++
++    return-object p0
++
++    :catchall_fc
++    move-exception p0
++
++    sget-object v0, Lio/mesalabs/unica/KeyboxImitationHooks;->IN_CHAIN_HACK:Ljava/lang/ThreadLocal;
++
++    invoke-virtual {v0}, Ljava/lang/ThreadLocal;->remove()V
++
++    throw p0
++
++    :cond_103
++    :goto_103
++    return-object p0
 +.end method
 +
 +.method static isAttestationOnlyTag(I)Z
@@ -3968,7 +6095,7 @@ new file mode 100644
 index 00000000..11111111
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/PifAttestation.smali
-@@ -0,0 +1,2905 @@
+@@ -0,0 +1,3069 @@
 +.class public final Lio/mesalabs/unica/PifAttestation;
 +.super Ljava/lang/Object;
 +.source "PifAttestation.java"
@@ -3984,6 +6111,8 @@ index 00000000..11111111
 +
 +# static fields
 +.field static final ATTESTATION_OID:Ljava/lang/String; = "1.3.6.1.4.1.11129.2.1.17"
++
++.field private static final DEFAULT_PROFILE_FINGERPRINT:Ljava/lang/String; = "google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys"
 +
 +.field private static final EMPTY_SHA256:[B
 +
@@ -5317,6 +7446,103 @@ index 00000000..11111111
 +    .end array-data
 +.end method
 +
++.method private static buildIdentity()[[B
++    .locals 8
++
++    const-string v0, "Build field unavailable"
++
++    const-string v1, "MANUFACTURER"
++
++    const-string v2, "MODEL"
++
++    const-string v3, "BRAND"
++
++    const-string v4, "DEVICE"
++
++    const-string v5, "PRODUCT"
++
++    filled-new-array {v3, v4, v5, v1, v2}, [Ljava/lang/String;
++
++    move-result-object v1
++
++    const/4 v2, 0x5
++
++    new-array v3, v2, [[B
++
++    :try_start_13
++    const-string v4, "android.os.Build"
++
++    invoke-static {v4}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++
++    move-result-object v4
++
++    const/4 v5, 0x0
++
++    :goto_1a
++    if-ge v5, v2, :cond_47
++
++    aget-object v6, v1, v5
++
++    invoke-virtual {v4, v6}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++
++    move-result-object v6
++
++    const/4 v7, 0x0
++
++    invoke-virtual {v6, v7}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v6
++
++    instance-of v7, v6, Ljava/lang/String;
++
++    if-eqz v7, :cond_41
++
++    move-object v7, v6
++
++    check-cast v7, Ljava/lang/String;
++
++    invoke-virtual {v7}, Ljava/lang/String;->isEmpty()Z
++
++    move-result v7
++
++    if-nez v7, :cond_41
++
++    check-cast v6, Ljava/lang/String;
++
++    sget-object v7, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
++
++    invoke-virtual {v6, v7}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
++
++    move-result-object v6
++
++    aput-object v6, v3, v5
++
++    add-int/lit8 v5, v5, 0x1
++
++    goto :goto_1a
++
++    :cond_41
++    new-instance v1, Ljava/lang/IllegalStateException;
++
++    invoke-direct {v1, v0}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
++
++    throw v1
++    :try_end_47
++    .catch Ljava/lang/ReflectiveOperationException; {:try_start_13 .. :try_end_47} :catch_48
++
++    :cond_47
++    return-object v3
++
++    :catch_48
++    move-exception v1
++
++    new-instance v1, Ljava/lang/IllegalStateException;
++
++    invoke-direct {v1, v0}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
++
++    throw v1
++.end method
++
 +.method static context(I[B)[B
 +    .locals 6
 +
@@ -5751,7 +7977,13 @@ index 00000000..11111111
 +.end method
 +
 +.method static firstApiLevel()I
-+    .locals 1
++    .locals 2
++
++    invoke-static {}, Lio/mesalabs/unica/PifAttestation;->isPifSpoofPackage()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_13
 +
 +    const-string v0, "persist.sys.pif.first_api_level"
 +
@@ -5763,11 +7995,61 @@ index 00000000..11111111
 +
 +    move-result v0
 +
-+    if-lez v0, :cond_d
++    if-lez v0, :cond_13
 +
 +    return v0
 +
-+    :cond_d
++    :cond_13
++    :try_start_13
++    const-string v0, "android.os.Build$VERSION"
++
++    invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++
++    move-result-object v0
++
++    const-string v1, "DEVICE_INITIAL_SDK_INT"
++
++    invoke-virtual {v0, v1}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++
++    move-result-object v0
++
++    const/4 v1, 0x0
++
++    invoke-virtual {v0, v1}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    instance-of v1, v0, Ljava/lang/Integer;
++
++    if-eqz v1, :cond_39
++
++    move-object v1, v0
++
++    check-cast v1, Ljava/lang/Integer;
++
++    invoke-virtual {v1}, Ljava/lang/Integer;->intValue()I
++
++    move-result v1
++
++    if-lez v1, :cond_39
++
++    check-cast v0, Ljava/lang/Integer;
++
++    invoke-virtual {v0}, Ljava/lang/Integer;->intValue()I
++
++    move-result v0
++    :try_end_37
++    .catch Ljava/lang/ReflectiveOperationException; {:try_start_13 .. :try_end_37} :catch_38
++    .catch Ljava/lang/RuntimeException; {:try_start_13 .. :try_end_37} :catch_38
++
++    return v0
++
++    :catch_38
++    move-exception v0
++
++    :cond_39
++    nop
++
 +    const-string v0, "ro.product.first_api_level"
 +
 +    invoke-static {v0}, Lio/mesalabs/unica/PifAttestation;->readProp(Ljava/lang/String;)Ljava/lang/String;
@@ -6043,6 +8325,46 @@ index 00000000..11111111
 +    goto :goto_7
 +
 +    :cond_11
++    return v0
++.end method
++
++.method private static isPifSpoofPackage()Z
++    .locals 3
++
++    const/4 v0, 0x0
++
++    :try_start_1
++    invoke-static {}, Landroid/app/ActivityThread;->currentPackageName()Ljava/lang/String;
++
++    move-result-object v1
++
++    const-string v2, "com.google.android.gms"
++
++    invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v2
++
++    if-nez v2, :cond_15
++
++    const-string v2, "com.android.vending"
++
++    invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v1
++    :try_end_13
++    .catchall {:try_start_1 .. :try_end_13} :catchall_17
++
++    if-eqz v1, :cond_16
++
++    :cond_15
++    const/4 v0, 0x1
++
++    :cond_16
++    return v0
++
++    :catchall_17
++    move-exception v1
++
 +    return v0
 +.end method
 +
@@ -6511,26 +8833,32 @@ index 00000000..11111111
 +.method static securityPatch()Ljava/lang/String;
 +    .locals 2
 +
++    invoke-static {}, Lio/mesalabs/unica/PifAttestation;->isPifSpoofPackage()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_13
++
 +    const-string v0, "persist.sys.pif.security_patch"
 +
 +    invoke-static {v0}, Lio/mesalabs/unica/PifAttestation;->readProp(Ljava/lang/String;)Ljava/lang/String;
 +
 +    move-result-object v0
 +
-+    if-eqz v0, :cond_d
++    if-eqz v0, :cond_13
 +
-+    :try_start_8
++    :try_start_e
 +    invoke-static {v0}, Ljava/time/LocalDate;->parse(Ljava/lang/CharSequence;)Ljava/time/LocalDate;
-+    :try_end_b
-+    .catch Ljava/lang/RuntimeException; {:try_start_8 .. :try_end_b} :catch_c
++    :try_end_11
++    .catch Ljava/lang/RuntimeException; {:try_start_e .. :try_end_11} :catch_12
 +
 +    return-object v0
 +
-+    :catch_c
++    :catch_12
 +    move-exception v0
 +
-+    :cond_d
-+    :try_start_d
++    :cond_13
++    :try_start_13
 +    const-string v0, "android.os.Build$VERSION"
 +
 +    invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
@@ -6551,7 +8879,7 @@ index 00000000..11111111
 +
 +    instance-of v1, v0, Ljava/lang/String;
 +
-+    if-eqz v1, :cond_2c
++    if-eqz v1, :cond_32
 +
 +    move-object v1, v0
 +
@@ -6560,16 +8888,16 @@ index 00000000..11111111
 +    invoke-static {v1}, Ljava/time/LocalDate;->parse(Ljava/lang/CharSequence;)Ljava/time/LocalDate;
 +
 +    check-cast v0, Ljava/lang/String;
-+    :try_end_2a
-+    .catch Ljava/lang/ReflectiveOperationException; {:try_start_d .. :try_end_2a} :catch_2b
-+    .catch Ljava/lang/RuntimeException; {:try_start_d .. :try_end_2a} :catch_2b
++    :try_end_30
++    .catch Ljava/lang/ReflectiveOperationException; {:try_start_13 .. :try_end_30} :catch_31
++    .catch Ljava/lang/RuntimeException; {:try_start_13 .. :try_end_30} :catch_31
 +
 +    return-object v0
 +
-+    :catch_2b
++    :catch_31
 +    move-exception v0
 +
-+    :cond_2c
++    :cond_32
 +    nop
 +
 +    const-string v0, "2026-01-05"
@@ -6638,241 +8966,204 @@ index 00000000..11111111
 +.end method
 +
 +.method static spoofedIdentity()[[B
-+    .locals 9
++    .locals 8
 +
-+    const-string v0, "Build field unavailable"
++    invoke-static {}, Lio/mesalabs/unica/PifAttestation;->isPifSpoofPackage()Z
 +
-+    const-string v1, "persist.sys.pif.brand"
++    move-result v0
++
++    if-nez v0, :cond_b
++
++    invoke-static {}, Lio/mesalabs/unica/PifAttestation;->buildIdentity()[[B
++
++    move-result-object v0
++
++    return-object v0
++
++    :cond_b
++    const-string v0, "persist.sys.pif.brand"
++
++    invoke-static {v0}, Lio/mesalabs/unica/PifAttestation;->readProp(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v0
++
++    const-string v1, "persist.sys.pif.device"
 +
 +    invoke-static {v1}, Lio/mesalabs/unica/PifAttestation;->readProp(Ljava/lang/String;)Ljava/lang/String;
 +
 +    move-result-object v1
 +
-+    const-string v2, "persist.sys.pif.device"
++    const-string v2, "persist.sys.pif.product"
 +
 +    invoke-static {v2}, Lio/mesalabs/unica/PifAttestation;->readProp(Ljava/lang/String;)Ljava/lang/String;
 +
 +    move-result-object v2
 +
-+    const-string v3, "persist.sys.pif.product"
++    const-string v3, "persist.sys.pif.manufacturer"
 +
 +    invoke-static {v3}, Lio/mesalabs/unica/PifAttestation;->readProp(Ljava/lang/String;)Ljava/lang/String;
 +
 +    move-result-object v3
 +
-+    const-string v4, "persist.sys.pif.manufacturer"
++    const-string v4, "persist.sys.pif.model"
 +
 +    invoke-static {v4}, Lio/mesalabs/unica/PifAttestation;->readProp(Ljava/lang/String;)Ljava/lang/String;
 +
 +    move-result-object v4
 +
-+    const-string v5, "persist.sys.pif.model"
++    const-string v5, "persist.sys.pif.fingerprint"
 +
 +    invoke-static {v5}, Lio/mesalabs/unica/PifAttestation;->readProp(Ljava/lang/String;)Ljava/lang/String;
 +
 +    move-result-object v5
 +
-+    const-string v6, "persist.sys.pif.fingerprint"
++    if-nez v5, :cond_4b
 +
-+    invoke-static {v6}, Lio/mesalabs/unica/PifAttestation;->readProp(Ljava/lang/String;)Ljava/lang/String;
++    if-nez v0, :cond_4b
 +
-+    move-result-object v6
++    if-nez v1, :cond_4b
 +
-+    const/4 v7, 0x1
++    if-nez v2, :cond_4b
 +
-+    if-eqz v6, :cond_49
++    if-nez v3, :cond_4b
 +
-+    sget-object v8, Lio/mesalabs/unica/PifAttestation;->FINGERPRINT_PATTERN:Ljava/util/regex/Pattern;
-+
-+    invoke-virtual {v8, v6}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
-+
-+    move-result-object v6
-+
-+    invoke-virtual {v6}, Ljava/util/regex/Matcher;->matches()Z
-+
-+    move-result v8
-+
-+    if-eqz v8, :cond_49
-+
-+    if-nez v1, :cond_3b
-+
-+    invoke-virtual {v6, v7}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
-+
-+    move-result-object v1
-+
-+    :cond_3b
-+    if-nez v3, :cond_42
-+
-+    const/4 v3, 0x2
-+
-+    invoke-virtual {v6, v3}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
-+
-+    move-result-object v3
-+
-+    :cond_42
-+    if-nez v2, :cond_49
-+
-+    const/4 v2, 0x3
-+
-+    invoke-virtual {v6, v2}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
-+
-+    move-result-object v2
-+
-+    :cond_49
-+    filled-new-array {v1, v2, v3, v4, v5}, [Ljava/lang/String;
-+
-+    move-result-object v1
++    if-nez v4, :cond_4b
 +
 +    nop
 +
-+    const/4 v2, 0x0
-+
-+    move v3, v2
-+
-+    :goto_50
-+    const/4 v4, 0x5
-+
-+    if-ge v3, v4, :cond_63
-+
-+    aget-object v5, v1, v3
-+
-+    if-eqz v5, :cond_61
-+
-+    invoke-virtual {v5}, Ljava/lang/String;->isEmpty()Z
-+
-+    move-result v5
-+
-+    if-eqz v5, :cond_5e
-+
-+    goto :goto_61
-+
-+    :cond_5e
-+    add-int/lit8 v3, v3, 0x1
-+
-+    goto :goto_50
-+
-+    :cond_61
-+    :goto_61
 +    nop
-+
-+    move v7, v2
-+
-+    :cond_63
-+    if-eqz v7, :cond_78
-+
-+    new-array v0, v4, [[B
 +
 +    nop
 +
-+    :goto_68
-+    if-ge v2, v4, :cond_77
++    nop
 +
-+    aget-object v3, v1, v2
++    nop
 +
-+    sget-object v5, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
++    const-string v1, "bluejay"
 +
-+    invoke-virtual {v3, v5}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
++    const-string v5, "google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys"
 +
-+    move-result-object v3
++    const-string v0, "google"
 +
-+    aput-object v3, v0, v2
++    const-string v3, "Google"
 +
-+    add-int/lit8 v2, v2, 0x1
++    const-string v4, "Pixel 6a"
 +
-+    goto :goto_68
++    move-object v2, v1
 +
-+    :cond_77
-+    return-object v0
++    :cond_4b
++    const/4 v6, 0x1
 +
-+    :cond_78
-+    const-string v1, "MANUFACTURER"
++    if-eqz v5, :cond_6e
 +
-+    const-string v3, "MODEL"
++    sget-object v7, Lio/mesalabs/unica/PifAttestation;->FINGERPRINT_PATTERN:Ljava/util/regex/Pattern;
 +
-+    const-string v5, "BRAND"
-+
-+    const-string v6, "DEVICE"
-+
-+    const-string v7, "PRODUCT"
-+
-+    filled-new-array {v5, v6, v7, v1, v3}, [Ljava/lang/String;
-+
-+    move-result-object v1
-+
-+    new-array v3, v4, [[B
-+
-+    :try_start_88
-+    const-string v5, "android.os.Build"
-+
-+    invoke-static {v5}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++    invoke-virtual {v7, v5}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
 +
 +    move-result-object v5
 +
-+    nop
-+
-+    :goto_8f
-+    if-ge v2, v4, :cond_bc
-+
-+    aget-object v6, v1, v2
-+
-+    invoke-virtual {v5, v6}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
-+
-+    move-result-object v6
-+
-+    const/4 v7, 0x0
-+
-+    invoke-virtual {v6, v7}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
-+
-+    move-result-object v6
-+
-+    instance-of v7, v6, Ljava/lang/String;
-+
-+    if-eqz v7, :cond_b6
-+
-+    move-object v7, v6
-+
-+    check-cast v7, Ljava/lang/String;
-+
-+    invoke-virtual {v7}, Ljava/lang/String;->isEmpty()Z
++    invoke-virtual {v5}, Ljava/util/regex/Matcher;->matches()Z
 +
 +    move-result v7
 +
-+    if-nez v7, :cond_b6
++    if-eqz v7, :cond_6e
 +
-+    check-cast v6, Ljava/lang/String;
++    if-nez v0, :cond_60
 +
-+    sget-object v7, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
++    invoke-virtual {v5, v6}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
 +
-+    invoke-virtual {v6, v7}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
++    move-result-object v0
 +
-+    move-result-object v6
++    :cond_60
++    if-nez v2, :cond_67
 +
-+    aput-object v6, v3, v2
++    const/4 v2, 0x2
 +
++    invoke-virtual {v5, v2}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
++
++    move-result-object v2
++
++    :cond_67
++    if-nez v1, :cond_6e
++
++    const/4 v1, 0x3
++
++    invoke-virtual {v5, v1}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
++
++    move-result-object v1
++
++    :cond_6e
++    filled-new-array {v0, v1, v2, v3, v4}, [Ljava/lang/String;
++
++    move-result-object v0
++
++    nop
++
++    const/4 v1, 0x0
++
++    move v2, v1
++
++    :goto_75
++    const/4 v3, 0x5
++
++    if-ge v2, v3, :cond_88
++
++    aget-object v4, v0, v2
++
++    if-eqz v4, :cond_86
++
++    invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
++
++    move-result v4
++
++    if-eqz v4, :cond_83
++
++    goto :goto_86
++
++    :cond_83
 +    add-int/lit8 v2, v2, 0x1
 +
-+    goto :goto_8f
++    goto :goto_75
 +
-+    :cond_b6
-+    new-instance v1, Ljava/lang/IllegalStateException;
++    :cond_86
++    :goto_86
++    nop
 +
-+    invoke-direct {v1, v0}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
++    move v6, v1
 +
-+    throw v1
-+    :try_end_bc
-+    .catch Ljava/lang/ReflectiveOperationException; {:try_start_88 .. :try_end_bc} :catch_bd
++    :cond_88
++    if-eqz v6, :cond_9d
 +
-+    :cond_bc
-+    return-object v3
++    new-array v2, v3, [[B
 +
-+    :catch_bd
-+    move-exception v1
++    nop
 +
-+    new-instance v1, Ljava/lang/IllegalStateException;
++    :goto_8d
++    if-ge v1, v3, :cond_9c
 +
-+    invoke-direct {v1, v0}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
++    aget-object v4, v0, v1
 +
-+    throw v1
++    sget-object v5, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
++
++    invoke-virtual {v4, v5}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
++
++    move-result-object v4
++
++    aput-object v4, v2, v1
++
++    add-int/lit8 v1, v1, 0x1
++
++    goto :goto_8d
++
++    :cond_9c
++    return-object v2
++
++    :cond_9d
++    invoke-static {}, Lio/mesalabs/unica/PifAttestation;->buildIdentity()[[B
++
++    move-result-object v0
++
++    return-object v0
 +.end method
 diff --git a/smali_classes6/io/mesalabs/unica/PifCertificatePolicy.smali b/smali_classes6/io/mesalabs/unica/PifCertificatePolicy.smali
 new file mode 100644

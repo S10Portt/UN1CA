@@ -1,5 +1,19 @@
 APPLY_PATCH "system" "system/framework/framework.jar" \
     "$MODPATH/framework.jar/0001-Introduce-PlayIntegrityHooks.patch"
+# Route existing certificate-chain / certificate lookups through the optional
+# keybox chain hacker so keys created before keybox activation are covered.
+SMALI_PATCH "system" "system/framework/framework.jar" \
+    "smali_classes2/android/security/keystore2/AndroidKeyStoreSpi.smali" "replace" \
+    'engineGetCertificateChain(Ljava/lang/String;)[Ljava/security/cert/Certificate;' \
+    'return-object v1' \
+    '    invoke-static {v1}, Lio/mesalabs/unica/PlayIntegrityHooks;->onCertificateChain([Ljava/security/cert/Certificate;)[Ljava/security/cert/Certificate;\n\n    move-result-object v1\n\n    return-object v1' \
+    > /dev/null
+SMALI_PATCH "system" "system/framework/framework.jar" \
+    "smali_classes2/android/security/keystore2/AndroidKeyStoreSpi.smali" "replace" \
+    'engineGetCertificate(Ljava/lang/String;)Ljava/security/cert/Certificate;' \
+    'return-object p0' \
+    '    invoke-static {p0}, Lio/mesalabs/unica/PlayIntegrityHooks;->onCertificate(Ljava/security/cert/Certificate;)Ljava/security/cert/Certificate;\n\n    move-result-object p0\n\n    return-object p0' \
+    > /dev/null
 SMALI_PATCH "system" "system/framework/framework.jar" \
     "smali/android/app/Instrumentation.smali" "replace" \
     'newApplication(Ljava/lang/Class;Landroid/content/Context;)Landroid/app/Application;' \

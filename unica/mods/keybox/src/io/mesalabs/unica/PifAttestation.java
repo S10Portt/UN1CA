@@ -3,6 +3,7 @@
  */
 package io.mesalabs.unica;
 
+import android.app.ActivityThread;
 import android.os.SemSystemProperties;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -31,6 +32,8 @@ public final class PifAttestation {
     private static final int MAX_CHALLENGE_SIZE = 128;
     private static final int MODULE_HASH_TAG = 724;
     private static final String SENTINEL = "null";
+    private static final String DEFAULT_PROFILE_FINGERPRINT =
+            "google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys";
     private static final byte[] EMPTY_SHA256 = new byte[]{
             (byte) 0xe3, (byte) 0xb0, (byte) 0xc4, 0x42, (byte) 0x98, (byte) 0xfc, 0x1c, 0x14,
             (byte) 0x9a, (byte) 0xfb, (byte) 0xf4, (byte) 0xc8, (byte) 0x99, 0x6f, (byte) 0xb9, 0x24,
@@ -361,13 +364,33 @@ public final class PifAttestation {
      * Configured PIF profile properties take priority so Play Store attests the
      * spoofed Pixel identity without modifying Play Store's Build fields.
      */
+    private static boolean isPifSpoofPackage() {
+        try {
+            String packageName = ActivityThread.currentPackageName();
+            return "com.google.android.gms".equals(packageName)
+                    || "com.android.vending".equals(packageName);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     static byte[][] spoofedIdentity() {
+        if (!isPifSpoofPackage()) return buildIdentity();
         String brand = readProp("persist.sys.pif.brand");
         String device = readProp("persist.sys.pif.device");
         String product = readProp("persist.sys.pif.product");
         String manufacturer = readProp("persist.sys.pif.manufacturer");
         String model = readProp("persist.sys.pif.model");
         String fp = readProp("persist.sys.pif.fingerprint");
+        if (fp == null && brand == null && device == null && product == null
+                && manufacturer == null && model == null) {
+            fp = DEFAULT_PROFILE_FINGERPRINT;
+            brand = "google";
+            product = "bluejay";
+            device = "bluejay";
+            manufacturer = "Google";
+            model = "Pixel 6a";
+        }
         if (fp != null) {
             Matcher m = FINGERPRINT_PATTERN.matcher(fp);
             if (m.matches()) {
@@ -389,6 +412,10 @@ public final class PifAttestation {
             for (int i = 0; i < 5; i++) result[i] = profile[i].getBytes(StandardCharsets.UTF_8);
             return result;
         }
+        return buildIdentity();
+    }
+
+    private static byte[][] buildIdentity() {
         String[] names = {"BRAND", "DEVICE", "PRODUCT", "MANUFACTURER", "MODEL"};
         byte[][] fallback = new byte[5][];
         try {
@@ -407,18 +434,27 @@ public final class PifAttestation {
     }
 
     static int firstApiLevel() {
-        int level = parsePositiveInt(readProp("persist.sys.pif.first_api_level"));
-        if (level > 0) return level;
+        if (isPifSpoofPackage()) {
+            int level = parsePositiveInt(readProp("persist.sys.pif.first_api_level"));
+            if (level > 0) return level;
+        }
+        try {
+            Object value = Class.forName("android.os.Build$VERSION")
+                    .getField("DEVICE_INITIAL_SDK_INT").get(null);
+            if (value instanceof Integer && (Integer) value > 0) return (Integer) value;
+        } catch (ReflectiveOperationException | RuntimeException ignored) { }
         return parsePositiveInt(readProp("ro.product.first_api_level"));
     }
 
     static String securityPatch() {
-        String configured = readProp("persist.sys.pif.security_patch");
-        if (configured != null) {
-            try {
-                LocalDate.parse(configured);
-                return configured;
-            } catch (RuntimeException ignored) { }
+        if (isPifSpoofPackage()) {
+            String configured = readProp("persist.sys.pif.security_patch");
+            if (configured != null) {
+                try {
+                    LocalDate.parse(configured);
+                    return configured;
+                } catch (RuntimeException ignored) { }
+            }
         }
         try {
             Object val = Class.forName("android.os.Build$VERSION").getField("SECURITY_PATCH").get(null);

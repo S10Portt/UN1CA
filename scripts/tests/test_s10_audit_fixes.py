@@ -149,12 +149,20 @@ class S10AuditFixesTests(unittest.TestCase):
             self.assertEqual(sum(1 for l in lines if l.startswith("persist.sys.unica.")), 1)
             self.assertEqual(sum(1 for l in lines if l.startswith("ro.appcompat_override.")), 1)
 
+        self.assertIn("(allow zygote unica_pif_override_prop (file (getattr open read map)))", prophide)
+        self.assertIn("(allow zygote unica_pif_prop (file (getattr open read map)))", prophide)
+        self.assertIn("system_internal_property_type", prophide)
+        self.assertIn("sys.pif.overrides", prophide)
         src = (ROOT / "unica/mods/prophide/src/pif_prop_sync.c").read_text(encoding="utf-8")
         self.assertIn("APPLIED_KEYS_FILE", src)
         self.assertIn("clear_active_overrides", src)
+        self.assertIn("OVERRIDE_ACTIVE_PROP", src)
+        self.assertIn("seed_default_profile", src)
         self.assertNotIn('"-d"', src)
         binary = (ROOT / "unica/mods/prophide/system/bin/pif_prop_sync").read_bytes()
         self.assertIn(b".pif_applied_keys", binary)
+        self.assertIn(b"sys.pif.overrides", binary)
+        self.assertIn(b"seeded default PIF profile", binary)
 
     def test_keybox_cache_invalidation_and_prevalidation(self):
         kpm = (ROOT / "unica/mods/keybox/src/io/mesalabs/unica/KeyProviderManager.java").read_text(encoding="utf-8")
@@ -163,6 +171,11 @@ class S10AuditFixesTests(unittest.TestCase):
         hooks = (ROOT / "unica/mods/keybox/src/io/mesalabs/unica/KeyboxImitationHooks.java").read_text(encoding="utf-8")
         self.assertNotIn("runtimeHalVersion()", hooks)
         self.assertLess(hooks.index("loadIssuer(algorithm)"), hooks.index("security.generateKey("))
+        self.assertIn("hackCertificateChain", hooks)
+        self.assertTrue((ROOT / "unica/mods/keybox/src/io/mesalabs/unica/KeyboxCertificateHacker.java").is_file())
+        self.assertTrue(
+            (ROOT / "unica/mods/keybox/smali/system/framework/framework.jar/0002-Disable-MGF-digest-param-omit.patch").is_file()
+        )
 
     def test_p0_p1_modules_and_checksums(self):
         # RKP-only=0 & shader cache=0

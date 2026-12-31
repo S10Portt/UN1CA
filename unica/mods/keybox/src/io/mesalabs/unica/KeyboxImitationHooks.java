@@ -18,6 +18,7 @@ import java.math.BigInteger;
 import java.security.KeyPair;
 import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
@@ -35,6 +36,7 @@ import java.util.List;
 public final class KeyboxImitationHooks {
     private static final String TAG = "KeyboxImitationHooks";
     private static final ThreadLocal<Boolean> IN_HOOK = new ThreadLocal<>();
+    private static final ThreadLocal<Boolean> IN_CHAIN_HACK = new ThreadLocal<>();
 
     private KeyboxImitationHooks() {}
 
@@ -134,6 +136,64 @@ public final class KeyboxImitationHooks {
         }
         String message = failure.getMessage();
         return message == null || message.isEmpty() ? name : name + ": " + message;
+    }
+
+    /**
+     * Re-signs an existing hardware attestation leaf (for keys created before
+     * keybox activation or with a previous keybox) while preserving the hardware
+     * authorization fields. Also covers engineGetCertificate() single leaves.
+     */
+    public static Certificate[] hackCertificateChain(Certificate[] chain) {
+        if (chain == null || chain.length == 0 || !(chain[0] instanceof X509Certificate)) {
+            return chain;
+        }
+        if (Boolean.TRUE.equals(IN_CHAIN_HACK.get())) return chain;
+        if (!isCurrentProcessScoped()) return chain;
+        if (!KeyProviderManager.isKeyboxAvailable()) return chain;
+
+        IN_CHAIN_HACK.set(Boolean.TRUE);
+        try {
+            X509Certificate leaf = (X509Certificate) chain[0];
+            if (leaf.getExtensionValue(KeyboxCertificateHacker.ATTESTATION_OID) == null) {
+                return chain;
+            }
+            String publicKeyAlgorithm = leaf.getPublicKey().getAlgorithm();
+            int leafAlgorithm;
+            if ("EC".equalsIgnoreCase(publicKeyAlgorithm)) {
+                leafAlgorithm = 3;
+            } else if ("RSA".equalsIgnoreCase(publicKeyAlgorithm)) {
+                leafAlgorithm = 1;
+            } else {
+                return chain;
+            }
+
+            IssuerMaterial issuer = loadIssuer(leafAlgorithm);
+            X509Certificate keyboxIssuer = issuer.chain.get(0);
+            try {
+                if (leaf.getIssuerX500Principal().equals(keyboxIssuer.getSubjectX500Principal())) {
+                    leaf.verify(keyboxIssuer.getPublicKey());
+                    return chain;
+                }
+            } catch (Exception ignored) {
+                // Not signed by the active keybox; re-sign below.
+            }
+
+            byte[] leafDer = KeyboxCertificateHacker.hackLeaf(
+                    leaf, keyboxIssuer, issuer.privateKey);
+            if (leafDer == null) return chain;
+            X509Certificate hacked = (X509Certificate) CertificateFactory.getInstance("X.509")
+                    .generateCertificate(new ByteArrayInputStream(leafDer));
+            List<Certificate> result = new ArrayList<>(issuer.chain.size() + 1);
+            result.add(hacked);
+            result.addAll(issuer.chain);
+            Log.i(TAG, "Hacked existing attestation chain with keybox certificate");
+            return result.toArray(new Certificate[0]);
+        } catch (Exception e) {
+            Log.w(TAG, "Hardware certificate chain hack failed: " + describe(e));
+            return chain;
+        } finally {
+            IN_CHAIN_HACK.remove();
+        }
     }
 
     public static KeyMetadata onGenerateKey(

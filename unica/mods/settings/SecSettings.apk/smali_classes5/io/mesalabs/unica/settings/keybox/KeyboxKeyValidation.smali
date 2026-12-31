@@ -85,7 +85,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_1e3
+    if-eqz v0, :cond_1f7
 
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxKeyValidation$Reader;
 
@@ -211,11 +211,11 @@
 
     move-result v8
 
-    if-eqz v8, :cond_1dd
+    if-eqz v8, :cond_1f1
 
     instance-of v8, v6, Ljava/security/interfaces/ECPublicKey;
 
-    if-eqz v8, :cond_1dd
+    if-eqz v8, :cond_1f1
 
     const/4 v8, 0x4
 
@@ -251,13 +251,13 @@
 
     div-int/lit8 v11, v11, 0x8
 
-    if-ne v8, v11, :cond_1d7
+    if-ne v8, v11, :cond_1eb
 
     invoke-virtual {v10}, Ljava/math/BigInteger;->signum()I
 
     move-result v8
 
-    if-eqz v8, :cond_1d7
+    if-eqz v8, :cond_1eb
 
     invoke-interface {v9}, Ljava/security/interfaces/ECPublicKey;->getParams()Ljava/security/spec/ECParameterSpec;
 
@@ -271,7 +271,7 @@
 
     move-result v8
 
-    if-gez v8, :cond_1d7
+    if-gez v8, :cond_1eb
 
     const/16 v8, 0xa0
 
@@ -434,18 +434,40 @@
 
     move-result v1
 
-    if-eqz v1, :cond_1d1
+    if-eqz v1, :cond_1e5
 
+    invoke-interface {v2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v1
+
+    :goto_192
+    invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v3
+
+    if-eqz v3, :cond_1a2
+
+    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v3
+
+    check-cast v3, Ljava/security/cert/X509Certificate;
+
+    invoke-virtual {v3}, Ljava/security/cert/X509Certificate;->checkValidity()V
+
+    goto :goto_192
+
+    :cond_1a2
     nop
 
-    :goto_18f
+    :goto_1a3
     add-int/lit8 v1, v5, 0x1
 
     invoke-interface {v2}, Ljava/util/List;->size()I
 
     move-result v3
 
-    if-ge v1, v3, :cond_1cc
+    if-ge v1, v3, :cond_1e0
 
     invoke-interface {v2, v5}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
@@ -471,7 +493,7 @@
 
     move-result v3
 
-    if-eqz v3, :cond_1c6
+    if-eqz v3, :cond_1da
 
     invoke-interface {v2, v5}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
@@ -493,44 +515,44 @@
 
     move v5, v1
 
-    goto :goto_18f
+    goto :goto_1a3
 
-    :cond_1c6
+    :cond_1da
     new-instance v0, Ljava/security/GeneralSecurityException;
 
     invoke-direct {v0}, Ljava/security/GeneralSecurityException;-><init>()V
 
     throw v0
 
-    :cond_1cc
+    :cond_1e0
     invoke-interface {v0}, Ljava/security/PrivateKey;->getEncoded()[B
 
     move-result-object v0
 
     return-object v0
 
-    :cond_1d1
+    :cond_1e5
     new-instance v0, Ljava/security/GeneralSecurityException;
 
     invoke-direct {v0}, Ljava/security/GeneralSecurityException;-><init>()V
 
     throw v0
 
-    :cond_1d7
+    :cond_1eb
     new-instance v0, Ljava/security/GeneralSecurityException;
 
     invoke-direct {v0}, Ljava/security/GeneralSecurityException;-><init>()V
 
     throw v0
 
-    :cond_1dd
+    :cond_1f1
     new-instance v0, Ljava/security/GeneralSecurityException;
 
     invoke-direct {v0}, Ljava/security/GeneralSecurityException;-><init>()V
 
     throw v0
 
-    :cond_1e3
+    :cond_1f7
     new-instance v0, Ljava/security/GeneralSecurityException;
 
     invoke-direct {v0}, Ljava/security/GeneralSecurityException;-><init>()V

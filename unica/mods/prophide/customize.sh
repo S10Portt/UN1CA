@@ -92,26 +92,73 @@ cat <<'EOF' >> "$SEPOLICY"
 (roletype object_r unica_pif_prop)
 (type unica_pif_override_prop)
 (roletype object_r unica_pif_override_prop)
-(typeattributeset property_type (unica_pif_prop unica_pif_override_prop))
-(allow appdomain unica_pif_prop (file (getattr open read map)))
+; User-facing PIF/keybox switches (persist.sys.unica.*), readable by scoped apps.
+(type unica_pif_toggle_prop)
+(roletype object_r unica_pif_toggle_prop)
+; Zygote runs BindMountSyspropOverride/ReloadBuildJavaConstants before
+; selinux_android_setcontext, so it must be able to read the override area.
+(allow zygote unica_pif_prop (file (getattr open read map)))
+(allow zygote unica_pif_override_prop (file (getattr open read map)))
 (allow system_app unica_pif_prop (property_service (set)))
+(allow system_app unica_pif_prop (file (getattr open read map)))
 (allow system_server unica_pif_prop (file (getattr open read map)))
 (allow system_server unica_pif_prop (property_service (set)))
+(allow gmscore_app unica_pif_prop (file (getattr open read map)))
+; Play Store (com.android.vending) runs as priv_app_all; it reads the PIF profile for its FINGERPRINT spoof.
+(allow priv_app_all unica_pif_prop (file (getattr open read map)))
+(allow shell unica_pif_prop (file (getattr open read map)))
 (allow gmscore_app unica_pif_override_prop (file (getattr open read map)))
 (allow system_app unica_pif_override_prop (file (getattr open read map)))
 (allow system_server unica_pif_override_prop (file (getattr open read map)))
 (allow shell unica_pif_override_prop (file (getattr open read map)))
+(allow appdomain unica_pif_toggle_prop (file (getattr open read map)))
+(allow system_app unica_pif_toggle_prop (property_service (set)))
+(allow system_app unica_pif_toggle_prop (file (getattr open read map)))
+(allow system_server unica_pif_toggle_prop (file (getattr open read map)))
+(allow shell unica_pif_toggle_prop (file (getattr open read map)))
 EOF
+
+# Merge the new property types into the platform's existing typeattributeset
+# statements instead of emitting a second attribute set (secilc rejects duplicates).
+merge_prop_types()
+{
+    local ATTR="$1" TYPES="$2"
+    sed -i "/^(typeattributeset ${ATTR} (unica_pif_prop unica_pif_override_prop))$/d" "$SEPOLICY"
+    grep -q "^(typeattributeset ${ATTR} (" "$SEPOLICY" || \
+        ABORT "SELinux attribute ${ATTR} not found in plat_sepolicy.cil"
+    local FIRST="${TYPES%% *}"
+    if ! grep -q "^(typeattributeset ${ATTR} ([^)]*${FIRST}" "$SEPOLICY"; then
+        sed -i "s/^(typeattributeset ${ATTR} (/(typeattributeset ${ATTR} (${TYPES} /" "$SEPOLICY"
+    fi
+    local M=""
+    for T in $TYPES; do
+        M="${M}.*${T}"
+        grep -q "^(typeattributeset ${ATTR} (.*${T}" "$SEPOLICY" || \
+            ABORT "Failed to merge unica PIF type ${T} into ${ATTR}"
+    done
+    unset T M
+}
+merge_prop_types property_type "unica_pif_prop unica_pif_override_prop unica_pif_toggle_prop"
+merge_prop_types system_property_type "unica_pif_prop unica_pif_override_prop unica_pif_toggle_prop"
+merge_prop_types system_internal_property_type "unica_pif_prop unica_pif_override_prop"
+merge_prop_types system_public_property_type "unica_pif_toggle_prop"
+unset -f merge_prop_types
 
 PROP_CONTEXTS="$WORK_DIR/system/system/etc/selinux/plat_property_contexts"
 if [ -f "$PROP_CONTEXTS" ]; then
     for ENTRY in \
-        "persist.sys.pif.                       u:object_r:unica_pif_prop:s0" \
-        "persist.sys.unica.                     u:object_r:unica_pif_prop:s0" \
-        "ro.appcompat_override.                 u:object_r:unica_pif_override_prop:s0"; do
+        "persist.sys.pif.                       u:object_r:unica_pif_prop:s0 prefix string" \
+        "persist.sys.unica.                     u:object_r:unica_pif_toggle_prop:s0 prefix string" \
+        "ro.appcompat_override.                 u:object_r:unica_pif_override_prop:s0 prefix string" \
+        "sys.pif.overrides                      u:object_r:unica_pif_prop:s0 exact string"; do
         PREFIX="${ENTRY%% *}"
         PREFIX_RE="${PREFIX//./\\.}"
-        if ! grep -q "^${PREFIX_RE}[[:space:]]" "$PROP_CONTEXTS"; then
+        if grep -q "^${PREFIX_RE}[[:space:]]" "$PROP_CONTEXTS"; then
+            # Upgrade our previously emitted 3-field line to the explicit S26 format.
+            if grep -q "^${PREFIX_RE}[[:space:]]*u:object_r:unica_pif_[a-z_]*:s0$" "$PROP_CONTEXTS"; then
+                sed -i "s|^${PREFIX_RE}[[:space:]].*$|${ENTRY}|" "$PROP_CONTEXTS" || return 1
+            fi
+        else
             printf '%s\n' "$ENTRY" >> "$PROP_CONTEXTS" || return 1
         fi
     done

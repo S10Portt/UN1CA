@@ -636,6 +636,21 @@ public final class HostTestDriver {
         check(PifCertificatePolicy.existingChain(rsaLeafDer, Collections.singletonList(issuerRsaCert)) == null,
                 "existingChain rejects different issuer");
 
+        // Existing-key chain hacking preserves the public key and re-signs with the keybox issuer.
+        byte[] hackedDer = KeyboxCertificateHacker.hackLeaf(
+                rsaLeafCert, issuerEcCert, issuerEc.getPrivate());
+        check(hackedDer != null, "KeyboxCertificateHacker produces a leaf");
+        X509Certificate hackedCert = (X509Certificate) CertificateFactory.getInstance("X.509")
+                .generateCertificate(new ByteArrayInputStream(hackedDer));
+        hackedCert.verify(issuerEcCert.getPublicKey());
+        check(hackedCert.getExtensionValue(PifAttestation.ATTESTATION_OID) != null,
+                "Hacked certificate keeps the attestation extension");
+        check(Arrays.equals(hackedCert.getPublicKey().getEncoded(),
+                rsaLeafCert.getPublicKey().getEncoded()),
+                "Hacked certificate preserves the hardware public key");
+        check(hackedCert.getSubjectX500Principal().equals(rsaLeafCert.getSubjectX500Principal()),
+                "Hacked certificate preserves the subject");
+
         // Verify RootOfTrust extraction from built certificate
         byte[][] extracted = PifAttestation.extractRootOfTrust(rsaLeafDer);
         check(Arrays.equals(bootKey, extracted[0]), "Extracted bootKey matches");
@@ -854,6 +869,7 @@ class PifKeyboxTests(unittest.TestCase):
             "unica_pif_toast_error",
             "unica_pif_toast_custom",
             "unica_pif_toast_error_custom",
+            "unica_keybox_status_expired",
             "unica_keybox_toast_loaded",
             "unica_keybox_toast_error",
             "unica_keybox_toast_error_xml",
@@ -887,9 +903,11 @@ class PifKeyboxTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("unica_keybox_wipe_playstore_message", keybox_utils_smali)
         self.assertIn("confirmClearPlayStore", keybox_utils_smali)
-        self.assertFalse(
-            (ROOT / "unica/mods/keybox/smali/system/framework/framework.jar/0002-Disable-MGF-digest-param-omit.patch").exists()
+        mgf_patch = (
+            ROOT / "unica/mods/keybox/smali/system/framework/framework.jar/0002-Disable-MGF-digest-param-omit.patch"
         )
+        self.assertTrue(mgf_patch.is_file())
+        self.assertIn("persist.sys.unica.keybox", mgf_patch.read_text(encoding="utf-8"))
 
     def test_patches_have_expected_hooks_and_no_leaked_stubs(self):
         pif_patch = (ROOT / "unica/mods/pif/framework.jar/0001-Introduce-PlayIntegrityHooks.patch").read_text(encoding="utf-8")
@@ -901,6 +919,9 @@ class PifKeyboxTests(unittest.TestCase):
         self.assertIn(".method public static onSystemPropertiesGet(Ljava/lang/String;)Ljava/lang/String;", pif_patch)
         self.assertIn(".method public static onSystemPropertiesGetInt(Ljava/lang/String;)Ljava/lang/Integer;", pif_patch)
         self.assertIn(".method public static shouldOverrideSysprops(Ljava/lang/String;)Z", pif_patch)
+        self.assertIn("onCertificateChain([Ljava/security/cert/Certificate;)", pif_patch)
+        self.assertIn("onCertificate(Ljava/security/cert/Certificate;)", pif_patch)
+        self.assertIn("sys.pif.overrides", pif_patch)
 
         pif_customize = (ROOT / "unica/mods/pif/customize.sh").read_text(encoding="utf-8")
         self.assertIn("smali_classes3/android/os/SystemProperties.smali", pif_customize)
@@ -908,6 +929,10 @@ class PifKeyboxTests(unittest.TestCase):
         self.assertIn("onSystemPropertiesGetInt(Ljava/lang/String;)Ljava/lang/Integer;", pif_customize)
         self.assertIn("smali/com/android/server/am/ProcessList.smali", pif_customize)
         self.assertIn("shouldOverrideSysprops(Ljava/lang/String;)Z", pif_customize)
+        self.assertIn("engineGetCertificateChain(Ljava/lang/String;)[Ljava/security/cert/Certificate;", pif_customize)
+        self.assertIn("onCertificateChain([Ljava/security/cert/Certificate;)", pif_customize)
+        self.assertIn("engineGetCertificate(Ljava/lang/String;)Ljava/security/cert/Certificate;", pif_customize)
+        self.assertIn("onCertificate(Ljava/security/cert/Certificate;)", pif_customize)
         self.assertIn("Settings$Global.smali", pif_customize)
         self.assertIn("AnimationScaleGuard;->shouldBlockPutString", pif_customize)
         self.assertIn("libandroid_runtime.so", pif_customize)
@@ -936,17 +961,27 @@ class PifKeyboxTests(unittest.TestCase):
         self.assertIn("persist.sys.unica.", prophide_customize)
         self.assertIn("ro.appcompat_override.", prophide_customize)
         self.assertIn("unica_pif_override_prop", prophide_customize)
+        self.assertIn("(allow zygote unica_pif_override_prop (file (getattr open read map)))", prophide_customize)
+        self.assertIn("(allow zygote unica_pif_prop (file (getattr open read map)))", prophide_customize)
+        self.assertIn("system_internal_property_type", prophide_customize)
+        self.assertIn("sys.pif.overrides", prophide_customize)
+        self.assertNotIn("(allow appdomain unica_pif_prop", prophide_customize)
         self.assertIn("(allow system_app unica_pif_prop (property_service (set)))", prophide_customize)
         self.assertIn("(allow shell unica_pif_override_prop (file (getattr open read map)))", prophide_customize)
         pif_sync_c = (ROOT / "unica/mods/prophide/src/pif_prop_sync.c").read_text(encoding="utf-8")
         self.assertIn("ro.appcompat_override.", pif_sync_c)
         self.assertIn("apply_prefixed_overrides", pif_sync_c)
         self.assertIn("migrate_legacy_profile", pif_sync_c)
+        self.assertIn("seed_default_profile", pif_sync_c)
+        self.assertIn("OVERRIDE_ACTIVE_PROP", pif_sync_c)
+        self.assertIn("sys.pif.overrides", pif_sync_c)
         self.assertIn("Pixel 6a (CP4A.261205.008.B2)", pif_sync_c)
         self.assertIn("google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys", pif_sync_c)
         self.assertIn("__android_log_print", pif_sync_c)
         pif_sync_bin = (ROOT / "unica/mods/prophide/system/bin/pif_prop_sync").read_bytes()
         self.assertIn(b"ro.appcompat_override.", pif_sync_bin)
+        self.assertIn(b"sys.pif.overrides", pif_sync_bin)
+        self.assertIn(b"seeded default PIF profile", pif_sync_bin)
         self.assertIn(b"migrated legacy PIF profile to Pixel 6a", pif_sync_bin)
         self.assertIn(b"pif_prop_sync", pif_sync_bin)
         pif_source = (
@@ -957,12 +992,28 @@ class PifKeyboxTests(unittest.TestCase):
         self.assertIn("persist.sys.pif.spoof_vending", pif_source)
         self.assertIn("Spoofing fingerprint for Play Store", pif_source)
         self.assertIn("Enabling appcompat sysprop overrides", pif_source)
+        self.assertIn("sys.pif.overrides", pif_source)
+        self.assertIn("onCertificateChain", pif_source)
+        self.assertIn("onCertificate(", pif_source)
+        pif_profile_source = (
+            ROOT / "unica/mods/pif/src/io/mesalabs/unica/PifProfile.java"
+        ).read_text(encoding="utf-8")
+        self.assertIn("defaultProfile", pif_profile_source)
         keybox_source = (
             ROOT / "unica/mods/keybox/src/io/mesalabs/unica/KeyboxImitationHooks.java"
         ).read_text(encoding="utf-8")
         self.assertIn("stripAttestationParams", keybox_source)
         self.assertIn("isAttestationOnlyTag", keybox_source)
         self.assertIn("Attested hardware TEE key with keybox certificate", keybox_source)
+        self.assertIn("hackCertificateChain", keybox_source)
+        self.assertIn("KeyboxCertificateHacker", keybox_source)
+        self.assertIn("Hacked existing attestation chain with keybox certificate", keybox_source)
+        hacker_source = (
+            ROOT / "unica/mods/keybox/src/io/mesalabs/unica/KeyboxCertificateHacker.java"
+        ).read_text(encoding="utf-8")
+        self.assertIn("TAG_ROOT_OF_TRUST", hacker_source)
+        self.assertIn("TAG_MODULE_HASH", hacker_source)
+        self.assertIn("resolveBootRoot", hacker_source)
         pif_utils_smali = (
             ROOT / "unica/mods/settings/SecSettings.apk/smali_classes5/io/mesalabs/unica/settings/pif/PIFUtils.smali"
         ).read_text(encoding="utf-8")
@@ -1083,6 +1134,7 @@ class PifKeyboxTests(unittest.TestCase):
                 ROOT / "unica/mods/keybox/src/io/mesalabs/unica/X509CertBuilder.java",
                 ROOT / "unica/mods/keybox/src/io/mesalabs/unica/PifRequestPolicy.java",
                 ROOT / "unica/mods/keybox/src/io/mesalabs/unica/PifSoftwareKey.java",
+                ROOT / "unica/mods/keybox/src/io/mesalabs/unica/KeyboxCertificateHacker.java",
                 ROOT / "unica/mods/keybox/src/io/mesalabs/unica/KeyboxImitationHooks.java",
                 ROOT / "unica/mods/settings/src/io/mesalabs/unica/settings/pif/PixelProfiles.java",
                 ROOT / "unica/mods/settings/src/io/mesalabs/unica/settings/pif/PifImport.java",

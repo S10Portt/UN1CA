@@ -146,30 +146,59 @@ public final class PlayIntegrityHooks {
 
     public static void onEngineGetCertificateChain() {
         if (!isPIFEnabled()) return;
+        if (!isCallerSafetyNet()) return;
         if (shouldBlockKeyAttestation()) {
             dlog("Key attestation blocking is disabled because a keybox is defined to spoof");
             return;
         }
-        if (!isCallerSafetyNet()) return;
         dlog("Blocked key attestation");
         throw new UnsupportedOperationException();
     }
 
     /**
+     * Applies keybox certificate-chain substitution to an existing attested
+     * keystore chain. KeyboxImitationHooks lives in the optional keybox module,
+     * so resolve it reflectively and leave the chain untouched when absent.
+     */
+    public static java.security.cert.Certificate[] onCertificateChain(
+            java.security.cert.Certificate[] chain) {
+        if (chain == null || chain.length == 0) return chain;
+        try {
+            Class<?> hooks = Class.forName("io.mesalabs.unica.KeyboxImitationHooks");
+            Object result = hooks
+                    .getMethod("hackCertificateChain",
+                            java.security.cert.Certificate[].class)
+                    .invoke(null, (Object) chain);
+            return result instanceof java.security.cert.Certificate[]
+                    ? (java.security.cert.Certificate[]) result : chain;
+        } catch (Throwable ignored) {
+            return chain;
+        }
+    }
+
+    public static java.security.cert.Certificate onCertificate(
+            java.security.cert.Certificate certificate) {
+        if (certificate == null) return null;
+        try {
+            java.security.cert.Certificate[] result = onCertificateChain(
+                    new java.security.cert.Certificate[]{certificate});
+            return result != null && result.length > 0 ? result[0] : certificate;
+        } catch (Throwable ignored) {
+            return certificate;
+        }
+    }
+
+    /**
      * Enables Zygote's bionic appcompat override reload for DroidGuard only,
      * mirroring PixelOS SpoofManager.shouldOverrideSysprops() + ProcessList.
-     * Android 17 serves ro.appcompat_override.* props after the reload; older
-     * releases use the legacy appcompat_override bind mount.
+     * The sys.pif.overrides flag is published by pif_prop_sync only after the
+     * staging override props were successfully written for the active profile.
      */
     public static boolean shouldOverrideSysprops(String processName) {
         if (!PROCESS_GMS_UNSTABLE.equals(processName)) return false;
         if (!isPIFEnabled()) return false;
         try {
-            String fingerprint = SemSystemProperties.get(
-                    "persist.sys.pif.fingerprint", "null");
-            boolean active = fingerprint != null
-                    && !fingerprint.trim().isEmpty()
-                    && !"null".equals(fingerprint.trim());
+            boolean active = SemSystemProperties.getBoolean("sys.pif.overrides", false);
             if (active) {
                 Log.i(TAG, "Enabling appcompat sysprop overrides for " + processName);
             }

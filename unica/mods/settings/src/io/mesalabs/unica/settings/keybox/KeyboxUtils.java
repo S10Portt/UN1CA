@@ -22,7 +22,9 @@ import java.io.StringReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.security.cert.CertificateExpiredException;
 import java.security.cert.CertificateFactory;
+import java.security.cert.CertificateNotYetValidException;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.List;
@@ -104,6 +106,9 @@ public final class KeyboxUtils {
                 } else if (result == 1) {
                     summaryRes = Utils.getResourceId("string", "unica_keybox_status_revoked");
                     colorRes = Utils.getResourceId("color", "sesl_date_picker_sunday_number_text_color_light");
+                } else if (result == 2) {
+                    summaryRes = Utils.getResourceId("string", "unica_keybox_status_expired");
+                    colorRes = Utils.getResourceId("color", "sesl_date_picker_sunday_number_text_color_light");
                 }
                 if (pref != null) {
                     pref.setSummary(context.getString(summaryRes));
@@ -170,12 +175,18 @@ public final class KeyboxUtils {
                 conn.disconnect();
             }
             JSONObject entries = new JSONObject(body).getJSONObject("entries");
+            boolean expired = false;
             for (String pem : certs) {
                 X509Certificate cert = parseCertificate(pem);
+                try {
+                    cert.checkValidity();
+                } catch (CertificateExpiredException | CertificateNotYetValidException e) {
+                    expired = true;
+                }
                 String serialHex = cert.getSerialNumber().toString(16).toLowerCase(Locale.ROOT);
                 if (entries.optJSONObject(serialHex) != null) return 1;
             }
-            return 0;
+            return expired ? 2 : 0;
         } catch (Exception e) {
             return -1;
         }

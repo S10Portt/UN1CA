@@ -20,6 +20,7 @@
     <string name="unica_keybox_load_title">Keybox XML 파일 가져오기</string>
     <string name="unica_keybox_status_checking">유효성을 확인하는 중입니다…</string>
     <string name="unica_keybox_status_loaded">Keybox 불러옴</string>
+    <string name="unica_keybox_status_expired">만료되었거나 아직 유효하지 않은 Keybox</string>
     <string name="unica_keybox_status_no_data">Keybox 없음</string>
     <string name="unica_keybox_status_revoked">Keybox 취소됨</string>
     <string name="unica_keybox_status_valid">유효한 Keybox</string>
