@@ -93,6 +93,17 @@ if [[ "$TARGET_CODENAME" == "beyond1lte" ]]; then
     unset _NIGHT
     LOG_STEP_OUT
 
+    # The One UI 9 camera has no mfhdr/llhdr.mpi nodes, sff.sh declares the ArcSoft v1 ones instead.
+    LOG_STEP_IN "- Adding S21 Ultra (p3qxxx) HDR libraries for the ArcSoft v1 nodes"
+    for _HDR in "libhigh_dynamic_range.arcsoft.so" "liblow_light_hdr.arcsoft.so"; do
+        ADD_TO_WORK_DIR "p3qxxx" "system" "system/lib64/${_HDR}" 0 0 644 "u:object_r:system_lib_file:s0" || return 1
+        if ! grep -qxF "$_HDR" "$WORK_DIR/system/system/etc/public.libraries-arcsoft.txt"; then
+            echo "$_HDR" >> "$WORK_DIR/system/system/etc/public.libraries-arcsoft.txt" || return 1
+        fi
+    done
+    unset _HDR
+    LOG_STEP_OUT
+
     LOG_STEP_IN "- Adding Polarr SDK blobs for shot suggestions"
     (cd "$MODPATH/polarr/system" && sha256sum --quiet --strict -c ../SHA256SUMS) || {
         ABORT "stock_blobs: Polarr SDK blobs failed SHA256SUMS verification"
