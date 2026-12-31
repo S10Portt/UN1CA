@@ -50,11 +50,47 @@ if [[ "$TARGET_CODENAME" == "beyond1lte" ]]; then
     for _CAM64 in \
         "libPortraitDistortionCorrectionCali.arcsoft.so" \
         "libMultiFrameProcessing30.camera.samsung.so" \
-        "libMultiFrameProcessing30.snapwrapper.camera.samsung.so" \
         "libMultiFrameProcessing30Tuning.camera.samsung.so"; do
         ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib64/${_CAM64}" 0 0 644 "u:object_r:system_lib_file:s0" || return 1
     done
     unset _CAM64
+    LOG_STEP_OUT
+
+    # Night mode: libAIQSolution_MPI (super_night.mpi.v2) loads MFP30, LocalTM_pcc and SwIsp by path.
+    # The S10 snapwrapper links to libsnap_hidl, which is gone with the HIDL SNAP HAL (see vendor), and
+    # its SwIsp does as well. The S22 wrapper has the same interface on top of libsnap_aidl. The S22
+    # SwIsp needs a newer NPU, the S21 one runs the network of the S10 from .pb models.
+    LOG_STEP_IN "- Adding the night mode libraries for the AIDL SNAP HAL"
+    for _NIGHT in \
+        "libMultiFrameProcessing30.snapwrapper.camera.samsung.so" \
+        "libAIQSolution_MPI.camera.samsung.so" \
+        "libLocalTM_pcc.camera.samsung.so"; do
+        ADD_TO_WORK_DIR "SM-S901B/EUX" "system" "system/lib64/${_NIGHT}" 0 0 644 "u:object_r:system_lib_file:s0" || return 1
+    done
+    for _NIGHT in "libSwIsp_core.camera.samsung.so" "libSwIsp_wrapper_v1.camera.samsung.so"; do
+        ADD_TO_WORK_DIR "p3sxxx" "system" "system/lib64/${_NIGHT}" 0 0 644 "u:object_r:system_lib_file:s0" || return 1
+    done
+    if [ -d "$WORK_DIR/vendor/saiv/swisp_1.0" ]; then
+        DELETE_FROM_WORK_DIR "vendor" "saiv/swisp_1.0" || return 1
+    fi
+    SET_METADATA "vendor" "saiv/swisp_1.0" 0 2000 755 "u:object_r:vendor_file:s0" || return 1
+    SET_METADATA "vendor" "saiv/swisp_1.0/db" 0 2000 755 "u:object_r:vendor_file:s0" || return 1
+    for _NIGHT in \
+        "denoise_model_832x1072x4_0818.pb" \
+        "denoise_model_e734_832x1072x4_PRECONV.pb" \
+        "denoise_model_e765_832x1072x4_PRECONV.pb"; do
+        ADD_TO_WORK_DIR "p3sxxx" "vendor" "saiv/swisp_1.0/db/${_NIGHT}" 0 0 644 "u:object_r:vendor_file:s0" || return 1
+    done
+    for _NIGHT in \
+        "libAIQSolution_MPI.camera.samsung.so" \
+        "libSwIsp_wrapper_v1.camera.samsung.so" \
+        "libMultiFrameProcessing30.camera.samsung.so" \
+        "libLocalTM_pcc.camera.samsung.so"; do
+        if ! grep -qxF "$_NIGHT" "$WORK_DIR/system/system/etc/public.libraries-camera.samsung.txt"; then
+            echo "$_NIGHT" >> "$WORK_DIR/system/system/etc/public.libraries-camera.samsung.txt" || return 1
+        fi
+    done
+    unset _NIGHT
     LOG_STEP_OUT
 
     LOG_STEP_IN "- Adding Polarr SDK blobs for shot suggestions"
