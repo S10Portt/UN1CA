@@ -113,6 +113,22 @@ if "/system/lib64/s10-swcodec/libui.so" not in rc_text:
 PY
 SET_METADATA "system" "system/lib64/s10-swcodec" 0 0 755 "u:object_r:system_lib_file:s0" || return 1
 SET_METADATA "system" "system/lib64/s10-swcodec/libui.so" 0 0 644 "u:object_r:system_lib_file:s0" || return 1
+
+# init may only mount over directories. Without this rule the bind mount above is denied
+# and every software video decoder still aborts on the unpatched libui.so of the APEX.
+if $TARGET_OS_BUILD_SYSTEM_EXT_PARTITION; then
+    SWCODEC_SEPOLICY="$WORK_DIR/system_ext/etc/selinux/system_ext_sepolicy.cil"
+else
+    SWCODEC_SEPOLICY="$WORK_DIR/system/system/system_ext/etc/selinux/system_ext_sepolicy.cil"
+fi
+if ! grep -q '^;; S10 swcodec libui bind mount' "$SWCODEC_SEPOLICY"; then
+    LOG "- Allowing init to mount the patched libui.so over the swcodec APEX"
+    cat >> "$SWCODEC_SEPOLICY" << 'CIL_EOF' || return 1
+;; S10 swcodec libui bind mount: init mounts a file over the one in the APEX.
+(allow init system_lib_file (file (mounton)))
+CIL_EOF
+fi
+unset SWCODEC_SEPOLICY
 SET_PROP "system" "debug.renderengine.backend" "skiaglthreaded"
 SET_PROP "system" "debug.hwui.renderer" "skiagl"
 SET_PROP "system" "service.sf.prime_shader_cache" "0"
