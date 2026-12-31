@@ -26,7 +26,7 @@
 
 .field private static final FINGERPRINT_PATTERN:Ljava/util/regex/Pattern;
 
-.field public static final RECOMMENDED_CODENAME:Ljava/lang/String; = "bluejay"
+.field public static final RECOMMENDED_CODENAME:Ljava/lang/String; = "shiba"
 
 .field private static final RECOMMENDED_PROFILE:Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;
 
@@ -61,19 +61,19 @@
 
     const/4 v10, 0x0
 
-    const-string v11, "32"
+    const-string v11, "34"
 
-    const-string v1, "bluejay"
+    const-string v1, "shiba"
 
-    const-string v2, "Pixel 6a"
+    const-string v2, "Pixel 8"
 
     const-string v3, "google"
 
-    const-string v4, "bluejay"
+    const-string v4, "shiba"
 
-    const-string v5, "bluejay"
+    const-string v5, "shiba"
 
-    const-string v6, "google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys"
+    const-string v6, "google/shiba/shiba:17/CP4A.261205.008.B2/16937301:user/release-keys"
 
     const-string v7, "CP4A.261205.008.B2"
 

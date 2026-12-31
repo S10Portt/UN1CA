@@ -314,29 +314,29 @@ static void set_override_active(bool active) {
 static const struct {
     const char *name;
     const char *value;
-} BLUEJAY_PROFILE[] = {
-    {"persist.sys.pif.version", "Pixel 6a (CP4A.261205.008.B2)"},
-    {"persist.sys.pif.product", "bluejay"},
-    {"persist.sys.pif.device", "bluejay"},
+} SHIBA_PROFILE[] = {
+    {"persist.sys.pif.version", "Pixel 8 (CP4A.261205.008.B2)"},
+    {"persist.sys.pif.product", "shiba"},
+    {"persist.sys.pif.device", "shiba"},
     {"persist.sys.pif.manufacturer", "Google"},
     {"persist.sys.pif.brand", "google"},
-    {"persist.sys.pif.model", "Pixel 6a"},
+    {"persist.sys.pif.model", "Pixel 8"},
     {"persist.sys.pif.release", "17"},
     {"persist.sys.pif.incremental", "16937301"},
     {"persist.sys.pif.id", "CP4A.261205.008.B2"},
     {"persist.sys.pif.type", "user"},
     {"persist.sys.pif.tags", "release-keys"},
     {"persist.sys.pif.security_patch", "2026-12-05"},
-    {"persist.sys.pif.first_api_level", "32"},
+    {"persist.sys.pif.first_api_level", "34"},
     {"persist.sys.pif.hardware", "null"},
     {"persist.sys.pif.sdk_int", "null"},
     {"persist.sys.pif.fingerprint",
-     "google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys"},
+     "google/shiba/shiba:17/CP4A.261205.008.B2/16937301:user/release-keys"},
 };
 
-static bool apply_bluejay_profile(const char *success_log, const char *failure_log) {
-    for (size_t i = 0; i < sizeof(BLUEJAY_PROFILE) / sizeof(BLUEJAY_PROFILE[0]); i++) {
-        if (!set_persist_prop(BLUEJAY_PROFILE[i].name, BLUEJAY_PROFILE[i].value)) {
+static bool apply_shiba_profile(const char *success_log, const char *failure_log) {
+    for (size_t i = 0; i < sizeof(SHIBA_PROFILE) / sizeof(SHIBA_PROFILE[0]); i++) {
+        if (!set_persist_prop(SHIBA_PROFILE[i].name, SHIBA_PROFILE[i].value)) {
             log_msg(failure_log);
             return false;
         }
@@ -356,9 +356,10 @@ static bool pif_disabled(void) {
 }
 
 /* One-time migration for installs that received the old Android 18 beta
- * preview profile from the public catalog default. PixelOS recommends the
- * certified Pixel 6a Android 17 fingerprint for Play Integrity. Any profile
- * saved from Settings sets the marker and is never replaced here. */
+ * preview profile from the public catalog default. Pixel 8 (shiba, first API
+ * 34 -> KeyMint 300) avoids depending on MODULE_HASH(724), which older
+ * KeyStore2 providers may not expose. Any profile saved from Settings sets
+ * the marker and is never replaced here. */
 static bool migrate_legacy_profile(void) {
     if (pif_disabled()) return false;
     char marker[32];
@@ -375,8 +376,8 @@ static bool migrate_legacy_profile(void) {
     if (strcmp(device, "grizzly") != 0 || strcmp(build_id, "DP21.261204.009") != 0) {
         return false;
     }
-    return apply_bluejay_profile(
-            "migrated legacy PIF profile to Pixel 6a (bluejay)",
+    return apply_shiba_profile(
+            "migrated legacy PIF profile to Pixel 8 (shiba)",
             "legacy PIF profile migration failed");
 }
 
@@ -394,8 +395,8 @@ static bool seed_default_profile(void) {
         strcmp(seeded, "1") == 0) {
         return false;
     }
-    if (!apply_bluejay_profile(
-                "seeded default PIF profile: Pixel 6a (bluejay)",
+    if (!apply_shiba_profile(
+                "seeded default PIF profile: Pixel 8 (shiba)",
                 "default PIF profile seed failed")) {
         return false;
     }

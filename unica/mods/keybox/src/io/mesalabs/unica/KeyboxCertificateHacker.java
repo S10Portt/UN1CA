@@ -35,14 +35,50 @@ final class KeyboxCertificateHacker {
 
     private KeyboxCertificateHacker() {}
 
+    static byte[] extractKeyDescription(X509Certificate leaf) throws Exception {
+        byte[] extValue = leaf.getExtensionValue(ATTESTATION_OID);
+        if (extValue == null || extValue.length == 0) return null;
+        return unwrapOctetString(extValue);
+    }
+
+    static boolean isUpToDate(X509Certificate leaf, X509Certificate issuerCert) {
+        try {
+            byte[] current = extractKeyDescription(leaf);
+            if (current == null) return false;
+            byte[] expected = buildKeyDescription(leaf, issuerCert);
+            return expected != null && Arrays.equals(current, expected);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     static byte[] hackLeaf(
             X509Certificate leaf,
             X509Certificate issuerCert,
             PrivateKey issuerKey) throws Exception {
-        byte[] extValue = leaf.getExtensionValue(ATTESTATION_OID);
-        if (extValue == null || extValue.length == 0) return null;
+        byte[] hackedKeyDescription = buildKeyDescription(leaf, issuerCert);
+        if (hackedKeyDescription == null) return null;
+        int keyUsage = keyUsageMask(leaf);
+        byte[] leafDer = X509CertBuilder.buildAttestedLeaf(
+                leaf.getPublicKey(),
+                leaf.getSerialNumber(),
+                leaf.getSubjectX500Principal().getEncoded(),
+                leaf.getNotBefore(),
+                leaf.getNotAfter(),
+                issuerCert,
+                issuerKey,
+                keyUsage,
+                hackedKeyDescription);
+        X509Certificate rebuilt = (X509Certificate) CertificateFactory.getInstance("X.509")
+                .generateCertificate(new ByteArrayInputStream(leafDer));
+        rebuilt.verify(issuerCert.getPublicKey());
+        return leafDer;
+    }
 
-        byte[] keyDescription = unwrapOctetString(extValue);
+    private static byte[] buildKeyDescription(
+            X509Certificate leaf,
+            X509Certificate issuerCert) throws Exception {
+        byte[] keyDescription = extractKeyDescription(leaf);
         if (keyDescription == null) return null;
 
         Cursor outer = new Cursor(keyDescription);
@@ -51,8 +87,9 @@ final class KeyboxCertificateHacker {
         List<Element> fields = parseElements(sequence.content);
         if (fields.size() != 8) return null;
 
-        int attestationVersion = integerValue(fields.get(0));
-        int keymasterVersion = integerValue(fields.get(2));
+        int sdk = android.os.Build.VERSION.SDK_INT;
+        int attestationVersion = PifAttestation.attestVersion(PifAttestation.firstApiLevel(), sdk);
+        int keymasterVersion = attestationVersion == 4 ? 41 : attestationVersion;
         Element swElement = fields.get(6);
         Element teeElement = fields.get(7);
         if (swElement.firstTagByte != 0x30 || teeElement.firstTagByte != 0x30) return null;
@@ -90,7 +127,6 @@ final class KeyboxCertificateHacker {
         boolean includeBootHash = originalRoot == null || originalRoot.hasBootHash;
         tee.put(TAG_ROOT_OF_TRUST, rootOfTrustDer(bootKey, bootHash, includeBootHash));
 
-        int sdk = android.os.Build.VERSION.SDK_INT;
         tee.put(TAG_OS_VERSION, PifAttestation.integer(osVersion(sdk)));
         int patchDay = patchDay();
         tee.put(TAG_OS_PATCH_LEVEL, PifAttestation.integer(patchDay / 100));
@@ -113,31 +149,15 @@ final class KeyboxCertificateHacker {
             }
         }
 
-        byte[] hackedKeyDescription = PifAttestation.der(0x30, PifAttestation.join(Arrays.asList(
-                fields.get(0).raw,
+        return PifAttestation.der(0x30, PifAttestation.join(Arrays.asList(
+                PifAttestation.integer(attestationVersion),
                 fields.get(1).raw,
-                fields.get(2).raw,
+                PifAttestation.integer(keymasterVersion),
                 fields.get(3).raw,
                 fields.get(4).raw,
                 fields.get(5).raw,
                 authorizationListDer(software),
                 authorizationListDer(tee))));
-
-        int keyUsage = keyUsageMask(leaf);
-        byte[] leafDer = X509CertBuilder.buildAttestedLeaf(
-                leaf.getPublicKey(),
-                leaf.getSerialNumber(),
-                leaf.getSubjectX500Principal().getEncoded(),
-                leaf.getNotBefore(),
-                leaf.getNotAfter(),
-                issuerCert,
-                issuerKey,
-                keyUsage,
-                hackedKeyDescription);
-        X509Certificate rebuilt = (X509Certificate) CertificateFactory.getInstance("X.509")
-                .generateCertificate(new ByteArrayInputStream(leafDer));
-        rebuilt.verify(issuerCert.getPublicKey());
-        return leafDer;
     }
 
     private static void putIdentity(Map<Integer, byte[]> map, int tag, byte[] value) {
@@ -223,13 +243,6 @@ final class KeyboxCertificateHacker {
             if (usage[i]) mask |= bits[i];
         }
         return mask != 0 ? mask : 0x80;
-    }
-
-    private static int integerValue(Element element) {
-        if (element.firstTagByte != 0x02 || element.content.length == 0) return 0;
-        int value = 0;
-        for (byte b : element.content) value = (value << 8) | (b & 0xff);
-        return value;
     }
 
     private static List<Element> parseElements(byte[] content) throws Exception {

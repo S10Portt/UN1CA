@@ -440,6 +440,11 @@ public final class PlayIntegrityHooks {
             Object now = field.get(null);
             if (!Objects.equals(now, value)) {
                 putStaticViaUnsafe(field, value);
+                now = field.get(null);
+                if (!Objects.equals(now, value)) {
+                    throw new IllegalStateException("write to " + field.getName()
+                            + " did not stick (still " + now + ")");
+                }
             }
         } finally {
             field.setAccessible(false);

@@ -181,7 +181,7 @@
 
     check-cast v2, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;
 
-    const-string v3, "bluejay"
+    const-string v3, "shiba"
 
     iget-object v4, v2, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;->codename:Ljava/lang/String;
 
@@ -209,7 +209,7 @@
 
     iget-object v7, p0, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;->initialSdk:Ljava/util/Map;
 
-    const-string v2, "bluejay"
+    const-string v2, "shiba"
 
     invoke-direct/range {v0 .. v7}, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Catalog;-><init>(Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;)V
 

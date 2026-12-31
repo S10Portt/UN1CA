@@ -172,7 +172,9 @@ public final class KeyboxImitationHooks {
             try {
                 if (leaf.getIssuerX500Principal().equals(keyboxIssuer.getSubjectX500Principal())) {
                     leaf.verify(keyboxIssuer.getPublicKey());
-                    return chain;
+                    if (KeyboxCertificateHacker.isUpToDate(leaf, keyboxIssuer)) {
+                        return chain;
+                    }
                 }
             } catch (Exception ignored) {
                 // Not signed by the active keybox; re-sign below.
@@ -282,11 +284,12 @@ public final class KeyboxImitationHooks {
             KeyDescriptor descriptor,
             List<KeyParameter> paramList,
             IssuerMaterial issuer) throws Exception {
-        if (PifCertificatePolicy.existingChain(hwMetadata.certificate, issuer.chain) != null) {
-            return hwMetadata;
-        }
         X509Certificate hwLeaf = (X509Certificate) CertificateFactory.getInstance("X.509")
                 .generateCertificate(new ByteArrayInputStream(hwMetadata.certificate));
+        if (PifCertificatePolicy.existingChain(hwMetadata.certificate, issuer.chain) != null
+                && KeyboxCertificateHacker.isUpToDate(hwLeaf, issuer.chain.get(0))) {
+            return hwMetadata;
+        }
         PublicKey publicKey = hwLeaf.getPublicKey();
         BigInteger serial = PifSoftwareKey.optionalSerial(paramList);
         if (serial == null) serial = hwLeaf.getSerialNumber();

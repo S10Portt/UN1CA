@@ -15,7 +15,7 @@ final class PifProfile {
     private static final String SENTINEL = "null";
     // Clean-install fallback used until pif_prop_sync seeds the default profile.
     private static final String DEFAULT_FINGERPRINT =
-            "google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys";
+            "google/shiba/shiba:17/CP4A.261205.008.B2/16937301:user/release-keys";
     private static final String DEFAULT_SECURITY_PATCH = "2026-12-05";
     private static final Pattern FINGERPRINT_PATTERN = Pattern.compile(
             "^([^/:\\s]+)/([^/:\\s]+)/([^/:\\s]+):([^/:\\s]+)/([^/:\\s]+)/([^/:\\s]+):([^/:\\s]+)/([^/:\\s]+)$");
@@ -100,10 +100,12 @@ final class PifProfile {
     }
 
     static PifProfile defaultProfile(String ownRelease) {
+        // Pixel 8 (shiba) first API 34 -> KeyMint 300: does not require
+        // MODULE_HASH(724), which older KeyStore2 providers cannot emit.
         return fromValues(
-                DEFAULT_FINGERPRINT, "bluejay", "bluejay", "Google", "google",
-                "Pixel 6a", "17", "16937301", "CP4A.261205.008.B2", "user",
-                "release-keys", DEFAULT_SECURITY_PATCH, "32", null, null,
+                DEFAULT_FINGERPRINT, "shiba", "shiba", "Google", "google",
+                "Pixel 8", "17", "16937301", "CP4A.261205.008.B2", "user",
+                "release-keys", DEFAULT_SECURITY_PATCH, "34", null, null,
                 ownRelease);
     }
 

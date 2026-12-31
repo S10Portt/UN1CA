@@ -419,17 +419,17 @@ public final class HostTestDriver {
 
         PixelBetaFetcher.Catalog recommended = cat.withRecommended();
         check(recommended.profiles.size() == 4, "recommended profile inserted");
-        check("bluejay".equals(recommended.profiles.get(0).codename), "Pixel 6a recommended first");
-        check("bluejay".equals(recommended.defaultCodename), "Pixel 6a default codename");
+        check("shiba".equals(recommended.profiles.get(0).codename), "Pixel 8 recommended first");
+        check("shiba".equals(recommended.defaultCodename), "Pixel 8 default codename");
         check("grizzly".equals(recommended.profiles.get(1).codename), "catalog order preserved after recommended");
-        JSONObject bluejay = fetcher.download(recommended, recommended.profiles.get(0), "17");
-        check("Pixel 6a".equals(bluejay.getString("MODEL")), "Pixel 6a model");
-        check("17".equals(bluejay.getString("RELEASE")), "Pixel 6a release");
-        check("CP4A.261205.008.B2".equals(bluejay.getString("ID")), "Pixel 6a build id");
-        check("2026-12-05".equals(bluejay.getString("SECURITY_PATCH")), "Pixel 6a patch");
-        check("32".equals(bluejay.getString("FIRST_API_LEVEL")), "Pixel 6a initial sdk");
-        check("bluejay".equals(bluejay.getString("PRODUCT")), "Pixel 6a product");
-        check("Pixel 6a".equals(PixelBetaFetcher.recommendedProfile().model), "recommended profile accessible");
+        JSONObject shiba = fetcher.download(recommended, recommended.profiles.get(0), "17");
+        check("Pixel 8".equals(shiba.getString("MODEL")), "Pixel 8 model");
+        check("17".equals(shiba.getString("RELEASE")), "Pixel 8 release");
+        check("CP4A.261205.008.B2".equals(shiba.getString("ID")), "Pixel 8 build id");
+        check("2026-12-05".equals(shiba.getString("SECURITY_PATCH")), "Pixel 8 patch");
+        check("34".equals(shiba.getString("FIRST_API_LEVEL")), "Pixel 8 initial sdk");
+        check("shiba".equals(shiba.getString("PRODUCT")), "Pixel 8 product");
+        check("Pixel 8".equals(PixelBetaFetcher.recommendedProfile().model), "recommended profile accessible");
 
         // Missing SECURITY_PATCH is inferred from the build ID.
         String noPatch = catalog.replace("\"securityPatch\":\"2026-12-05\",", "");
@@ -581,8 +581,18 @@ public final class HostTestDriver {
         byte[] android17ExtDer = PifAttestation.build(
                 plainEcParams, 37, "2026-12-05", System.currentTimeMillis(),
                 bootKey, bootHash, challenge, appId, spoofed, 32, 0);
-        check(bytesToHex(android17ExtDer).contains("020201f4"),
-                "Attestation version follows Android 17 SDK (KM 500), not profile first API");
+        check(bytesToHex(android17ExtDer).contains("020164"),
+                "Attestation version follows profile first API (32 -> KM 100)");
+        byte[] pixel8ExtDer = PifAttestation.build(
+                plainEcParams, 37, "2026-12-05", System.currentTimeMillis(),
+                bootKey, bootHash, challenge, appId, spoofed, 34, 0);
+        check(bytesToHex(pixel8ExtDer).contains("0202012c"),
+                "Pixel 8 first API 34 -> KM 300");
+        byte[] pixel11ExtDer = PifAttestation.build(
+                plainEcParams, 37, "2026-12-05", System.currentTimeMillis(),
+                bootKey, bootHash, challenge, appId, spoofed, 37, 0);
+        check(bytesToHex(pixel11ExtDer).contains("020201f4"),
+                "Pixel 11 first API 37 -> KM 500");
 
         // Auth-bound key (USER_AUTH_TYPE + AUTH_TIMEOUT without NO_AUTH_REQUIRED) must not falsely attest NO_AUTH_REQUIRED (tag 503)
         FakeVal authTypeVal = new FakeVal(); authTypeVal.hwAuthType = 2; // FINGERPRINT
@@ -650,6 +660,10 @@ public final class HostTestDriver {
                 "Hacked certificate preserves the hardware public key");
         check(hackedCert.getSubjectX500Principal().equals(rsaLeafCert.getSubjectX500Principal()),
                 "Hacked certificate preserves the subject");
+        check(!KeyboxCertificateHacker.isUpToDate(rsaLeafCert, issuerEcCert),
+                "Old attestation version is detected as stale");
+        check(KeyboxCertificateHacker.isUpToDate(hackedCert, issuerEcCert),
+                "Hacked certificate is detected as up to date");
 
         // Verify RootOfTrust extraction from built certificate
         byte[][] extracted = PifAttestation.extractRootOfTrust(rsaLeafDer);
@@ -975,14 +989,14 @@ class PifKeyboxTests(unittest.TestCase):
         self.assertIn("seed_default_profile", pif_sync_c)
         self.assertIn("OVERRIDE_ACTIVE_PROP", pif_sync_c)
         self.assertIn("sys.pif.overrides", pif_sync_c)
-        self.assertIn("Pixel 6a (CP4A.261205.008.B2)", pif_sync_c)
-        self.assertIn("google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys", pif_sync_c)
+        self.assertIn("Pixel 8 (CP4A.261205.008.B2)", pif_sync_c)
+        self.assertIn("google/shiba/shiba:17/CP4A.261205.008.B2/16937301:user/release-keys", pif_sync_c)
         self.assertIn("__android_log_print", pif_sync_c)
         pif_sync_bin = (ROOT / "unica/mods/prophide/system/bin/pif_prop_sync").read_bytes()
         self.assertIn(b"ro.appcompat_override.", pif_sync_bin)
         self.assertIn(b"sys.pif.overrides", pif_sync_bin)
         self.assertIn(b"seeded default PIF profile", pif_sync_bin)
-        self.assertIn(b"migrated legacy PIF profile to Pixel 6a", pif_sync_bin)
+        self.assertIn(b"migrated legacy PIF profile to Pixel 8 (shiba)", pif_sync_bin)
         self.assertIn(b"pif_prop_sync", pif_sync_bin)
         pif_source = (
             ROOT / "unica/mods/pif/src/io/mesalabs/unica/PlayIntegrityHooks.java"
@@ -1026,8 +1040,8 @@ class PifKeyboxTests(unittest.TestCase):
         self.assertIn("raw.githubusercontent.com", fetcher_smali)
         self.assertNotIn("developer.android.com", fetcher_smali)
         self.assertIn("CP4A.261205.008.B2", fetcher_smali)
-        self.assertIn("Pixel 6a", fetcher_smali)
-        self.assertIn("bluejay", fetcher_smali)
+        self.assertIn("Pixel 8", fetcher_smali)
+        self.assertIn("shiba", fetcher_smali)
 
         self.assertIn("KeyboxImitationHooks;->setSecurityLevel(Landroid/system/keystore2/IKeystoreSecurityLevel;I)V", kb_patch)
         self.assertIn("invoke-static/range {p0 .. p5}, Lio/mesalabs/unica/KeyboxImitationHooks;->onGenerateKey(", kb_patch)

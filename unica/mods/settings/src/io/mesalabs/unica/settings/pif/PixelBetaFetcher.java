@@ -28,12 +28,15 @@ public final class PixelBetaFetcher {
     static final String CATALOG_URL =
             "https://raw.githubusercontent.com/PixelOS-External/pixel_catalog/main/catalog.json";
     static final String ALLOWED_HOST = "raw.githubusercontent.com";
-    /** PixelOS Play Integrity guide recommendation: certified Pixel 6a Android 17 build. */
-    public static final String RECOMMENDED_CODENAME = "bluejay";
+    /**
+     * Recommended profile: Pixel 8 (shiba), first API 34 -> KeyMint 300.
+     * Avoids MODULE_HASH(724), which older KeyStore2 providers may not expose.
+     */
+    public static final String RECOMMENDED_CODENAME = "shiba";
     private static final Profile RECOMMENDED_PROFILE = new Profile(
-            "bluejay", "Pixel 6a", "google", "bluejay", "bluejay",
-            "google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys",
-            "CP4A.261205.008.B2", "2026-12-05", "2026-11-21", false, "32");
+            "shiba", "Pixel 8", "google", "shiba", "shiba",
+            "google/shiba/shiba:17/CP4A.261205.008.B2/16937301:user/release-keys",
+            "CP4A.261205.008.B2", "2026-12-05", "2026-11-21", false, "34");
     private static final int CATALOG_MAX_BYTES = 1024 * 1024;
     private static final int CATALOG_MAX_PROFILES = 256;
     private static final int CATALOG_MAX_NAMES = 64;

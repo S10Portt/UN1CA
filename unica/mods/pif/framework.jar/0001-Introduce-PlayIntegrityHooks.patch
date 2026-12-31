@@ -177,7 +177,7 @@ index 00000000..11111111
 +
 +
 +# static fields
-+.field private static final DEFAULT_FINGERPRINT:Ljava/lang/String; = "google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys"
++.field private static final DEFAULT_FINGERPRINT:Ljava/lang/String; = "google/shiba/shiba:17/CP4A.261205.008.B2/16937301:user/release-keys"
 +
 +.field private static final DEFAULT_SECURITY_PATCH:Ljava/lang/String; = "2026-12-05"
 +
@@ -336,17 +336,17 @@ index 00000000..11111111
 +
 +    const/4 v15, 0x0
 +
-+    const-string v1, "google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys"
++    const-string v1, "google/shiba/shiba:17/CP4A.261205.008.B2/16937301:user/release-keys"
 +
-+    const-string v2, "bluejay"
++    const-string v2, "shiba"
 +
-+    const-string v3, "bluejay"
++    const-string v3, "shiba"
 +
 +    const-string v4, "Google"
 +
 +    const-string v5, "google"
 +
-+    const-string v6, "Pixel 6a"
++    const-string v6, "Pixel 8"
 +
 +    const-string v7, "17"
 +
@@ -360,7 +360,7 @@ index 00000000..11111111
 +
 +    const-string v12, "2026-12-05"
 +
-+    const-string v13, "32"
++    const-string v13, "34"
 +
 +    move-object/from16 v16, p0
 +
@@ -1010,7 +1010,7 @@ new file mode 100644
 index 00000000..11111111
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/PlayIntegrityHooks.smali
-@@ -0,0 +1,2713 @@
+@@ -0,0 +1,2775 @@
 +.class public final Lio/mesalabs/unica/PlayIntegrityHooks;
 +.super Ljava/lang/Object;
 +.source "PlayIntegrityHooks.java"
@@ -3075,7 +3075,7 @@ index 00000000..11111111
 +.end method
 +
 +.method private static setStaticField(Ljava/lang/reflect/Field;Ljava/lang/Object;)V
-+    .locals 3
++    .locals 5
 +    .annotation system Ldalvik/annotation/Throws;
 +        value = {
 +            Ljava/lang/Exception;
@@ -3101,7 +3101,7 @@ index 00000000..11111111
 +    :catchall_a
 +    move-exception p1
 +
-+    goto :goto_22
++    goto :goto_5e
 +
 +    :catch_c
 +    move-exception v2
@@ -3112,26 +3112,88 @@ index 00000000..11111111
 +    :goto_10
 +    invoke-virtual {p0, v1}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
 +
++    move-result-object v2
++
++    invoke-static {v2, p1}, Ljava/util/Objects;->equals(Ljava/lang/Object;Ljava/lang/Object;)Z
++
++    move-result v2
++
++    if-nez v2, :cond_59
++
++    invoke-static {p0, p1}, Lio/mesalabs/unica/PlayIntegrityHooks;->putStaticViaUnsafe(Ljava/lang/reflect/Field;Ljava/lang/Object;)V
++
++    invoke-virtual {p0, v1}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
++
 +    move-result-object v1
 +
 +    invoke-static {v1, p1}, Ljava/util/Objects;->equals(Ljava/lang/Object;Ljava/lang/Object;)Z
 +
-+    move-result v1
++    move-result p1
 +
-+    if-nez v1, :cond_1d
++    if-eqz p1, :cond_28
 +
-+    invoke-static {p0, p1}, Lio/mesalabs/unica/PlayIntegrityHooks;->putStaticViaUnsafe(Ljava/lang/reflect/Field;Ljava/lang/Object;)V
-+    :try_end_1d
-+    .catchall {:try_start_d .. :try_end_1d} :catchall_a
++    goto :goto_59
 +
-+    :cond_1d
++    :cond_28
++    new-instance p1, Ljava/lang/IllegalStateException;
++
++    invoke-virtual {p0}, Ljava/lang/reflect/Field;->getName()Ljava/lang/String;
++
++    move-result-object v2
++
++    invoke-static {v1}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
++
++    move-result-object v1
++
++    new-instance v3, Ljava/lang/StringBuilder;
++
++    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v4, "write to "
++
++    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v3
++
++    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    const-string v3, " did not stick (still "
++
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v2
++
++    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    const-string v2, ")"
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-direct {p1, v1}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
++
++    throw p1
++    :try_end_59
++    .catchall {:try_start_d .. :try_end_59} :catchall_a
++
++    :cond_59
++    :goto_59
 +    invoke-virtual {p0, v0}, Ljava/lang/reflect/Field;->setAccessible(Z)V
 +
 +    nop
 +
 +    return-void
 +
-+    :goto_22
++    :goto_5e
 +    invoke-virtual {p0, v0}, Ljava/lang/reflect/Field;->setAccessible(Z)V
 +
 +    throw p1

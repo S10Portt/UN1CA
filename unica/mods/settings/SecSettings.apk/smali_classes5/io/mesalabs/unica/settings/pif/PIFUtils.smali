@@ -248,7 +248,7 @@
 
     iget-object v2, v2, Lio/mesalabs/unica/settings/pif/PixelBetaFetcher$Profile;->codename:Ljava/lang/String;
 
-    const-string v3, "bluejay"
+    const-string v3, "shiba"
 
     invoke-virtual {v3, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 

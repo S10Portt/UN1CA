@@ -33,7 +33,7 @@ public final class PifAttestation {
     private static final int MODULE_HASH_TAG = 724;
     private static final String SENTINEL = "null";
     private static final String DEFAULT_PROFILE_FINGERPRINT =
-            "google/bluejay/bluejay:17/CP4A.261205.008.B2/16937301:user/release-keys";
+            "google/shiba/shiba:17/CP4A.261205.008.B2/16937301:user/release-keys";
     private static final byte[] EMPTY_SHA256 = new byte[]{
             (byte) 0xe3, (byte) 0xb0, (byte) 0xc4, 0x42, (byte) 0x98, (byte) 0xfc, 0x1c, 0x14,
             (byte) 0x9a, (byte) 0xfb, (byte) 0xf4, (byte) 0xc8, (byte) 0x99, 0x6f, (byte) 0xb9, 0x24,
@@ -251,10 +251,11 @@ public final class PifAttestation {
                 der(4, bootHash)))));
 
         int os = sdk == 32 ? 120100 : sdk <= 31 ? (sdk - 19) * 10000 : (sdk - 20) * 10000;
-        // The keybox signs this leaf, so the Attestation/KeyMint version must follow
-        // the running Android release (PixelOS: 500 on Android 17), not the profile's
-        // launch API level. Otherwise a newer Pixel profile can be capped to KM 400.
-        int version = attestVersion(0, sdk);
+        // Use the profile's launch API for the KeyMint attestation version.
+        // First API <=35 profiles (e.g. Pixel 8 shiba, API 34 -> KM 300) do not
+        // depend on MODULE_HASH(724), which older KeyStore2 providers may not
+        // expose; first API 36/37 profiles claim KM 400/500 and require it.
+        int version = attestVersion(firstApi, sdk);
         tee.put(705, integer(os));
         tee.put(706, integer(day / 100));
         tee.put(718, integer(day));
@@ -386,10 +387,10 @@ public final class PifAttestation {
                 && manufacturer == null && model == null) {
             fp = DEFAULT_PROFILE_FINGERPRINT;
             brand = "google";
-            product = "bluejay";
-            device = "bluejay";
+            product = "shiba";
+            device = "shiba";
             manufacturer = "Google";
-            model = "Pixel 6a";
+            model = "Pixel 8";
         }
         if (fp != null) {
             Matcher m = FINGERPRINT_PATTERN.matcher(fp);
