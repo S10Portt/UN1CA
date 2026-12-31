@@ -1,3 +1,4 @@
-NAME=Exynos 9820 Android 17 Tethering BPF compatibility
-AUTHOR=kusti420, UN1CA
-DESCRIPTION=Relaxes Android 17 Tethering netbpfload kernel gate to match Linux 4.14 5.4-compat spoof, enables 5.4 netd stats programs for SDK 37, and stubs BPF ringbuf consumers in com.android.tethering.apex.
+id=tethering
+name=Exynos 9820 Android 17 Tethering BPF compatibility
+author=kusti420, UN1CA
+description=Relaxes Android 17 Tethering netbpfload kernel gate to match Linux 4.14 5.4-compat spoof, enables 5.4 netd stats programs for SDK 37, and stubs BPF ringbuf consumers in com.android.tethering.apex.
