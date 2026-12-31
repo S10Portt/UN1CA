@@ -24,13 +24,35 @@ CHANGES = ((0xddbc0, bytes.fromhex('22feff17'), bytes.fromhex('19000014')),
 # Galaxy S26 (Android 17) profile. The camera rewrite alone produces
 # S26_CAMERA_BEFORE; folding the former legacy 0xec1c8 NOP into this profile
 # produces S26_BEFORE. Both converge on S26_AFTER.
-S26_AFTER = '85cd41b5f0fccfeb175d167ea0e24d9badfe19d56d54acd3f59e00170ad2064e'
+S26_AFTER = '4281584ffe7bfe2397e66ce7433189ec2cb30227ffccd6ada9a0de857f509db2'
 S26_CAMERA_BEFORE = '0ae3b080c74ccc5559eb203e66c21d25a7f38d5840d2528680dc92a397751287'
 S26_BEFORE = 'a96c1fd94f4044af1e7547b01ca202eb26ce490676ad7fd9e2764090aaf108cb'
 S26_CHANGES = (
     (0xec86c, bytes.fromhex('47feff17'), bytes.fromhex('18000014')),
     (0xec1c0, bytes.fromhex('00470034'), bytes.fromhex('1f2003d5')),
     (0xefcec, bytes.fromhex('02408052'), bytes.fromhex('c21f8052')),
+)
+# Smart View and wireless DeX fill the encoder with ANativeWindowBuffer metadata. The S26 is 64-bit only, so
+# its ACodec refuses to hand those buffers to a 32-bit OMX service ("Can't marshall DynamicANWBuffer data").
+# Restore the AOSP path, based on the I-08 fix of MinsOS (f8aa3918, 6880ef44). Only the four calls differ
+# from the S928N and S948N builds.
+S26_WFD_CHANGES = (
+    # ACodec::BaseState::onInputBufferFilled: replace the error log of the metadata modes
+    (0xcc7a0, bytes.fromhex(
+        '800240f90c1a905249fdffd0299d2791aafcffd04a611291010040f91f9501714901899a1f9901718b0301cb6b010c8b'
+        '6a1dcb936bfcffd06b810e917501899a5f0900f1a223005486730694e40300aae1fcfff021680e9102fdffd0427c3c91'
+        'a0008052e30315aa050880524d730694'), bytes.fromhex(
+        '1f950171'  # cmp w8, #0x65 (kPortModeDynamicANWBuffer)
+        '61030054'  # b.ne 0xcc810 (error path)
+        '800240f9b9790694'  # mData->base()
+        '000440f9e8230091aa790694'  # GraphicBuffer::from(metadata->pBuffer)
+        'e0630091e1230091ad790694'  # OMXBuffer(graphicBuffer)
+        'e00740f9600000b4e1230091af730694'  # graphicBuffer.clear()
+        '690e40f9369940f9c80240f9085140f9e00316aaa1435fb8e2630091e31340b9a4835cf8851e40b900013fd6'  # emptyBuffer()
+        'd1ffff17'  # b 0xcc748 (common result handling)
+        '1f2003d51f2003d5')),
+    # ACodec::allocateBuffersOnPort: sizeof(VideoNativeMetadata) is 24 in a 64-bit process, not 12
+    (0xdc11c, bytes.fromhex('97018052'), bytes.fromhex('17038052')),
 )
 # Former legacy/customize.sh HEX_PATCH(0xec1c8 pattern -> 0xec1cc branch): cmp w0, #9; b.eq ...
 S26_LEGACY_CHANGE = (0xec1cc, bytes.fromhex('e0460054'), bytes.fromhex('1f2003d5'))
@@ -67,9 +89,9 @@ def transform(data):
     if digest == BEFORE:
         return _patch_profile(data, CHANGES, AFTER)
     if digest == S26_BEFORE:
-        return _patch_profile(data, S26_CHANGES, S26_AFTER)
+        return _patch_profile(data, S26_CHANGES + S26_WFD_CHANGES, S26_AFTER)
     if digest == S26_CAMERA_BEFORE:
-        return _patch_profile(data, S26_CHANGES + (S26_LEGACY_CHANGE,), S26_AFTER)
+        return _patch_profile(data, S26_CHANGES + S26_WFD_CHANGES + (S26_LEGACY_CHANGE,), S26_AFTER)
     raise ValueError('unrecognized stagefright input SHA-256: ' + digest)
 
 

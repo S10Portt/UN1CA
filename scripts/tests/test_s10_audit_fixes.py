@@ -98,6 +98,13 @@ class S10AuditFixesTests(unittest.TestCase):
         finalize = (ROOT / "scripts/internal/finalize_s10.sh").read_text(encoding="utf-8")
         self.assertIn("32-bit libstagefright.so still contains unpatched patterns", finalize)
 
+    def test_donor_wfd_stack_is_kept(self):
+        # A 32-bit WFD stack runs on the Android 16 compat32 libraries and can't talk to the Android 17 audioserver.
+        for script in ROOT.glob("platform/exynos9820/patches/*/customize.sh"):
+            text = script.read_text(encoding="utf-8")
+            for name in ("bin/remotedisplay", "libremotedisplay_wfd.so", "libremotedisplayservice.so"):
+                self.assertNotIn(name, text, script)
+
     def test_vendor_odm_arm64_abi_alignment(self):
         mod = ROOT / "target/beyond1lte/patches/product_abilist"
         vendor_prop = (mod / "vendor.prop").read_text(encoding="utf-8")

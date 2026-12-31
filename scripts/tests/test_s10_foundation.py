@@ -137,14 +137,21 @@ source "$1"
                0xec1cc: 'e0460054', 0xefcec: '02408052'}
         new = {0xec86c: '18000014', 0xec1c0: '1f2003d5',
                0xec1cc: '1f2003d5', 0xefcec: 'c21f8052'}
+        old = {offset: bytes.fromhex(value) for offset, value in old.items()}
+        new = {offset: bytes.fromhex(value) for offset, value in new.items()}
+        # Smart View and wireless DeX need the buffer path to the 32-bit OMX service.
+        self.assertEqual([change[0] for change in module.S26_WFD_CHANGES], [0xcc7a0, 0xdc11c])
+        for offset, before, patched in module.S26_WFD_CHANGES:
+            self.assertEqual(len(before), len(patched))
+            old[offset], new[offset] = before, patched
         for offset, value in old.items():
-            image[offset:offset + 4] = bytes.fromhex(value)
+            image[offset:offset + len(value)] = value
         camera_before = bytes(image)
         for offset, value in new.items():
-            image[offset:offset + 4] = bytes.fromhex(value)
+            image[offset:offset + len(value)] = value
         after = bytes(image)
         intermediate = bytearray(camera_before)
-        intermediate[0xec1cc:0xec1d0] = bytes.fromhex(new[0xec1cc])
+        intermediate[0xec1cc:0xec1d0] = new[0xec1cc]
         intermediate = bytes(intermediate)
         module.S26_CAMERA_BEFORE = hashlib.sha256(camera_before).hexdigest()
         module.S26_BEFORE = hashlib.sha256(intermediate).hexdigest()

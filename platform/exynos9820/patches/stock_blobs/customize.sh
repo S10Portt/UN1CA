@@ -199,43 +199,10 @@ ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/priv-app/LedBackCoverAppBeyo
 ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/etc/permissions/privapp-permissions-com.samsung.android.app.ledbackcover.xml" 0 0 644 "u:object_r:system_file:s0"
 LOG_STEP_OUT
 
-LOG_STEP_IN "- Adding 32-bit WFD blobs (r9sxxx)"
-ADD_TO_WORK_DIR "r9sxxx" "system" "system/bin/insthk" 0 2000 755 "u:object_r:insthk_exec:s0" || return 1
-ADD_TO_WORK_DIR "r9sxxx" "system" "system/bin/remotedisplay" 0 2000 755 "u:object_r:remotedisplay_exec:s0" || return 1
-for _WFD32 in \
-    "android.hardware.graphics.extension.composer3-V1-ndk.so" \
-    "libhdcp_client_aidl.so" \
-    "libhdcp2.so" \
-    "libremotedisplay_wfd.so" \
-    "libremotedisplayservice.so" \
-    "librepeater.so" \
-    "libsecuibc.so" \
-    "libstagefright_hdcp.so" \
-    "libtsmux.so" \
-    "vendor.samsung.hardware.security.hdcp.wifidisplay-V2-ndk.so" \
-    "vendor.samsung_slsi.hardware.ExynosHWCServiceTW@1.0.so" \
-    "vendor.samsung_slsi.hardware.graphics.extension.composer3-V4-ndk.so" \
-    "wfd_log.so"; do
-    ADD_TO_WORK_DIR "r9sxxx" "system" "system/lib/$_WFD32" 0 0 644 "u:object_r:system_lib_file:s0" || return 1
-done
-for _WFD64 in \
-    "android.hardware.graphics.extension.composer3-V1-ndk.so" \
-    "libhdcp_client_aidl.so" \
-    "libhdcp2.so" \
-    "libremotedisplay_wfd.so" \
-    "libremotedisplayservice.so" \
-    "librepeater.so" \
-    "libsecuibc.so" \
-    "libstagefright_hdcp.so" \
-    "libtsmux.so" \
-    "vendor.samsung.hardware.security.hdcp.wifidisplay-V2-ndk.so" \
-    "wfd_log.so"; do
-    if [ -f "$WORK_DIR/system/system/lib64/$_WFD64" ]; then
-        DELETE_FROM_WORK_DIR "system" "system/lib64/$_WFD64" || return 1
-    fi
-done
-unset _WFD32 _WFD64
-LOG_STEP_OUT
+# Keep the 64-bit WFD stack of the donor (Smart View, wireless DeX). The 32-bit one of r9sxxx would run on
+# the Android 16 libraries of compat32: their AudioFlinger transaction codes differ from Android 17, so
+# getInputBufferSize() lands on openDuplicateOutput() and the sound is never captured.
+# camera/s10_stagefright.py lets the donor stack pass its buffers to the 32-bit OMX service.
 
 LOG_STEP_IN "- Adding stock cutout assets"
 DECODE_APK "system_ext" "priv-app/SystemUI/SystemUI.apk"
