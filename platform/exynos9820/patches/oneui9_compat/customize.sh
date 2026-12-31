@@ -129,6 +129,24 @@ if ! grep -q '^;; S10 swcodec libui bind mount' "$SWCODEC_SEPOLICY"; then
 CIL_EOF
 fi
 unset SWCODEC_SEPOLICY
+
+# Surface::disconnect() of Android 17 resets the generation number of the Surface, its buffer queue keeps
+# the old one. ACodec (OMX) can then not attach its buffers and MediaCodec.setOutputSurface() fails as soon
+# as a playing video moves to another surface. Keep the number: [str wzr, [x19, #0x388]] -> [nop]
+LOG "- Keeping the Surface generation number in /system/system/lib64/libgui.so"
+python3 -B - "$WORK_DIR/system/system/lib64/libgui.so" <<'PY' || return 1
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+data = path.read_bytes()
+old = bytes.fromhex("7fa212397f8a03b968320e39")
+new = bytes.fromhex("7fa212391f2003d568320e39")
+if (data.count(old), data.count(new)) == (1, 0):
+    path.write_bytes(data.replace(old, new, 1))
+elif (data.count(old), data.count(new)) != (0, 1):
+    raise SystemExit("libgui.so: unexpected Surface::disconnect() code")
+PY
 SET_PROP "system" "debug.renderengine.backend" "skiaglthreaded"
 SET_PROP "system" "debug.hwui.renderer" "skiagl"
 SET_PROP "system" "service.sf.prime_shader_cache" "0"
