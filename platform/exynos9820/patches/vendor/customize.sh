@@ -46,6 +46,39 @@ do
 done
 LOG_STEP_OUT
 
+# SnapliteSession::Close() passes its native session on without checking it, so closing one that was never
+# opened is a null pointer crash. Use the place of the debug log at the start of the method for a check:
+#   0x27dbc: mov x19, x0; b 0x27dd8; cbz x0, 0x27ec0; bl 0x3b844; b 0x27ec0; nop; nop
+#   0x27ebc: b 0x27dc4 (was: bl 0x3b844)
+LOG "- Checking for closed sessions in /vendor/lib64/libsnaplite_native.so"
+python3 -B - "$WORK_DIR/vendor/lib64/libsnaplite_native.so" <<'PY' || return 1
+import hashlib
+from pathlib import Path
+import sys
+
+STOCK = "1d7b16d932b589de7fe87d993ac2ed877b4f83b25fcc440757820f366962953f"
+PATCHED = "b058cfc1521dc789a35383db12630fbe01413704fa45441c129315fe9d9a947f"
+SITES = (
+    (0x27DBC, "412000b0422000d0f30300aa21543691423c0991600080520ff0ff97", "f30300aa06000014e00700b49f4e00943d0000141f2003d51f2003d5"),
+    (0x27EBC, "624e0094", "c2ffff17"),
+)
+
+path = Path(sys.argv[1])
+data = bytearray(path.read_bytes())
+digest = hashlib.sha256(data).hexdigest()
+if digest != PATCHED:
+    if digest != STOCK:
+        raise SystemExit(f"libsnaplite_native.so: unexpected SHA-256 {digest}")
+    for offset, old, new in SITES:
+        old, new = bytes.fromhex(old), bytes.fromhex(new)
+        if data[offset:offset + len(old)] != old or len(old) != len(new):
+            raise SystemExit(f"libsnaplite_native.so: unexpected code at {offset:#x}")
+        data[offset:offset + len(new)] = new
+    if hashlib.sha256(data).hexdigest() != PATCHED:
+        raise SystemExit("libsnaplite_native.so: unexpected result")
+    path.write_bytes(data)
+PY
+
 LOG "- Fixing SNAP AIDL SELinux rule"
 SNAP_POLICY="$WORK_DIR/vendor/etc/selinux/vendor_sepolicy.cil"
 SNAP_OLD="(allow snap_hidl hal_snap_service (service_manager (find)))"
