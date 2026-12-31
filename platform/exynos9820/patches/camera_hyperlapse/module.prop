@@ -1,0 +1,6 @@
+id=camera_hyperlapse
+name=Fix the delay when stopping a hyperlapse
+version=v1
+versionCode=1
+author=GoRhanHee
+description=The camera waits for a stop signal that the S10 camera HAL never sends. Skip that wait.

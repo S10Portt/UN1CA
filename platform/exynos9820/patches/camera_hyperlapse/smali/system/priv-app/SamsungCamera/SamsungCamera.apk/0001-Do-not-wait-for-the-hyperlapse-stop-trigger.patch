@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GoRhanHee <gorhanhee01@gmail.com>
+Date: Tue, 29 Dec 2026 01:05:00 +0900
+Subject: [PATCH] Do not wait for the hyperlapse stop trigger
+
+Before it stops a hyperlapse, the camera sends a trigger and waits for the
+HAL to report it back. The S10 HAL has no hyperlapseState/hyperlapseTrigger
+results, so every stop hung until the 5 seconds timeout. Finish the request
+without sending the trigger, the recording is stopped by the next one.
+---
+diff --git a/smali_classes2/x8/c.smali b/smali_classes2/x8/c.smali
+index eaa9f8f..e190530 100644
+--- a/smali_classes2/x8/c.smali
++++ b/smali_classes2/x8/c.smali
+@@ -744,13 +744,13 @@
+     sget-object v3, Lcom/samsung/android/camera/core2/MakerPublicKey;->N0:Landroid/hardware/camera2/CaptureRequest$Key;
+ 
+     invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+ 
+     move-result-object v4
+ 
+-    invoke-interface {v2, v3, v4}, Lcom/samsung/android/camera/core2/MakerInterface;->setTrigger(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
++    iput-boolean v1, p0, Lx8/s;->g:Z
+     :try_end_0
+     .catch Lcom/samsung/android/camera/core2/exception/CamAccessException; {:try_start_0 .. :try_end_0} :catch_1
+     .catch Ljava/lang/IllegalStateException; {:try_start_0 .. :try_end_0} :catch_0
+     .catch Lcom/samsung/android/camera/core2/exception/InvalidOperationException; {:try_start_0 .. :try_end_0} :catch_0
+ 
+     return-void
