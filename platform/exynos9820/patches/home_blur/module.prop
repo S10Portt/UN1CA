@@ -1,0 +1,6 @@
+id=home_blur
+name=Use the captured blur in One UI Home
+version=v1
+versionCode=1
+author=GoRhanHee
+description=With live blur, One UI Home blurs the whole screen on every frame of the recents transitions, which the GPU can not keep up with at WQHD+. Capture the background once and reuse it instead, like it does without live blur.

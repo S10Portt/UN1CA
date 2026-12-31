@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GoRhanHee <gorhanhee01@gmail.com>
+Date: Tue, 29 Dec 2026 02:42:55 +0900
+Subject: [PATCH] Use the captured blur instead of the live one
+
+---
+diff --git a/smali/com/honeyspace/common/Rune.smali b/smali/com/honeyspace/common/Rune.smali
+index 0c7854e..4da9bb0 100644
+--- a/smali/com/honeyspace/common/Rune.smali
++++ b/smali/com/honeyspace/common/Rune.smali
+@@ -672,7 +672,7 @@
+ 
+     invoke-virtual {v0, v3}, Lcom/samsung/android/feature/SemFloatingFeature;->getBoolean(Ljava/lang/String;)Z
+ 
+-    move-result v3
++    const/4 v3, 0x0
+ 
+     sput-boolean v3, Lcom/honeyspace/common/Rune;->SUPPORT_REALTIME_BLUR:Z
+ 
