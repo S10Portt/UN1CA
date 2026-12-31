@@ -33,6 +33,10 @@ SEC_FLOATING_FEATURE_BIXBY_SUPPORT_USERKWD_WAKEUP=TRUE
 SEC_FLOATING_FEATURE_BIXBY_SUPPORT_LONG_KEY_SERVICE=FALSE
 SEC_FLOATING_FEATURE_SETTINGS_SUPPORT_FUNCTION_KEY_MENU=FALSE
 
+# Touch sensitivity (Settings > Display). One UI 9 hides it without this flag, which HWC1 does not have.
+# The S10 touchscreen driver supports glove_mode, the command behind it.
+SEC_FLOATING_FEATURE_SETTINGS_SUPPORT_TOUCH_SENSTIVITY_MATERIAL=TRUE
+
 # Navigation bar
 # 2026-09-19: pinned explicitly because this key ends up missing from the
 # packaged system/etc/floating_feature.xml despite being present, identical,
