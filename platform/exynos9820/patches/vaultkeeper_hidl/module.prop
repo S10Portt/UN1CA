@@ -1,0 +1,4 @@
+id=vaultkeeper_hidl
+name=HIDL VaultKeeper libraries
+author=At30c, GoRhanHee
+description=One UI 9 waits 5 seconds for the AIDL VaultKeeper service at each lookup, one of them during boot. The S10 vendor only has the HIDL one, so use the S23 FE libraries that talk to it.
