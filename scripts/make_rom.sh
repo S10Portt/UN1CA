@@ -142,6 +142,11 @@ if $BUILD_ROM; then
         LOG_STEP_OUT
     fi
 
+    if [[ "$TARGET_CODENAME" == "beyond1lte" ]]; then
+        # Fail now rather than after the build if the tool is neither cached nor reachable
+        "$SRC_DIR/scripts/internal/create_boot_profile.sh" fetch || exit 1
+    fi
+
     LOG_STEP_IN true "Creating work dir"
     "$SRC_DIR/scripts/internal/create_work_dir.sh" || exit 1
     LOG_STEP_OUT
@@ -171,6 +176,7 @@ if $BUILD_ROM; then
     BUILD_APKS
 
     if [[ "$TARGET_CODENAME" == "beyond1lte" ]]; then
+        "$SRC_DIR/scripts/internal/create_boot_profile.sh" || exit 1
         "$SRC_DIR/scripts/internal/finalize_s10.sh" || exit 1
     fi
 
