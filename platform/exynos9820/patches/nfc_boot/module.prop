@@ -1,0 +1,6 @@
+id=nfc_boot
+name=Keep NFC off after a restart
+version=v1
+versionCode=1
+author=GoRhanHee
+description=SKMSAgent turns NFC on at boot to check the eSE and leaves it on when the check fails. Skip that check.
