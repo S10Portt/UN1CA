@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: K4_UN1CA
+Date: Fri, 1 Jan 2027 12:00:00 +0900
+Subject: [PATCH] Report only the device configs that changed
+
+---
+diff --git a/smali/com/android/providers/settings/SettingsState.smali b/smali/com/android/providers/settings/SettingsState.smali
+index 58f5600..d675158 100644
+--- a/smali/com/android/providers/settings/SettingsState.smali
++++ b/smali/com/android/providers/settings/SettingsState.smali
+@@ -6214,6 +6214,10 @@
+ 
+     invoke-virtual/range {v15 .. v21}, Lcom/android/providers/settings/SettingsState$Setting;->update(Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;ZZ)Z
+ 
++    move-result v2
++
++    if-eqz v2, :cond_5
++
+     invoke-interface {v8, v12}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+ 
+     move-object/from16 v22, v15

@@ -1,0 +1,6 @@
+id=device_config_changes
+name=Report only the device configs that changed
+version=v1
+versionCode=1
+author=K4_UN1CA
+description=Every sync of the device configs reported all of them as changed, because only the String references were compared, and the settings file was written again. Report and write only the ones that changed.
