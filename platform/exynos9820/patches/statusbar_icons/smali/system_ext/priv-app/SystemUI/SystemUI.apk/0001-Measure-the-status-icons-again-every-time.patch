@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: kusti420
+Date: Fri, 1 Jan 2027 12:00:00 +0900
+Subject: [PATCH] Measure the status icons again every time
+
+---
+diff --git a/smali_classes3/com/android/systemui/statusbar/phone/StatusIconContainer.smali b/smali_classes3/com/android/systemui/statusbar/phone/StatusIconContainer.smali
+index bb58d13..141cb45 100644
+--- a/smali_classes3/com/android/systemui/statusbar/phone/StatusIconContainer.smali
++++ b/smali_classes3/com/android/systemui/statusbar/phone/StatusIconContainer.smali
+@@ -893,6 +893,8 @@
+ 
+     check-cast v10, Landroid/view/View;
+ 
++    invoke-virtual {v10}, Landroid/view/View;->forceLayout()V
++
+     invoke-virtual {p0, v10, v6, p2}, Landroid/widget/LinearLayout;->measureChild(Landroid/view/View;II)V
+ 
+     add-int/lit8 v11, v1, -0x1

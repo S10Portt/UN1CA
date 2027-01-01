@@ -1,0 +1,6 @@
+id=statusbar_icons
+name=Stale width of the status bar icons
+version=v1
+versionCode=1
+author=kusti420
+description=An icon that was once measured without a drawable kept its width of 0 from the measure cache and pushed the icons next to it out of the status bar. Measure the icons again every time.
