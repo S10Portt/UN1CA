@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: kusti420
+Date: Fri, 1 Jan 2027 12:00:00 +0900
+Subject: [PATCH] Send the end of the early wakeup
+
+---
+diff --git a/smali_classes3/com/honeyspace/gesture/recentsanimation/LeashUpdater$leashOverLayBlurAnimation$lambda$0$1$$inlined$doOnEnd$1.smali b/smali_classes3/com/honeyspace/gesture/recentsanimation/LeashUpdater$leashOverLayBlurAnimation$lambda$0$1$$inlined$doOnEnd$1.smali
+index bcec3db..8f4a063 100644
+--- a/smali_classes3/com/honeyspace/gesture/recentsanimation/LeashUpdater$leashOverLayBlurAnimation$lambda$0$1$$inlined$doOnEnd$1.smali
++++ b/smali_classes3/com/honeyspace/gesture/recentsanimation/LeashUpdater$leashOverLayBlurAnimation$lambda$0$1$$inlined$doOnEnd$1.smali
+@@ -126,6 +126,8 @@
+ 
+     invoke-virtual {p1, v0}, Lcom/android/systemui/shared/launcher/ScTransactionCompat;->setEarlyWakeupEnd(Lcom/android/systemui/shared/launcher/EarlyWakeupInfoCompat;)Lcom/android/systemui/shared/launcher/ScTransactionCompat;
+ 
++    invoke-virtual {p1}, Lcom/android/systemui/shared/launcher/ScTransactionCompat;->apply()V
++
+     iget-object p1, p0, Lcom/honeyspace/gesture/recentsanimation/LeashUpdater$leashOverLayBlurAnimation$lambda$0$1$$inlined$doOnEnd$1;->$releaseCheck$inlined:Lcom/honeyspace/sdk/transition/TransitionTargets$ReleaseCheck;
+ 
+     const/4 v0, 0x1

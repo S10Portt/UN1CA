@@ -1,0 +1,6 @@
+id=home_early_wakeup
+name=End the early wakeup of the recents blur
+version=v1
+versionCode=1
+author=kusti420
+description=One UI Home asks SurfaceFlinger to wake up early while it blurs the recents transition, but never sends the request that ends it. Send it.
