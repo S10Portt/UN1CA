@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: kusti420
+Date: Fri, 1 Jan 2027 12:00:00 +0900
+Subject: [PATCH] Close the sockets of the DNS check
+
+---
+diff --git a/smali/com/samsung/android/server/wifi/wcm/DnsThread.smali b/smali/com/samsung/android/server/wifi/wcm/DnsThread.smali
+index 493aaaa..675b722 100644
+--- a/smali/com/samsung/android/server/wifi/wcm/DnsThread.smali
++++ b/smali/com/samsung/android/server/wifi/wcm/DnsThread.smali
+@@ -270,7 +270,7 @@
+     iput-object v10, v1, Lcom/samsung/android/server/wifi/wcm/DnsThread;->mDnsPingerHandler:Lcom/samsung/android/server/wifi/wcm/DnsThread$DnsPingerHandler;
+ 
+     :cond_2
+-    invoke-virtual {v13}, Landroid/os/HandlerThread;->quit()Z
++    invoke-virtual {v13}, Landroid/os/HandlerThread;->quitSafely()Z
+ 
+     invoke-virtual {v13}, Landroid/os/HandlerThread;->interrupt()V
+ 
+@@ -326,7 +326,7 @@
+     iput-object v10, v1, Lcom/samsung/android/server/wifi/wcm/DnsThread;->mDnsPingerHandler:Lcom/samsung/android/server/wifi/wcm/DnsThread$DnsPingerHandler;
+ 
+     :cond_4
+-    invoke-virtual {v13}, Landroid/os/HandlerThread;->quit()Z
++    invoke-virtual {v13}, Landroid/os/HandlerThread;->quitSafely()Z
+ 
+     invoke-virtual {v13}, Landroid/os/HandlerThread;->interrupt()V
+ 
+@@ -344,7 +344,7 @@
+     iput-object v10, v1, Lcom/samsung/android/server/wifi/wcm/DnsThread;->mDnsPingerHandler:Lcom/samsung/android/server/wifi/wcm/DnsThread$DnsPingerHandler;
+ 
+     :cond_5
+-    invoke-virtual {v13}, Landroid/os/HandlerThread;->quit()Z
++    invoke-virtual {v13}, Landroid/os/HandlerThread;->quitSafely()Z
+ 
+     invoke-virtual {v13}, Landroid/os/HandlerThread;->interrupt()V
+ 

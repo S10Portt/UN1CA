@@ -1,0 +1,6 @@
+id=wifi_dns_check
+name=Close the sockets of the Wi-Fi DNS check
+version=v1
+versionCode=1
+author=kusti420
+description=The thread of the DNS check was stopped before it got to close the sockets of the DNS servers that did not answer.
