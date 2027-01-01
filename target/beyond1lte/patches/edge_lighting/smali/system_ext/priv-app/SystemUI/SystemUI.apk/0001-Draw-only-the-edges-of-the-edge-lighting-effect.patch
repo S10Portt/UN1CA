@@ -1,0 +1,145 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GoRhanHee <gorhanhee01@gmail.com>
+Date: Fri, 1 Jan 2027 12:00:00 +0900
+Subject: [PATCH] Draw only the edges of the edge lighting effect
+
+---
+diff --git a/smali_classes2/com/android/systemui/edgelighting/effect/view/DrawEdgeLayout.smali b/smali_classes2/com/android/systemui/edgelighting/effect/view/DrawEdgeLayout.smali
+index 1d2f526..fb22cf5 100644
+--- a/smali_classes2/com/android/systemui/edgelighting/effect/view/DrawEdgeLayout.smali
++++ b/smali_classes2/com/android/systemui/edgelighting/effect/view/DrawEdgeLayout.smali
+@@ -203,6 +203,134 @@
+ .method public dispatchDraw(Landroid/graphics/Canvas;)V
+     .locals 17
+ 
++    move-object/from16 v7, p0
++
++    move-object/from16 v8, p1
++
++    # Only strips along the edges stay visible. Filling a layer of the whole screen and clearing most of it
++    # again is too much for the GPU at WQHD+, so draw the four strips on their own.
++    iget-boolean v0, v7, Lcom/android/systemui/edgelighting/effect/view/DrawEdgeLayout;->mMaskingEdgeArea:Z
++
++    if-eqz v0, :cond_whole
++
++    iget-boolean v0, v7, Lcom/android/systemui/edgelighting/effect/view/DrawEdgeLayout;->mIsNoFrame:Z
++
++    if-nez v0, :cond_whole
++
++    invoke-static {}, Lcom/android/systemui/edgelighting/effect/utils/Utils;->isLargeCoverFlipFolded()Z
++
++    move-result v0
++
++    if-nez v0, :cond_whole
++
++    invoke-virtual {v8}, Landroid/graphics/Canvas;->getWidth()I
++
++    move-result v0
++
++    invoke-virtual {v8}, Landroid/graphics/Canvas;->getHeight()I
++
++    move-result v1
++
++    iget v2, v7, Lcom/android/systemui/edgelighting/effect/view/DrawEdgeLayout;->mWidth:I
++
++    iget v3, v7, Lcom/android/systemui/edgelighting/effect/view/DrawEdgeLayout;->mHeight:I
++
++    iget v4, v7, Lcom/android/systemui/edgelighting/effect/view/DrawEdgeLayout;->mStrokeWidth:F
++
++    float-to-int v4, v4
++
++    add-int/lit8 v4, v4, 0x3
++
++    # The top and bottom strips have to hold the rounded corners.
++    invoke-static {v2, v3}, Ljava/lang/Math;->min(II)I
++
++    move-result v5
++
++    div-int/lit8 v5, v5, 0x6
++
++    add-int/2addr v5, v4
++
++    mul-int/lit8 v6, v5, 0x2
++
++    if-ge v6, v3, :cond_whole
++
++    mul-int/lit8 v6, v4, 0x2
++
++    if-ge v6, v2, :cond_whole
++
++    sub-int/2addr v2, v4
++
++    sub-int/2addr v3, v5
++
++    const/4 v6, 0x0
++
++    move v9, v6
++
++    move v10, v6
++
++    move v11, v0
++
++    move v12, v5
++
++    invoke-virtual/range {v7 .. v12}, Lcom/android/systemui/edgelighting/effect/view/DrawEdgeLayout;->drawEdgeStrip(Landroid/graphics/Canvas;IIII)V
++
++    move v9, v6
++
++    move v10, v3
++
++    move v11, v0
++
++    move v12, v1
++
++    invoke-virtual/range {v7 .. v12}, Lcom/android/systemui/edgelighting/effect/view/DrawEdgeLayout;->drawEdgeStrip(Landroid/graphics/Canvas;IIII)V
++
++    move v9, v6
++
++    move v10, v5
++
++    move v11, v4
++
++    move v12, v3
++
++    invoke-virtual/range {v7 .. v12}, Lcom/android/systemui/edgelighting/effect/view/DrawEdgeLayout;->drawEdgeStrip(Landroid/graphics/Canvas;IIII)V
++
++    move v9, v2
++
++    move v10, v5
++
++    move v11, v0
++
++    move v12, v3
++
++    invoke-virtual/range {v7 .. v12}, Lcom/android/systemui/edgelighting/effect/view/DrawEdgeLayout;->drawEdgeStrip(Landroid/graphics/Canvas;IIII)V
++
++    return-void
++
++    :cond_whole
++    invoke-virtual {v7, v8}, Lcom/android/systemui/edgelighting/effect/view/DrawEdgeLayout;->drawEdge(Landroid/graphics/Canvas;)V
++
++    return-void
++.end method
++
++.method public final drawEdgeStrip(Landroid/graphics/Canvas;IIII)V
++    .locals 1
++
++    invoke-virtual {p1}, Landroid/graphics/Canvas;->save()I
++
++    move-result v0
++
++    invoke-virtual {p1, p2, p3, p4, p5}, Landroid/graphics/Canvas;->clipRect(IIII)Z
++
++    invoke-virtual {p0, p1}, Lcom/android/systemui/edgelighting/effect/view/DrawEdgeLayout;->drawEdge(Landroid/graphics/Canvas;)V
++
++    invoke-virtual {p1, v0}, Landroid/graphics/Canvas;->restoreToCount(I)V
++
++    return-void
++.end method
++
++.method public final drawEdge(Landroid/graphics/Canvas;)V
++    .locals 17
++
+     move-object/from16 v0, p0
+ 
+     move-object/from16 v1, p1

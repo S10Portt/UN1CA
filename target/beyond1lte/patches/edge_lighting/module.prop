@@ -1,4 +1,4 @@
 id=edge_lighting
 name=Edge lighting fix
-author=salvogiangri
-description=Fixes Edge lighting corner radius.
+author=salvogiangri, GoRhanHee
+description=Fixes Edge lighting corner radius. Draws only the strips along the edges, as the GPU can not keep up with the whole screen at WQHD+.
