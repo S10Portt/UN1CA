@@ -1,0 +1,6 @@
+id=privacy_importance
+name=Importance of the apps behind the privacy indicators
+version=v1
+versionCode=1
+author=kusti420
+description=SystemUI fetched the list of all running processes on every camera, microphone and location access and used the first process of the app in it. Ask for the importance of the app instead, like AOSP does.

@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: kusti420
+Date: Fri, 1 Jan 2027 12:00:00 +0900
+Subject: [PATCH] Ask only for the importance of the uid
+
+---
+diff --git a/smali_classes2/com/android/systemui/privacy/AppOpsPrivacyItemMonitor.smali b/smali_classes2/com/android/systemui/privacy/AppOpsPrivacyItemMonitor.smali
+index 2ab897c..7633d8e 100644
+--- a/smali_classes2/com/android/systemui/privacy/AppOpsPrivacyItemMonitor.smali
++++ b/smali_classes2/com/android/systemui/privacy/AppOpsPrivacyItemMonitor.smali
+@@ -460,40 +460,8 @@
+ .end method
+ 
+ .method public final getUidImportance(I)I
+-    .locals 3
+-
+-    iget-object v0, p0, Lcom/android/systemui/privacy/AppOpsPrivacyItemMonitor;->activityManager:Landroid/app/ActivityManager;
+-
+-    invoke-virtual {v0}, Landroid/app/ActivityManager;->getRunningAppProcesses()Ljava/util/List;
+-
+-    move-result-object v0
+-
+-    invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+-
+-    move-result-object v0
+-
+-    :cond_0
+-    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
+-
+-    move-result v1
+-
+-    if-eqz v1, :cond_1
+-
+-    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+-
+-    move-result-object v1
+-
+-    check-cast v1, Landroid/app/ActivityManager$RunningAppProcessInfo;
+-
+-    iget v2, v1, Landroid/app/ActivityManager$RunningAppProcessInfo;->uid:I
+-
+-    if-ne v2, p1, :cond_0
+-
+-    iget p0, v1, Landroid/app/ActivityManager$RunningAppProcessInfo;->importance:I
+-
+-    return p0
++    .locals 0
+ 
+-    :cond_1
+     iget-object p0, p0, Lcom/android/systemui/privacy/AppOpsPrivacyItemMonitor;->activityManager:Landroid/app/ActivityManager;
+ 
+     invoke-virtual {p0, p1}, Landroid/app/ActivityManager;->getUidImportance(I)I
