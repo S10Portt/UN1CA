@@ -1,0 +1,6 @@
+id=ril_request_support
+name=Answer the radio requests that only an AIDL HAL knows
+version=v1
+versionCode=1
+author=kusti420
+description=The framework of the S26 has Samsung requests that the HIDL radio HAL of the S10 does not know. They were queued without an answer, and RilMonitor restarted the ril-daemon after ten minutes. Answer them with REQUEST_NOT_SUPPORTED.
