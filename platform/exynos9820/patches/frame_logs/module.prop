@@ -1,0 +1,6 @@
+id=frame_logs
+name=Do not log on every frame
+version=v1
+versionCode=1
+author=kusti420
+description=The framework, SystemUI and One UI Home write log lines on every frame of an animation, some of them with a stack trace. Drop them, or write them only when their log.tag property asks for it.

@@ -1,0 +1,90 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: kusti420
+Date: Fri, 1 Jan 2027 12:00:00 +0900
+Subject: [PATCH] Log only when log.tag.HoneySpace asks for it
+
+---
+diff --git a/smali_classes2/com/honeyspace/common/log/LogTagBuildersKt.smali b/smali_classes2/com/honeyspace/common/log/LogTagBuildersKt.smali
+index 4dda81b..511ea22 100644
+--- a/smali_classes2/com/honeyspace/common/log/LogTagBuildersKt.smali
++++ b/smali_classes2/com/honeyspace/common/log/LogTagBuildersKt.smali
+@@ -62,6 +62,19 @@
+ 
+     invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+ 
++    const-string v0, "HoneySpace"
++
++    const/4 v1, 0x3
++
++    invoke-static {v0, v1}, Landroid/util/Log;->isLoggable(Ljava/lang/String;I)Z
++
++    move-result v0
++
++    if-nez v0, :cond_0
++
++    return-void
++
++    :cond_0
+     invoke-interface {p0}, Lcom/honeyspace/common/log/LogTag;->getTAG()Ljava/lang/String;
+ 
+     move-result-object p0
+@@ -94,6 +107,19 @@
+ 
+     invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+ 
++    const-string v0, "HoneySpace"
++
++    const/4 v1, 0x3
++
++    invoke-static {v0, v1}, Landroid/util/Log;->isLoggable(Ljava/lang/String;I)Z
++
++    move-result v0
++
++    if-nez v0, :cond_0
++
++    return-void
++
++    :cond_0
+     new-instance v0, Ljava/lang/StringBuilder;
+ 
+     const-string v1, "HoneySpace."
+@@ -337,6 +363,19 @@
+ 
+     invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+ 
++    const-string v0, "HoneySpace"
++
++    const/4 v1, 0x3
++
++    invoke-static {v0, v1}, Landroid/util/Log;->isLoggable(Ljava/lang/String;I)Z
++
++    move-result v0
++
++    if-nez v0, :cond_0
++
++    return-void
++
++    :cond_0
+     invoke-interface {p0}, Lcom/honeyspace/common/log/LogTag;->getTAG()Ljava/lang/String;
+ 
+     move-result-object p0
+@@ -369,6 +408,19 @@
+ 
+     invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+ 
++    const-string v0, "HoneySpace"
++
++    const/4 v1, 0x3
++
++    invoke-static {v0, v1}, Landroid/util/Log;->isLoggable(Ljava/lang/String;I)Z
++
++    move-result v0
++
++    if-nez v0, :cond_0
++
++    return-void
++
++    :cond_0
+     new-instance v0, Ljava/lang/StringBuilder;
+ 
+     const-string v1, "HoneySpace."

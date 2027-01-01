@@ -1,0 +1,7 @@
+# D logs on every frame of the quick panel, lock screen and blur. `setprop log.tag.<tag> D` brings them back.
+log.tag.ImmersiveScrollAnimator=I
+log.tag.PanelSplitOpenAnimator=I
+log.tag.PluginLockMediatorImpl=I
+log.tag.QuickPanelLog=I
+log.tag.SecPanelSplitHelper=I
+log.tag.SurfaceComposerClient=I

@@ -1,0 +1,76 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: kusti420
+Date: Fri, 1 Jan 2027 12:00:00 +0900
+Subject: [PATCH] Do not log SystemUI animations on every frame
+
+---
+diff --git a/smali_classes2/com/android/systemui/blur/SecQpBlurController$1$1$2$$ExternalSyntheticOutline0.smali b/smali_classes2/com/android/systemui/blur/SecQpBlurController$1$1$2$$ExternalSyntheticOutline0.smali
+index a497564..4fac8c3 100644
+--- a/smali_classes2/com/android/systemui/blur/SecQpBlurController$1$1$2$$ExternalSyntheticOutline0.smali
++++ b/smali_classes2/com/android/systemui/blur/SecQpBlurController$1$1$2$$ExternalSyntheticOutline0.smali
+@@ -7,6 +7,17 @@
+ .method public static m(FLjava/lang/String;Ljava/lang/String;)V
+     .locals 1
+ 
++    const/4 v0, 0x3
++
++    invoke-static {p2, v0}, Landroid/util/Log;->isLoggable(Ljava/lang/String;I)Z
++
++    move-result v0
++
++    if-nez v0, :cond_0
++
++    return-void
++
++    :cond_0
+     new-instance v0, Ljava/lang/StringBuilder;
+ 
+     invoke-direct {v0, p1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+diff --git a/smali_classes3/com/android/systemui/qs/animator/QSAnimView.smali b/smali_classes3/com/android/systemui/qs/animator/QSAnimView.smali
+index 5b74990..acb797c 100644
+--- a/smali_classes3/com/android/systemui/qs/animator/QSAnimView.smali
++++ b/smali_classes3/com/android/systemui/qs/animator/QSAnimView.smali
+@@ -94,18 +94,6 @@
+ 
+     move-result-object p0
+ 
+-    const/4 v0, 0x3
+-
+-    invoke-static {v0, p1}, Landroid/os/Debug;->getCallers(II)Ljava/lang/String;
+-
+-    move-result-object p1
+-
+-    const-string v0, " "
+-
+-    invoke-static {p0, v0, p1}, Landroidx/concurrent/futures/AbstractResolvableFuture$$ExternalSyntheticOutline0;->m(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object p0
+-
+     return-object p0
+ .end method
+ 
+diff --git a/smali_classes4/com/android/wm/shell/protolog/ShellProtoLogGroup.smali b/smali_classes4/com/android/wm/shell/protolog/ShellProtoLogGroup.smali
+index b9db6da..4fb7d7a 100644
+--- a/smali_classes4/com/android/wm/shell/protolog/ShellProtoLogGroup.smali
++++ b/smali_classes4/com/android/wm/shell/protolog/ShellProtoLogGroup.smali
+@@ -665,6 +665,20 @@
+ 
+     sput-object v0, Lcom/android/wm/shell/protolog/ShellProtoLogGroup;->$VALUES:[Lcom/android/wm/shell/protolog/ShellProtoLogGroup;
+ 
++    const/4 v1, 0x0
++
++    sget-object v0, Lcom/android/wm/shell/protolog/ShellProtoLogGroup;->WM_SHELL_TASK_ORG:Lcom/android/wm/shell/protolog/ShellProtoLogGroup;
++
++    invoke-virtual {v0, v1}, Lcom/android/wm/shell/protolog/ShellProtoLogGroup;->setLogToLogcat(Z)V
++
++    sget-object v0, Lcom/android/wm/shell/protolog/ShellProtoLogGroup;->WM_SHELL_DRAG_AND_DROP:Lcom/android/wm/shell/protolog/ShellProtoLogGroup;
++
++    invoke-virtual {v0, v1}, Lcom/android/wm/shell/protolog/ShellProtoLogGroup;->setLogToLogcat(Z)V
++
++    sget-object v0, Lcom/android/wm/shell/protolog/ShellProtoLogGroup;->WM_SHELL_RECENT_TASKS:Lcom/android/wm/shell/protolog/ShellProtoLogGroup;
++
++    invoke-virtual {v0, v1}, Lcom/android/wm/shell/protolog/ShellProtoLogGroup;->setLogToLogcat(Z)V
++
+     return-void
+ .end method
+ 
