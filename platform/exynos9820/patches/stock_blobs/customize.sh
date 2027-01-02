@@ -1,5 +1,4 @@
 # Selected from the reference stock_blobs module; see target/beyond1lte/README.md
-# Hotword and 32-bit WFD replacements still need base-specific validation.
 LOG_STEP_IN "- Replacing GameDriver"
 if [ -d "$WORK_DIR/system/system/priv-app/GameDriver-EX2600" ]; then
     DELETE_FROM_WORK_DIR "system" "system/priv-app/GameDriver-EX2600"
@@ -182,6 +181,27 @@ if [[ "$TARGET_CODENAME" == "beyond1lte" ]]; then
     # Only SBC playback is validated; AAC/LDAC remain unverified.
     SET_PROP "system" "persist.bluetooth.a2dp_offload.disabled" "true"
 fi
+
+# The voice models in the "OK Google" enrollment apps are made for one DSP. The S26 ones don't load on the
+# Cortex-M4 of the S10. The stock apps are in the system partition, but their privapp permissions are only
+# allowed in product, where the apps of the donor are.
+LOG_STEP_IN "- Replacing OK Google enrollment apps"
+_HOTWORD_SRC="$FW_DIR/$(cut -d "/" -f 1 -s <<< "$TARGET_FIRMWARE")_$(cut -d "/" -f 2 -s <<< "$TARGET_FIRMWARE")/system/system/priv-app"
+while IFS= read -r f; do
+    DELETE_FROM_WORK_DIR "product" "priv-app/$f"
+done < <(find "$WORK_DIR/product/priv-app" -maxdepth 1 -type d -name "HotwordEnrollment*" -printf "%f\n")
+for f in "HotwordEnrollmentOKGoogleExCORTEXM4" "HotwordEnrollmentXGoogleExCORTEXM4"; do
+    if [ ! -f "$_HOTWORD_SRC/$f/$f.apk" ]; then
+        ABORT "Missing $f.apk in the target firmware"
+    fi
+    LOG "- Adding /product/priv-app/$f/$f.apk from the target firmware"
+    EVAL "mkdir -p \"$WORK_DIR/product/priv-app/$f\""
+    EVAL "cp \"$_HOTWORD_SRC/$f/$f.apk\" \"$WORK_DIR/product/priv-app/$f/$f.apk\""
+    SET_METADATA "product" "priv-app/$f" 0 0 755 "u:object_r:system_file:s0"
+    SET_METADATA "product" "priv-app/$f/$f.apk" 0 0 644 "u:object_r:system_file:s0"
+done
+unset _HOTWORD_SRC f
+LOG_STEP_OUT
 
 LOG_STEP_IN "- Adding stock NFC Case features"
 ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/etc/permissions/com.sec.feature.cover.sview.xml" 0 0 644 "u:object_r:system_file:s0"
