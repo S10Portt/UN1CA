@@ -64,6 +64,63 @@
     return-void
 .end method
 
+.method private static applyFallbacks(Ljava/util/Map;Ljava/util/Map;)V
+    .locals 2
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/Map<",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            ">;",
+            "Ljava/util/Map<",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            ">;)V"
+        }
+    .end annotation
+
+    invoke-interface {p1}, Ljava/util/Map;->entrySet()Ljava/util/Set;
+
+    move-result-object p1
+
+    invoke-interface {p1}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
+
+    move-result-object p1
+
+    :goto_8
+    invoke-interface {p1}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_24
+
+    invoke-interface {p1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ljava/util/Map$Entry;
+
+    invoke-interface {v0}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/lang/String;
+
+    invoke-interface {v0}, Ljava/util/Map$Entry;->getValue()Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ljava/lang/String;
+
+    invoke-interface {p0, v1, v0}, Ljava/util/Map;->putIfAbsent(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    goto :goto_8
+
+    :cond_24
+    return-void
+.end method
+
 .method private static buildNormalized(Ljava/util/Map;Ljava/lang/String;)Lorg/json/JSONObject;
     .locals 29
     .annotation system Ldalvik/annotation/Signature;
@@ -97,13 +154,13 @@
 
     check-cast v3, Ljava/lang/String;
 
-    if-eqz v3, :cond_2ad
+    if-eqz v3, :cond_2c0
 
     invoke-virtual {v3}, Ljava/lang/String;->isEmpty()Z
 
     move-result v4
 
-    if-nez v4, :cond_2ad
+    if-nez v4, :cond_2c0
 
     invoke-static {v2, v3}, Lio/mesalabs/unica/settings/pif/PifImport;->validateValue(Ljava/lang/String;Ljava/lang/String;)V
 
@@ -117,7 +174,7 @@
 
     move-result v5
 
-    if-eqz v5, :cond_2a5
+    if-eqz v5, :cond_2b8
 
     const/4 v5, 0x1
 
@@ -149,45 +206,74 @@
 
     invoke-interface {v0, v11, v10}, Ljava/util/Map;->putIfAbsent(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    const-string v10, "RELEASE"
+    const-string v10, "MANUFACTURER"
 
-    const-string v12, "ID"
+    invoke-interface {v0, v10}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
 
-    const-string v13, "INCREMENTAL"
+    move-result v12
 
-    const-string v14, "TYPE"
+    if-nez v12, :cond_5c
 
-    const-string v15, "TAGS"
+    invoke-interface {v0, v7}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
-    filled-new-array {v10, v12, v13, v14, v15}, [Ljava/lang/String;
+    move-result-object v12
 
-    move-result-object v16
+    check-cast v12, Ljava/lang/String;
 
-    move/from16 v17, v6
+    const-string v13, "google"
 
-    const/4 v6, 0x4
+    invoke-virtual {v13, v12}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+
+    move-result v12
+
+    if-eqz v12, :cond_5c
+
+    const-string v12, "Google"
+
+    invoke-interface {v0, v10, v12}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    :cond_5c
+    const-string v12, "RELEASE"
+
+    const-string v13, "ID"
+
+    const-string v14, "INCREMENTAL"
+
+    const-string v15, "TYPE"
+
+    move/from16 v16, v6
+
+    const-string v6, "TAGS"
+
+    filled-new-array {v12, v13, v14, v15, v6}, [Ljava/lang/String;
+
+    move-result-object v17
 
     move/from16 v18, v8
 
-    invoke-virtual {v4, v6}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
+    const/4 v8, 0x4
 
-    move-result-object v8
-
-    move/from16 v19, v6
-
-    const/4 v6, 0x5
-
-    invoke-virtual {v4, v6}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
+    invoke-virtual {v4, v8}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
 
     move-result-object v5
 
-    const/4 v6, 0x6
+    move/from16 v20, v8
 
-    invoke-virtual {v4, v6}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
+    const/4 v8, 0x5
+
+    move-object/from16 v21, v6
+
+    invoke-virtual {v4, v8}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
 
     move-result-object v6
 
-    move-object/from16 v22, v15
+    const/4 v8, 0x6
+
+    invoke-virtual {v4, v8}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
+
+    move-result-object v8
+
+    move-object/from16 v23, v15
 
     const/4 v15, 0x7
 
@@ -195,7 +281,7 @@
 
     move-result-object v15
 
-    move-object/from16 v23, v14
+    move-object/from16 v24, v14
 
     const/16 v14, 0x8
 
@@ -203,20 +289,20 @@
 
     move-result-object v4
 
-    filled-new-array {v8, v5, v6, v15, v4}, [Ljava/lang/String;
+    filled-new-array {v5, v6, v8, v15, v4}, [Ljava/lang/String;
 
     move-result-object v4
 
     const/4 v6, 0x0
 
-    :goto_78
+    :goto_95
     const-string v8, "CANARY"
 
     const/4 v14, 0x5
 
-    if-ge v6, v14, :cond_ce
+    if-ge v6, v14, :cond_eb
 
-    aget-object v15, v16, v6
+    aget-object v15, v17, v6
 
     invoke-interface {v0, v15}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
@@ -224,9 +310,9 @@
 
     check-cast v15, Ljava/lang/String;
 
-    if-eqz v15, :cond_c9
+    if-eqz v15, :cond_e6
 
-    const/16 v21, 0x0
+    const/16 v22, 0x0
 
     aget-object v5, v4, v6
 
@@ -234,15 +320,15 @@
 
     move-result v5
 
-    if-nez v5, :cond_cb
+    if-nez v5, :cond_e8
 
-    aget-object v5, v16, v6
+    aget-object v5, v17, v6
 
-    invoke-virtual {v10, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v12, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v5
 
-    if-eqz v5, :cond_ae
+    if-eqz v5, :cond_cb
 
     aget-object v5, v4, v6
 
@@ -250,7 +336,7 @@
 
     move-result v5
 
-    if-eqz v5, :cond_ae
+    if-eqz v5, :cond_cb
 
     sget-object v5, Lio/mesalabs/unica/settings/pif/PifImport;->NUMERIC_RELEASE:Ljava/util/regex/Pattern;
 
@@ -262,14 +348,14 @@
 
     move-result v5
 
-    if-eqz v5, :cond_ae
+    if-eqz v5, :cond_cb
 
-    goto :goto_cb
+    goto :goto_e8
 
-    :cond_ae
+    :cond_cb
     new-instance v0, Ljava/lang/IllegalArgumentException;
 
-    aget-object v1, v16, v6
+    aget-object v1, v17, v6
 
     new-instance v2, Ljava/lang/StringBuilder;
 
@@ -293,17 +379,17 @@
 
     throw v0
 
-    :cond_c9
-    const/16 v21, 0x0
+    :cond_e6
+    const/16 v22, 0x0
 
-    :cond_cb
-    :goto_cb
+    :cond_e8
+    :goto_e8
     add-int/lit8 v6, v6, 0x1
 
-    goto :goto_78
+    goto :goto_95
 
-    :cond_ce
-    const/16 v21, 0x0
+    :cond_eb
+    const/16 v22, 0x0
 
     invoke-interface {v0, v11}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
@@ -323,53 +409,53 @@
 
     move-result-object v14
 
-    if-eqz v14, :cond_e7
+    if-eqz v14, :cond_104
 
     invoke-interface {v0, v6, v14}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    :cond_e7
+    :cond_104
     sget-object v14, Lio/mesalabs/unica/settings/pif/PifImport;->REQUIRED_FIELDS:[Ljava/lang/String;
 
     array-length v15, v14
 
-    move-object/from16 v16, v4
+    move-object/from16 v17, v4
 
-    move/from16 v4, v21
+    move/from16 v4, v22
 
-    :goto_ee
-    if-ge v4, v15, :cond_127
+    :goto_10b
+    if-ge v4, v15, :cond_144
 
-    move/from16 v24, v4
+    move/from16 v25, v4
 
-    aget-object v4, v14, v24
+    aget-object v4, v14, v25
 
     invoke-interface {v0, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
-    move-result-object v25
+    move-result-object v26
 
-    move-object/from16 v26, v14
-
-    move-object/from16 v14, v25
-
-    check-cast v14, Ljava/lang/String;
-
-    if-eqz v14, :cond_10e
-
-    invoke-virtual {v14}, Ljava/lang/String;->isEmpty()Z
-
-    move-result v25
-
-    if-nez v25, :cond_10e
-
-    invoke-static {v4, v14}, Lio/mesalabs/unica/settings/pif/PifImport;->validateValue(Ljava/lang/String;Ljava/lang/String;)V
-
-    add-int/lit8 v4, v24, 0x1
+    move-object/from16 v27, v14
 
     move-object/from16 v14, v26
 
-    goto :goto_ee
+    check-cast v14, Ljava/lang/String;
 
-    :cond_10e
+    if-eqz v14, :cond_12b
+
+    invoke-virtual {v14}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v26
+
+    if-nez v26, :cond_12b
+
+    invoke-static {v4, v14}, Lio/mesalabs/unica/settings/pif/PifImport;->validateValue(Ljava/lang/String;Ljava/lang/String;)V
+
+    add-int/lit8 v4, v25, 0x1
+
+    move-object/from16 v14, v27
+
+    goto :goto_10b
+
+    :cond_12b
     new-instance v0, Ljava/lang/IllegalArgumentException;
 
     new-instance v1, Ljava/lang/StringBuilder;
@@ -394,7 +480,7 @@
 
     throw v0
 
-    :cond_127
+    :cond_144
     invoke-interface {v0, v6}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v4
@@ -407,86 +493,82 @@
 
     const/4 v14, 0x1
 
-    if-lt v4, v14, :cond_29d
+    if-lt v4, v14, :cond_2b0
 
     const/16 v14, 0x25
 
-    if-gt v4, v14, :cond_29d
+    if-gt v4, v14, :cond_2b0
 
     const-string v15, "SECURITY_PATCH"
 
     invoke-interface {v0, v15}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
-    move-result-object v24
+    move-result-object v25
 
-    check-cast v24, Ljava/lang/String;
+    check-cast v25, Ljava/lang/String;
 
-    if-eqz v24, :cond_14c
+    if-eqz v25, :cond_169
 
-    invoke-virtual/range {v24 .. v24}, Ljava/lang/String;->isEmpty()Z
+    invoke-virtual/range {v25 .. v25}, Ljava/lang/String;->isEmpty()Z
 
-    move-result v25
+    move-result v26
 
-    if-eqz v25, :cond_149
+    if-eqz v26, :cond_166
 
-    goto :goto_14c
+    goto :goto_169
 
-    :cond_149
-    move-object/from16 v14, v24
+    :cond_166
+    move-object/from16 v14, v25
 
-    goto :goto_156
+    goto :goto_173
 
-    :cond_14c
-    :goto_14c
-    const/16 v20, 0x1
+    :cond_169
+    :goto_169
+    const/16 v19, 0x1
 
-    aget-object v24, v16, v20
+    aget-object v25, v17, v19
 
-    invoke-static/range {v24 .. v24}, Lio/mesalabs/unica/settings/pif/PifImport;->securityPatchFromBuildId(Ljava/lang/String;)Ljava/lang/String;
+    invoke-static/range {v25 .. v25}, Lio/mesalabs/unica/settings/pif/PifImport;->securityPatchFromBuildId(Ljava/lang/String;)Ljava/lang/String;
 
-    move-result-object v24
+    move-result-object v25
 
-    move-object/from16 v14, v24
+    move-object/from16 v14, v25
 
-    :goto_156
-    if-eqz v14, :cond_164
+    :goto_173
+    if-eqz v14, :cond_181
 
     invoke-virtual {v14}, Ljava/lang/String;->isEmpty()Z
 
-    move-result v24
+    move-result v25
 
-    if-nez v24, :cond_164
+    if-nez v25, :cond_181
 
     invoke-static {v15, v14}, Lio/mesalabs/unica/settings/pif/PifImport;->validateValue(Ljava/lang/String;Ljava/lang/String;)V
 
     invoke-static {v14}, Ljava/time/LocalDate;->parse(Ljava/lang/CharSequence;)Ljava/time/LocalDate;
 
-    :cond_164
-    move/from16 v24, v4
+    :cond_181
+    move/from16 v25, v4
 
     const-string v4, "SDK_INT"
 
     invoke-interface {v0, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
-    move-result-object v26
-
-    move-object/from16 v27, v4
-
-    move-object/from16 v4, v26
+    move-result-object v4
 
     check-cast v4, Ljava/lang/String;
 
-    if-eqz v4, :cond_192
+    if-eqz v4, :cond_1ab
 
     invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
 
-    move-result v26
+    move-result v27
 
-    if-nez v26, :cond_192
+    if-nez v27, :cond_1ab
 
-    move-object/from16 v26, v4
+    move-object/from16 v27, v4
 
-    invoke-static/range {v26 .. v26}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+    invoke-static/range {v27 .. v27}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
 
     move-result v4
 
@@ -494,15 +576,15 @@
 
     const/4 v14, 0x1
 
-    if-lt v4, v14, :cond_18a
+    if-lt v4, v14, :cond_1a3
 
     const/16 v14, 0x25
 
-    if-gt v4, v14, :cond_18a
+    if-gt v4, v14, :cond_1a3
 
-    goto :goto_196
+    goto :goto_1af
 
-    :cond_18a
+    :cond_1a3
     new-instance v0, Ljava/lang/IllegalArgumentException;
 
     const-string v1, "Unsupported SDK_INT"
@@ -511,12 +593,12 @@
 
     throw v0
 
-    :cond_192
-    move-object/from16 v26, v4
+    :cond_1ab
+    move-object/from16 v27, v4
 
     move-object/from16 v28, v14
 
-    :goto_196
+    :goto_1af
     const-string v4, "HARDWARE"
 
     invoke-interface {v0, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
@@ -525,28 +607,28 @@
 
     check-cast v14, Ljava/lang/String;
 
-    if-eqz v14, :cond_1a9
+    if-eqz v14, :cond_1c2
 
     invoke-virtual {v14}, Ljava/lang/String;->isEmpty()Z
 
-    move-result v25
+    move-result v26
 
-    if-nez v25, :cond_1a9
+    if-nez v26, :cond_1c2
 
     invoke-static {v4, v14}, Lio/mesalabs/unica/settings/pif/PifImport;->validateValue(Ljava/lang/String;Ljava/lang/String;)V
 
-    :cond_1a9
-    move-object/from16 v25, v4
+    :cond_1c2
+    move-object/from16 v26, v4
 
-    aget-object v4, v16, v21
+    aget-object v4, v17, v22
 
     invoke-virtual {v8, v4}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
 
     move-result v8
 
-    if-eqz v8, :cond_1e1
+    if-eqz v8, :cond_1fa
 
-    if-eqz v1, :cond_1c2
+    if-eqz v1, :cond_1db
 
     sget-object v8, Lio/mesalabs/unica/settings/pif/PifImport;->NUMERIC_RELEASE:Ljava/util/regex/Pattern;
 
@@ -558,20 +640,20 @@
 
     move-result v8
 
-    if-eqz v8, :cond_1c2
+    if-eqz v8, :cond_1db
 
-    goto :goto_1e2
+    goto :goto_1fb
 
-    :cond_1c2
-    invoke-interface {v0, v10}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
+    :cond_1db
+    invoke-interface {v0, v12}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
 
     move-result v1
 
-    if-eqz v1, :cond_1e1
+    if-eqz v1, :cond_1fa
 
     sget-object v1, Lio/mesalabs/unica/settings/pif/PifImport;->NUMERIC_RELEASE:Ljava/util/regex/Pattern;
 
-    invoke-interface {v0, v10}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-interface {v0, v12}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v8
 
@@ -585,43 +667,37 @@
 
     move-result v1
 
-    if-eqz v1, :cond_1e1
+    if-eqz v1, :cond_1fa
 
-    invoke-interface {v0, v10}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-interface {v0, v12}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v1
 
     check-cast v1, Ljava/lang/String;
 
-    goto :goto_1e2
+    goto :goto_1fb
 
-    :cond_1e1
+    :cond_1fa
     move-object v1, v4
 
-    :goto_1e2
+    :goto_1fb
     new-instance v4, Lorg/json/JSONObject;
 
     invoke-direct {v4}, Lorg/json/JSONObject;-><init>()V
 
-    const-string v8, "MANUFACTURER"
-
-    invoke-interface {v0, v8}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-interface {v0, v10}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v8
 
-    move-object/from16 v21, v14
-
-    const-string v14, "MANUFACTURER"
-
-    invoke-virtual {v4, v14, v8}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    invoke-virtual {v4, v10, v8}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
     const-string v8, "MODEL"
 
     invoke-interface {v0, v8}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
-    move-result-object v14
+    move-result-object v10
 
-    invoke-virtual {v4, v8, v14}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    invoke-virtual {v4, v8, v10}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
     invoke-virtual {v4, v2, v3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
@@ -639,79 +715,79 @@
 
     invoke-virtual {v4, v11, v5}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    invoke-static/range {v24 .. v24}, Ljava/lang/Integer;->toString(I)Ljava/lang/String;
+    invoke-static/range {v25 .. v25}, Ljava/lang/Integer;->toString(I)Ljava/lang/String;
 
     move-result-object v2
 
     invoke-virtual {v4, v6, v2}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    invoke-virtual {v4, v10, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    const/16 v20, 0x1
-
-    aget-object v1, v16, v20
-
     invoke-virtual {v4, v12, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    aget-object v1, v16, v17
+    const/16 v19, 0x1
+
+    aget-object v1, v17, v19
 
     invoke-virtual {v4, v13, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    aget-object v1, v16, v18
+    aget-object v1, v17, v16
+
+    move-object/from16 v2, v24
+
+    invoke-virtual {v4, v2, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    aget-object v1, v17, v18
 
     move-object/from16 v2, v23
 
     invoke-virtual {v4, v2, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    aget-object v1, v16, v19
+    aget-object v1, v17, v20
 
-    move-object/from16 v2, v22
+    move-object/from16 v2, v21
 
     invoke-virtual {v4, v2, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    if-eqz v28, :cond_242
+    if-eqz v28, :cond_257
 
     invoke-virtual/range {v28 .. v28}, Ljava/lang/String;->isEmpty()Z
 
     move-result v1
 
-    if-nez v1, :cond_242
+    if-nez v1, :cond_257
 
     move-object/from16 v1, v28
 
     invoke-virtual {v4, v15, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    :cond_242
-    if-eqz v21, :cond_251
+    :cond_257
+    if-eqz v14, :cond_264
 
-    invoke-virtual/range {v21 .. v21}, Ljava/lang/String;->isEmpty()Z
-
-    move-result v1
-
-    if-nez v1, :cond_251
-
-    move-object/from16 v14, v21
-
-    move-object/from16 v1, v25
-
-    invoke-virtual {v4, v1, v14}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    :cond_251
-    if-eqz v26, :cond_260
-
-    invoke-virtual/range {v26 .. v26}, Ljava/lang/String;->isEmpty()Z
+    invoke-virtual {v14}, Ljava/lang/String;->isEmpty()Z
 
     move-result v1
 
-    if-nez v1, :cond_260
+    if-nez v1, :cond_264
 
     move-object/from16 v1, v26
 
+    invoke-virtual {v4, v1, v14}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    :cond_264
+    if-eqz v27, :cond_273
+
+    invoke-virtual/range {v27 .. v27}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v1
+
+    if-nez v1, :cond_273
+
+    const-string v1, "SDK_INT"
+
     move-object/from16 v2, v27
 
-    invoke-virtual {v4, v2, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    invoke-virtual {v4, v1, v2}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    :cond_260
+    :cond_273
     const-string v1, "VERSION"
 
     invoke-interface {v0, v1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
@@ -720,24 +796,24 @@
 
     check-cast v1, Ljava/lang/String;
 
-    if-eqz v1, :cond_270
+    if-eqz v1, :cond_283
 
     invoke-virtual {v1}, Ljava/lang/String;->isEmpty()Z
 
     move-result v2
 
-    if-eqz v2, :cond_297
+    if-eqz v2, :cond_2aa
 
-    :cond_270
+    :cond_283
     invoke-interface {v0, v8}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v0
 
     check-cast v0, Ljava/lang/String;
 
-    const/16 v20, 0x1
+    const/16 v19, 0x1
 
-    aget-object v1, v16, v20
+    aget-object v1, v17, v19
 
     new-instance v2, Ljava/lang/StringBuilder;
 
@@ -767,14 +843,14 @@
 
     move-result-object v1
 
-    :cond_297
+    :cond_2aa
     const-string v0, "VERSION"
 
     invoke-virtual {v4, v0, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
     return-object v4
 
-    :cond_29d
+    :cond_2b0
     new-instance v0, Ljava/lang/IllegalArgumentException;
 
     const-string v1, "Unsupported FIRST_API_LEVEL"
@@ -783,7 +859,7 @@
 
     throw v0
 
-    :cond_2a5
+    :cond_2b8
     new-instance v0, Ljava/lang/IllegalArgumentException;
 
     const-string v1, "Invalid FINGERPRINT structure"
@@ -792,7 +868,7 @@
 
     throw v0
 
-    :cond_2ad
+    :cond_2c0
     new-instance v0, Ljava/lang/IllegalArgumentException;
 
     const-string v1, "Missing FINGERPRINT"
@@ -1334,7 +1410,7 @@
 .end method
 
 .method public static normalizeJson([BLjava/lang/String;)Lorg/json/JSONObject;
-    .locals 5
+    .locals 8
     .annotation system Ldalvik/annotation/Throws;
         value = {
             Ljava/lang/Exception;
@@ -1353,16 +1429,20 @@
 
     move-result p0
 
+    const/4 v1, 0x1
+
     if-eqz p0, :cond_14
 
-    const/4 p0, 0x1
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+    invoke-virtual {v0, v1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
 
     move-result-object v0
 
     :cond_14
-    invoke-virtual {v0}, Ljava/lang/String;->trim()Ljava/lang/String;
+    invoke-static {v0}, Lio/mesalabs/unica/settings/pif/PifImport;->stripLineComments(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
 
     move-result-object p0
 
@@ -1370,61 +1450,95 @@
 
     move-result v0
 
-    if-nez v0, :cond_8b
+    if-nez v0, :cond_ad
 
     new-instance v0, Ljava/util/HashMap;
 
     invoke-direct {v0}, Ljava/util/HashMap;-><init>()V
 
-    new-instance v1, Lorg/json/JSONObject;
+    new-instance v2, Ljava/util/HashMap;
 
-    invoke-direct {v1, p0}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
+    invoke-direct {v2}, Ljava/util/HashMap;-><init>()V
+
+    new-instance v3, Lorg/json/JSONObject;
+
+    invoke-direct {v3, p0}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
 
     invoke-static {p0}, Lio/mesalabs/unica/settings/pif/PifImport;->checkNoDuplicateKeys(Ljava/lang/String;)V
 
-    invoke-virtual {v1}, Lorg/json/JSONObject;->keys()Ljava/util/Iterator;
+    invoke-virtual {v3}, Lorg/json/JSONObject;->keys()Ljava/util/Iterator;
 
     move-result-object p0
 
-    :cond_2f
-    :goto_2f
+    :cond_38
+    :goto_38
     invoke-interface {p0}, Ljava/util/Iterator;->hasNext()Z
 
-    move-result v2
+    move-result v4
 
-    if-eqz v2, :cond_86
+    if-eqz v4, :cond_a5
 
     invoke-interface {p0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
-    move-result-object v2
+    move-result-object v4
 
-    check-cast v2, Ljava/lang/String;
+    check-cast v4, Ljava/lang/String;
 
-    invoke-virtual {v1, v2}, Lorg/json/JSONObject;->get(Ljava/lang/String;)Ljava/lang/Object;
+    invoke-virtual {v3, v4}, Lorg/json/JSONObject;->get(Ljava/lang/String;)Ljava/lang/Object;
 
-    move-result-object v3
+    move-result-object v5
 
-    instance-of v4, v3, Ljava/lang/String;
+    const-string v6, "*.security_patch"
 
-    if-nez v4, :cond_6b
+    invoke-virtual {v6, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    instance-of v4, v3, Ljava/lang/Number;
+    move-result v6
 
-    if-nez v4, :cond_6b
+    if-nez v6, :cond_5b
 
-    invoke-static {v2}, Lio/mesalabs/unica/settings/pif/PifImport;->canonical(Ljava/lang/String;)Ljava/lang/String;
+    const-string v6, "*api_level"
 
-    move-result-object v3
+    invoke-virtual {v6, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    invoke-static {v3}, Lio/mesalabs/unica/settings/pif/PifImport;->isKnownField(Ljava/lang/String;)Z
+    move-result v6
 
-    move-result v3
+    if-eqz v6, :cond_59
 
-    if-nez v3, :cond_52
+    goto :goto_5b
 
-    goto :goto_2f
+    :cond_59
+    const/4 v6, 0x0
 
-    :cond_52
+    goto :goto_5c
+
+    :cond_5b
+    :goto_5b
+    move v6, v1
+
+    :goto_5c
+    instance-of v7, v5, Ljava/lang/String;
+
+    if-nez v7, :cond_8a
+
+    instance-of v7, v5, Ljava/lang/Number;
+
+    if-nez v7, :cond_8a
+
+    if-nez v6, :cond_71
+
+    invoke-static {v4}, Lio/mesalabs/unica/settings/pif/PifImport;->canonical(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-static {v5}, Lio/mesalabs/unica/settings/pif/PifImport;->isKnownField(Ljava/lang/String;)Z
+
+    move-result v5
+
+    if-nez v5, :cond_71
+
+    goto :goto_38
+
+    :cond_71
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
     new-instance p1, Ljava/lang/StringBuilder;
@@ -1437,7 +1551,7 @@
 
     move-result-object p1
 
-    invoke-virtual {p1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p1, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object p1
 
@@ -1449,44 +1563,46 @@
 
     throw p0
 
-    :cond_6b
-    invoke-static {v3}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
+    :cond_8a
+    invoke-static {v5}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
 
-    move-result-object v3
+    move-result-object v5
 
-    invoke-virtual {v3}, Ljava/lang/String;->trim()Ljava/lang/String;
+    invoke-virtual {v5}, Ljava/lang/String;->trim()Ljava/lang/String;
 
-    move-result-object v3
+    move-result-object v5
 
-    const-string v4, "null"
+    const-string v6, "null"
 
-    invoke-virtual {v4, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v6, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    move-result v4
+    move-result v6
 
-    if-nez v4, :cond_2f
+    if-nez v6, :cond_38
 
-    invoke-virtual {v3}, Ljava/lang/String;->isEmpty()Z
+    invoke-virtual {v5}, Ljava/lang/String;->isEmpty()Z
 
-    move-result v4
+    move-result v6
 
-    if-eqz v4, :cond_82
+    if-eqz v6, :cond_a1
 
-    goto :goto_2f
+    goto :goto_38
 
-    :cond_82
-    invoke-static {v0, v2, v3}, Lio/mesalabs/unica/settings/pif/PifImport;->putCanonicalField(Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)V
+    :cond_a1
+    invoke-static {v0, v2, v4, v5}, Lio/mesalabs/unica/settings/pif/PifImport;->recordField(Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)V
 
-    goto :goto_2f
+    goto :goto_38
 
-    :cond_86
+    :cond_a5
+    invoke-static {v0, v2}, Lio/mesalabs/unica/settings/pif/PifImport;->applyFallbacks(Ljava/util/Map;Ljava/util/Map;)V
+
     invoke-static {v0, p1}, Lio/mesalabs/unica/settings/pif/PifImport;->buildNormalized(Ljava/util/Map;Ljava/lang/String;)Lorg/json/JSONObject;
 
     move-result-object p0
 
     return-object p0
 
-    :cond_8b
+    :cond_ad
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
     const-string p1, "Empty PIF input"
@@ -1497,7 +1613,7 @@
 .end method
 
 .method public static normalizeProperties([BLjava/lang/String;)Lorg/json/JSONObject;
-    .locals 5
+    .locals 11
     .annotation system Ldalvik/annotation/Throws;
         value = {
             Ljava/lang/Exception;
@@ -1525,82 +1641,199 @@
     move-result-object v0
 
     :cond_14
-    new-instance p0, Ljava/util/Properties;
+    new-instance p0, Ljava/util/HashMap;
 
-    invoke-direct {p0}, Ljava/util/Properties;-><init>()V
+    invoke-direct {p0}, Ljava/util/HashMap;-><init>()V
 
-    new-instance v1, Ljava/io/StringReader;
+    new-instance v1, Ljava/util/HashMap;
 
-    invoke-direct {v1, v0}, Ljava/io/StringReader;-><init>(Ljava/lang/String;)V
+    invoke-direct {v1}, Ljava/util/HashMap;-><init>()V
 
-    invoke-virtual {p0, v1}, Ljava/util/Properties;->load(Ljava/io/Reader;)V
+    new-instance v2, Ljava/util/HashSet;
 
-    new-instance v0, Ljava/util/HashMap;
+    invoke-direct {v2}, Ljava/util/HashSet;-><init>()V
 
-    invoke-direct {v0}, Ljava/util/HashMap;-><init>()V
+    nop
 
-    invoke-virtual {p0}, Ljava/util/Properties;->stringPropertyNames()Ljava/util/Set;
+    const-string v3, "\\r?\\n"
 
-    move-result-object v1
+    invoke-virtual {v0, v3}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
 
-    invoke-interface {v1}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
+    move-result-object v0
 
-    move-result-object v1
+    array-length v3, v0
 
-    :cond_2e
+    const/4 v4, 0x0
+
+    move v5, v4
+
+    move v6, v5
+
     :goto_2e
-    invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
+    if-ge v5, v3, :cond_b7
 
-    move-result v2
+    aget-object v7, v0, v5
 
-    if-eqz v2, :cond_58
+    invoke-virtual {v7}, Ljava/lang/String;->trim()Ljava/lang/String;
 
-    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    move-result-object v7
 
-    move-result-object v2
+    invoke-virtual {v7}, Ljava/lang/String;->isEmpty()Z
 
-    check-cast v2, Ljava/lang/String;
+    move-result v8
 
-    invoke-virtual {p0, v2}, Ljava/util/Properties;->getProperty(Ljava/lang/String;)Ljava/lang/String;
+    if-nez v8, :cond_b3
 
-    move-result-object v3
+    const-string v8, "#"
 
-    if-nez v3, :cond_41
+    invoke-virtual {v7, v8}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
-    goto :goto_2e
+    move-result v8
 
-    :cond_41
-    invoke-virtual {v3}, Ljava/lang/String;->trim()Ljava/lang/String;
+    if-nez v8, :cond_b3
 
-    move-result-object v3
+    const-string v8, "//"
 
-    invoke-virtual {v3}, Ljava/lang/String;->isEmpty()Z
+    invoke-virtual {v7, v8}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
-    move-result v4
+    move-result v8
 
-    if-nez v4, :cond_2e
+    if-eqz v8, :cond_4d
 
-    const-string v4, "null"
+    goto :goto_b3
 
-    invoke-virtual {v4, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    :cond_4d
+    const/16 v8, 0x3d
 
-    move-result v4
+    invoke-virtual {v7, v8}, Ljava/lang/String;->indexOf(I)I
 
-    if-eqz v4, :cond_54
+    move-result v8
 
-    goto :goto_2e
+    if-lez v8, :cond_ab
 
-    :cond_54
-    invoke-static {v0, v2, v3}, Lio/mesalabs/unica/settings/pif/PifImport;->putCanonicalField(Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {v7, v4, v8}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
-    goto :goto_2e
+    move-result-object v9
 
-    :cond_58
-    invoke-static {v0, p1}, Lio/mesalabs/unica/settings/pif/PifImport;->buildNormalized(Ljava/util/Map;Ljava/lang/String;)Lorg/json/JSONObject;
+    invoke-virtual {v9}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-interface {v2, v9}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
+
+    move-result v10
+
+    if-eqz v10, :cond_92
+
+    add-int/lit8 v8, v8, 0x1
+
+    invoke-virtual {v7, v8}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v7
+
+    invoke-virtual {v7}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v7
+
+    const/16 v8, 0x23
+
+    invoke-virtual {v7, v8}, Ljava/lang/String;->indexOf(I)I
+
+    move-result v8
+
+    if-ltz v8, :cond_7d
+
+    invoke-virtual {v7, v4, v8}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+
+    move-result-object v7
+
+    invoke-virtual {v7}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v7
+
+    :cond_7d
+    invoke-virtual {v7}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v8
+
+    if-nez v8, :cond_b3
+
+    const-string v8, "null"
+
+    invoke-virtual {v8, v7}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v8
+
+    if-eqz v8, :cond_8c
+
+    goto :goto_b3
+
+    :cond_8c
+    add-int/lit8 v6, v6, 0x1
+
+    invoke-static {p0, v1, v9, v7}, Lio/mesalabs/unica/settings/pif/PifImport;->recordField(Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)V
+
+    goto :goto_b3
+
+    :cond_92
+    new-instance p0, Ljava/lang/IllegalArgumentException;
+
+    new-instance p1, Ljava/lang/StringBuilder;
+
+    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v0, "Duplicate property key: "
+
+    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
+    invoke-virtual {p1, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
+    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-direct {p0, p1}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
+
+    throw p0
+
+    :cond_ab
+    new-instance p0, Ljava/lang/IllegalArgumentException;
+
+    const-string p1, "Invalid property format"
+
+    invoke-direct {p0, p1}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
+
+    throw p0
+
+    :cond_b3
+    :goto_b3
+    add-int/lit8 v5, v5, 0x1
+
+    goto/16 :goto_2e
+
+    :cond_b7
+    if-eqz v6, :cond_c1
+
+    invoke-static {p0, v1}, Lio/mesalabs/unica/settings/pif/PifImport;->applyFallbacks(Ljava/util/Map;Ljava/util/Map;)V
+
+    invoke-static {p0, p1}, Lio/mesalabs/unica/settings/pif/PifImport;->buildNormalized(Ljava/util/Map;Ljava/lang/String;)Lorg/json/JSONObject;
 
     move-result-object p0
 
     return-object p0
+
+    :cond_c1
+    new-instance p0, Ljava/lang/IllegalArgumentException;
+
+    const-string p1, "Empty PIF properties"
+
+    invoke-direct {p0, p1}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
+
+    throw p0
 .end method
 
 .method private static putCanonicalField(Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)V
@@ -1683,8 +1916,62 @@
     return-void
 .end method
 
+.method private static recordField(Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)V
+    .locals 1
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/Map<",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            ">;",
+            "Ljava/util/Map<",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            ">;",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            ")V"
+        }
+    .end annotation
+
+    const-string v0, "*.security_patch"
+
+    invoke-virtual {v0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_e
+
+    const-string p0, "SECURITY_PATCH"
+
+    invoke-interface {p1, p0, p3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    return-void
+
+    :cond_e
+    const-string v0, "*api_level"
+
+    invoke-virtual {v0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_1c
+
+    const-string p0, "FIRST_API_LEVEL"
+
+    invoke-interface {p1, p0, p3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    return-void
+
+    :cond_1c
+    invoke-static {p0, p2, p3}, Lio/mesalabs/unica/settings/pif/PifImport;->putCanonicalField(Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)V
+
+    return-void
+.end method
+
 .method public static securityPatchFromBuildId(Ljava/lang/String;)Ljava/lang/String;
-    .locals 9
+    .locals 5
 
     const/4 v0, 0x0
 
@@ -1713,18 +2000,16 @@
     move-result v1
 
     :goto_14
-    if-ltz v2, :cond_8e
+    if-ltz v2, :cond_74
 
     add-int/lit8 v3, v2, 0x7
 
-    if-eq v1, v3, :cond_1c
+    if-eq v1, v3, :cond_1b
 
-    goto/16 :goto_8e
+    goto :goto_74
 
-    :cond_1c
-    const/4 v3, 0x1
-
-    add-int/2addr v2, v3
+    :cond_1b
+    add-int/lit8 v2, v2, 0x1
 
     invoke-virtual {p0, v2, v1}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
@@ -1734,115 +2019,84 @@
 
     move v2, v1
 
-    :goto_24
+    :goto_23
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
-    move-result v4
+    move-result v3
 
-    if-ge v2, v4, :cond_3b
+    if-ge v2, v3, :cond_3a
 
     invoke-virtual {p0, v2}, Ljava/lang/String;->charAt(I)C
 
-    move-result v4
+    move-result v3
 
-    const/16 v5, 0x30
+    const/16 v4, 0x30
 
-    if-lt v4, v5, :cond_3a
+    if-lt v3, v4, :cond_39
 
-    const/16 v5, 0x39
+    const/16 v4, 0x39
 
-    if-le v4, v5, :cond_37
+    if-le v3, v4, :cond_36
 
-    goto :goto_3a
+    goto :goto_39
 
-    :cond_37
+    :cond_36
     add-int/lit8 v2, v2, 0x1
 
-    goto :goto_24
+    goto :goto_23
 
-    :cond_3a
-    :goto_3a
+    :cond_39
+    :goto_39
     return-object v0
 
-    :cond_3b
+    :cond_3a
     const/4 v2, 0x2
 
-    const/4 v4, 0x4
-
-    invoke-virtual {p0, v2, v4}, Ljava/lang/String;->substring(II)Ljava/lang/String;
-
-    move-result-object v5
-
-    invoke-static {v5}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
-
-    move-result v5
-
-    const/4 v6, 0x6
-
-    invoke-virtual {p0, v4, v6}, Ljava/lang/String;->substring(II)Ljava/lang/String;
-
-    move-result-object v7
-
-    invoke-static {v7}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
-
-    move-result v7
-
-    if-lt v5, v3, :cond_8d
-
-    const/16 v8, 0xc
-
-    if-gt v5, v8, :cond_8d
-
-    if-lt v7, v3, :cond_8d
-
-    const/16 v3, 0x1f
-
-    if-le v7, v3, :cond_5b
-
-    goto :goto_8d
-
-    :cond_5b
     invoke-virtual {p0, v1, v2}, Ljava/lang/String;->substring(II)Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-virtual {p0, v2, v4}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
     move-result-object v1
 
-    invoke-virtual {p0, v4, v6}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+    const/4 v3, 0x4
 
-    move-result-object p0
-
-    new-instance v2, Ljava/lang/StringBuilder;
-
-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v3, "20"
-
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p0, v2, v3}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
     move-result-object v2
 
-    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const/4 v4, 0x6
 
-    move-result-object v0
+    invoke-virtual {p0, v3, v4}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
-    const-string v2, "-"
+    move-result-object p0
 
-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    new-instance v3, Ljava/lang/StringBuilder;
 
-    move-result-object v0
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v4, "20"
 
-    move-result-object v0
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v3
 
-    move-result-object v0
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v1
+
+    const-string v3, "-"
+
+    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object p0
 
@@ -1850,14 +2104,20 @@
 
     move-result-object p0
 
+    :try_start_6e
+    invoke-static {p0}, Ljava/time/LocalDate;->parse(Ljava/lang/CharSequence;)Ljava/time/LocalDate;
+    :try_end_71
+    .catch Ljava/lang/RuntimeException; {:try_start_6e .. :try_end_71} :catch_72
+
     return-object p0
 
-    :cond_8d
-    :goto_8d
+    :catch_72
+    move-exception p0
+
     return-object v0
 
-    :cond_8e
-    :goto_8e
+    :cond_74
+    :goto_74
     return-object v0
 .end method
 
@@ -1889,6 +2149,161 @@
 
     :cond_14
     return p1
+.end method
+
+.method private static stripLineComments(Ljava/lang/String;)Ljava/lang/String;
+    .locals 10
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-virtual {p0}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(I)V
+
+    nop
+
+    nop
+
+    const/4 v1, 0x0
+
+    move v2, v1
+
+    move v3, v2
+
+    move v4, v3
+
+    :goto_f
+    invoke-virtual {p0}, Ljava/lang/String;->length()I
+
+    move-result v5
+
+    if-ge v2, v5, :cond_77
+
+    invoke-virtual {p0, v2}, Ljava/lang/String;->charAt(I)C
+
+    move-result v5
+
+    const/16 v6, 0x22
+
+    const/4 v7, 0x1
+
+    if-eqz v3, :cond_2f
+
+    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+
+    if-eqz v4, :cond_25
+
+    move v4, v1
+
+    goto :goto_75
+
+    :cond_25
+    const/16 v8, 0x5c
+
+    if-ne v5, v8, :cond_2b
+
+    move v4, v7
+
+    goto :goto_75
+
+    :cond_2b
+    if-ne v5, v6, :cond_75
+
+    move v3, v1
+
+    goto :goto_75
+
+    :cond_2f
+    if-ne v5, v6, :cond_37
+
+    nop
+
+    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+
+    move v3, v7
+
+    goto :goto_75
+
+    :cond_37
+    const/16 v6, 0x2f
+
+    if-ne v5, v6, :cond_72
+
+    add-int/lit8 v8, v2, 0x1
+
+    invoke-virtual {p0}, Ljava/lang/String;->length()I
+
+    move-result v9
+
+    if-ge v8, v9, :cond_72
+
+    invoke-virtual {p0, v8}, Ljava/lang/String;->charAt(I)C
+
+    move-result v8
+
+    if-ne v8, v6, :cond_72
+
+    add-int/lit8 v2, v2, 0x2
+
+    :goto_4b
+    invoke-virtual {p0}, Ljava/lang/String;->length()I
+
+    move-result v5
+
+    if-ge v2, v5, :cond_64
+
+    invoke-virtual {p0, v2}, Ljava/lang/String;->charAt(I)C
+
+    move-result v5
+
+    const/16 v6, 0xa
+
+    if-eq v5, v6, :cond_64
+
+    invoke-virtual {p0, v2}, Ljava/lang/String;->charAt(I)C
+
+    move-result v5
+
+    const/16 v6, 0xd
+
+    if-eq v5, v6, :cond_64
+
+    add-int/lit8 v2, v2, 0x1
+
+    goto :goto_4b
+
+    :cond_64
+    invoke-virtual {p0}, Ljava/lang/String;->length()I
+
+    move-result v5
+
+    if-ge v2, v5, :cond_75
+
+    invoke-virtual {p0, v2}, Ljava/lang/String;->charAt(I)C
+
+    move-result v5
+
+    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+
+    goto :goto_75
+
+    :cond_72
+    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+
+    :cond_75
+    :goto_75
+    add-int/2addr v2, v7
+
+    goto :goto_f
+
+    :cond_77
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    return-object p0
 .end method
 
 .method private static validateValue(Ljava/lang/String;Ljava/lang/String;)V

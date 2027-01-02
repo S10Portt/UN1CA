@@ -27,10 +27,14 @@ final class KeyboxCertificateHacker {
     private static final int TAG_ATTESTATION_ID_BRAND = 710;
     private static final int TAG_ATTESTATION_ID_DEVICE = 711;
     private static final int TAG_ATTESTATION_ID_PRODUCT = 712;
+    private static final int TAG_ATTESTATION_ID_SERIAL = 713;
+    private static final int TAG_ATTESTATION_ID_IMEI = 714;
+    private static final int TAG_ATTESTATION_ID_MEID = 715;
     private static final int TAG_ATTESTATION_ID_MANUFACTURER = 716;
     private static final int TAG_ATTESTATION_ID_MODEL = 717;
     private static final int TAG_VENDOR_PATCH_LEVEL = 718;
     private static final int TAG_BOOT_PATCH_LEVEL = 719;
+    private static final int TAG_ATTESTATION_ID_SECOND_IMEI = 723;
     private static final int TAG_MODULE_HASH = 724;
 
     private KeyboxCertificateHacker() {}
@@ -41,11 +45,11 @@ final class KeyboxCertificateHacker {
         return unwrapOctetString(extValue);
     }
 
-    static boolean isUpToDate(X509Certificate leaf, X509Certificate issuerCert) {
+    static boolean isUpToDate(X509Certificate leaf, X509Certificate bootRootIssuer) {
         try {
             byte[] current = extractKeyDescription(leaf);
             if (current == null) return false;
-            byte[] expected = buildKeyDescription(leaf, issuerCert);
+            byte[] expected = buildKeyDescription(leaf, bootRootIssuer);
             return expected != null && Arrays.equals(current, expected);
         } catch (Throwable ignored) {
             return false;
@@ -56,7 +60,16 @@ final class KeyboxCertificateHacker {
             X509Certificate leaf,
             X509Certificate issuerCert,
             PrivateKey issuerKey) throws Exception {
-        byte[] hackedKeyDescription = buildKeyDescription(leaf, issuerCert);
+        return hackLeaf(leaf, issuerCert, issuerKey, issuerCert);
+    }
+
+    static byte[] hackLeaf(
+            X509Certificate leaf,
+            X509Certificate issuerCert,
+            PrivateKey issuerKey,
+            X509Certificate bootRootIssuer) throws Exception {
+        byte[] hackedKeyDescription = buildKeyDescription(
+                leaf, bootRootIssuer != null ? bootRootIssuer : issuerCert);
         if (hackedKeyDescription == null) return null;
         int keyUsage = keyUsageMask(leaf);
         byte[] leafDer = X509CertBuilder.buildAttestedLeaf(
@@ -77,7 +90,7 @@ final class KeyboxCertificateHacker {
 
     private static byte[] buildKeyDescription(
             X509Certificate leaf,
-            X509Certificate issuerCert) throws Exception {
+            X509Certificate bootRootIssuer) throws Exception {
         byte[] keyDescription = extractKeyDescription(leaf);
         if (keyDescription == null) return null;
 
@@ -103,24 +116,47 @@ final class KeyboxCertificateHacker {
         tee.remove(TAG_OS_PATCH_LEVEL);
         tee.remove(TAG_VENDOR_PATCH_LEVEL);
         tee.remove(TAG_BOOT_PATCH_LEVEL);
+        // Never retain real handset serial/IMEI/MEID/second IMEI from an existing cert.
+        tee.remove(TAG_ATTESTATION_ID_SERIAL);
+        tee.remove(TAG_ATTESTATION_ID_IMEI);
+        tee.remove(TAG_ATTESTATION_ID_MEID);
+        tee.remove(TAG_ATTESTATION_ID_SECOND_IMEI);
 
+        // Preserve unsolicited-ID omission: only rewrite device identity tags when
+        // the original certificate actually attested them, matching PifAttestation.build().
+        boolean hasDeviceIdTags = tee.containsKey(TAG_ATTESTATION_ID_BRAND)
+                || tee.containsKey(TAG_ATTESTATION_ID_DEVICE)
+                || tee.containsKey(TAG_ATTESTATION_ID_PRODUCT)
+                || tee.containsKey(TAG_ATTESTATION_ID_MANUFACTURER)
+                || tee.containsKey(TAG_ATTESTATION_ID_MODEL);
         byte[][] identity = null;
-        try {
-            identity = PifAttestation.spoofedIdentity();
-        } catch (Throwable ignored) {
-        }
-        if (identity != null && identity.length == 5) {
-            tee.remove(TAG_ATTESTATION_ID_BRAND);
-            tee.remove(TAG_ATTESTATION_ID_DEVICE);
-            tee.remove(TAG_ATTESTATION_ID_PRODUCT);
-            tee.remove(TAG_ATTESTATION_ID_MANUFACTURER);
-            tee.remove(TAG_ATTESTATION_ID_MODEL);
+        if (hasDeviceIdTags) {
+            try {
+                identity = PifAttestation.spoofedIdentity();
+            } catch (Throwable ignored) {
+            }
+            if (identity != null && identity.length == 5) {
+                tee.remove(TAG_ATTESTATION_ID_BRAND);
+                tee.remove(TAG_ATTESTATION_ID_DEVICE);
+                tee.remove(TAG_ATTESTATION_ID_PRODUCT);
+                tee.remove(TAG_ATTESTATION_ID_MANUFACTURER);
+                tee.remove(TAG_ATTESTATION_ID_MODEL);
+            }
         }
 
-        byte[] bootKey = originalRoot == null ? null : originalRoot.bootKey;
-        byte[] bootHash = originalRoot == null ? null : originalRoot.bootHash;
+        // Match PifAttestation.resolveBootRoot(): prefer ro.boot.vbmeta.* so
+        // RootOfTrust agrees with system properties read by DroidGuard, then fall
+        // back to the existing leaf's valid RootOfTrust and finally the primary issuer.
+        byte[] bootKey = PifAttestation.hexProperty("ro.boot.vbmeta.public_key_digest");
+        byte[] bootHash = PifAttestation.hexProperty("ro.boot.vbmeta.digest");
+        if (bootKey == null && originalRoot != null && !PifAttestation.isInvalidBootBytes(originalRoot.bootKey)) {
+            bootKey = originalRoot.bootKey;
+        }
+        if (bootHash == null && originalRoot != null && !PifAttestation.isInvalidBootBytes(originalRoot.bootHash)) {
+            bootHash = originalRoot.bootHash;
+        }
         if (PifAttestation.isInvalidBootBytes(bootKey) || PifAttestation.isInvalidBootBytes(bootHash)) {
-            byte[][] fallback = PifAttestation.resolveBootRoot(null, issuerCert);
+            byte[][] fallback = PifAttestation.resolveBootRoot(null, bootRootIssuer);
             if (PifAttestation.isInvalidBootBytes(bootKey)) bootKey = fallback[0];
             if (PifAttestation.isInvalidBootBytes(bootHash)) bootHash = fallback[1];
         }
@@ -133,7 +169,7 @@ final class KeyboxCertificateHacker {
         tee.put(TAG_VENDOR_PATCH_LEVEL, PifAttestation.integer(patchDay));
         tee.put(TAG_BOOT_PATCH_LEVEL, PifAttestation.integer(patchDay));
 
-        if (identity != null && identity.length == 5) {
+        if (hasDeviceIdTags && identity != null && identity.length == 5) {
             putIdentity(tee, TAG_ATTESTATION_ID_BRAND, identity[0]);
             putIdentity(tee, TAG_ATTESTATION_ID_DEVICE, identity[1]);
             putIdentity(tee, TAG_ATTESTATION_ID_PRODUCT, identity[2]);
@@ -141,12 +177,15 @@ final class KeyboxCertificateHacker {
             putIdentity(tee, TAG_ATTESTATION_ID_MODEL, identity[4]);
         }
 
-        if (attestationVersion >= 400 && keymasterVersion >= 400
-                && !software.containsKey(TAG_MODULE_HASH)) {
-            byte[] moduleHash = PifAttestation.moduleHash();
-            if (moduleHash != null) {
-                software.put(TAG_MODULE_HASH, PifAttestation.der(4, moduleHash));
+        if (attestationVersion >= 400 && keymasterVersion >= 400) {
+            if (!software.containsKey(TAG_MODULE_HASH)) {
+                byte[] moduleHash = PifAttestation.moduleHash();
+                if (moduleHash != null) {
+                    software.put(TAG_MODULE_HASH, PifAttestation.der(4, moduleHash));
+                }
             }
+        } else {
+            software.remove(TAG_MODULE_HASH);
         }
 
         return PifAttestation.der(0x30, PifAttestation.join(Arrays.asList(

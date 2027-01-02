@@ -3,14 +3,12 @@
  */
 package io.mesalabs.unica.settings.pif;
 
-import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.Properties;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -36,43 +34,109 @@ public final class PifImport {
     public static JSONObject normalizeJson(byte[] bytes, String ownRelease) throws Exception {
         String input = new String(bytes, StandardCharsets.UTF_8);
         if (input.startsWith("\ufeff")) input = input.substring(1);
-        input = input.trim();
+        input = stripLineComments(input).trim();
         if (input.isEmpty()) throw new IllegalArgumentException("Empty PIF input");
 
         Map<String, String> fields = new HashMap<>();
+        Map<String, String> fallbacks = new HashMap<>();
         JSONObject raw = new JSONObject(input);
         checkNoDuplicateKeys(input);
         Iterator<String> keys = raw.keys();
         while (keys.hasNext()) {
             String rawKey = keys.next();
             Object rawVal = raw.get(rawKey);
+            boolean fallbackKey = "*.security_patch".equals(rawKey) || "*api_level".equals(rawKey);
             if (!(rawVal instanceof String) && !(rawVal instanceof Number)) {
-                if (isKnownField(canonical(rawKey))) {
+                if (fallbackKey || isKnownField(canonical(rawKey))) {
                     throw new IllegalArgumentException("PIF field value must be string or number: " + rawKey);
                 }
                 continue;
             }
             String value = String.valueOf(rawVal).trim();
             if ("null".equals(value) || value.isEmpty()) continue;
-            putCanonicalField(fields, rawKey, value);
+            recordField(fields, fallbacks, rawKey, value);
         }
+        applyFallbacks(fields, fallbacks);
         return buildNormalized(fields, ownRelease);
     }
 
     public static JSONObject normalizeProperties(byte[] bytes, String ownRelease) throws Exception {
         String input = new String(bytes, StandardCharsets.UTF_8);
         if (input.startsWith("\ufeff")) input = input.substring(1);
-        Properties props = new Properties();
-        props.load(new StringReader(input));
         Map<String, String> fields = new HashMap<>();
-        for (String name : props.stringPropertyNames()) {
-            String value = props.getProperty(name);
-            if (value == null) continue;
-            value = value.trim();
+        Map<String, String> fallbacks = new HashMap<>();
+        Set<String> seen = new HashSet<>();
+        int entries = 0;
+        for (String rawLine : input.split("\\r?\\n")) {
+            String line = rawLine.trim();
+            if (line.isEmpty() || line.startsWith("#") || line.startsWith("//")) continue;
+            int eq = line.indexOf('=');
+            if (eq <= 0) throw new IllegalArgumentException("Invalid property format");
+            String rawKey = line.substring(0, eq).trim();
+            if (!seen.add(rawKey)) {
+                throw new IllegalArgumentException("Duplicate property key: " + rawKey);
+            }
+            String value = line.substring(eq + 1).trim();
+            int comment = value.indexOf('#');
+            if (comment >= 0) value = value.substring(0, comment).trim();
             if (value.isEmpty() || "null".equals(value)) continue;
-            putCanonicalField(fields, name, value);
+            entries++;
+            recordField(fields, fallbacks, rawKey, value);
         }
+        if (entries == 0) throw new IllegalArgumentException("Empty PIF properties");
+        applyFallbacks(fields, fallbacks);
         return buildNormalized(fields, ownRelease);
+    }
+
+    private static String stripLineComments(String text) {
+        StringBuilder out = new StringBuilder(text.length());
+        boolean inString = false;
+        boolean escaped = false;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (inString) {
+                out.append(c);
+                if (escaped) {
+                    escaped = false;
+                } else if (c == '\\') {
+                    escaped = true;
+                } else if (c == '"') {
+                    inString = false;
+                }
+            } else if (c == '"') {
+                inString = true;
+                out.append(c);
+            } else if (c == '/' && i + 1 < text.length() && text.charAt(i + 1) == '/') {
+                i += 2;
+                while (i < text.length() && text.charAt(i) != '\n' && text.charAt(i) != '\r') i++;
+                if (i < text.length()) out.append(text.charAt(i));
+            } else {
+                out.append(c);
+            }
+        }
+        return out.toString();
+    }
+
+    private static void recordField(
+            Map<String, String> fields,
+            Map<String, String> fallbacks,
+            String rawName,
+            String value) {
+        if ("*.security_patch".equals(rawName)) {
+            fallbacks.put("SECURITY_PATCH", value);
+            return;
+        }
+        if ("*api_level".equals(rawName)) {
+            fallbacks.put("FIRST_API_LEVEL", value);
+            return;
+        }
+        putCanonicalField(fields, rawName, value);
+    }
+
+    private static void applyFallbacks(Map<String, String> fields, Map<String, String> fallbacks) {
+        for (Map.Entry<String, String> entry : fallbacks.entrySet()) {
+            fields.putIfAbsent(entry.getKey(), entry.getValue());
+        }
     }
 
     private static void checkNoDuplicateKeys(String jsonText) {
@@ -185,11 +249,14 @@ public final class PifImport {
             char c = yymmdd.charAt(i);
             if (c < '0' || c > '9') return null;
         }
-        int month = Integer.parseInt(yymmdd.substring(2, 4));
-        int day = Integer.parseInt(yymmdd.substring(4, 6));
-        if (month < 1 || month > 12 || day < 1 || day > 31) return null;
-        return "20" + yymmdd.substring(0, 2) + "-" + yymmdd.substring(2, 4)
+        String candidate = "20" + yymmdd.substring(0, 2) + "-" + yymmdd.substring(2, 4)
                 + "-" + yymmdd.substring(4, 6);
+        try {
+            LocalDate.parse(candidate);
+            return candidate;
+        } catch (RuntimeException invalidDate) {
+            return null;
+        }
     }
 
     private static JSONObject buildNormalized(Map<String, String> fields, String ownRelease) throws Exception {
@@ -203,10 +270,13 @@ public final class PifImport {
             throw new IllegalArgumentException("Invalid FINGERPRINT structure");
         }
 
-        // Fill BRAND/PRODUCT/DEVICE from FINGERPRINT when omitted in minimal custom files.
+        // Fill BRAND/PRODUCT/DEVICE/MANUFACTURER from FINGERPRINT when omitted in minimal custom files.
         fields.putIfAbsent("BRAND", fp.group(1));
         fields.putIfAbsent("PRODUCT", fp.group(2));
         fields.putIfAbsent("DEVICE", fp.group(3));
+        if (!fields.containsKey("MANUFACTURER") && "google".equalsIgnoreCase(fields.get("BRAND"))) {
+            fields.put("MANUFACTURER", "Google");
+        }
 
         // Explicit RELEASE/ID/INCREMENTAL/TYPE/TAGS must agree with FINGERPRINT.
         String[] fpDerivedNames = {"RELEASE", "ID", "INCREMENTAL", "TYPE", "TAGS"};

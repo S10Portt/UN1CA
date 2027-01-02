@@ -617,7 +617,7 @@
 .end method
 
 .method private static verifyKeybox(Landroid/content/Context;)I
-    .locals 8
+    .locals 10
 
     invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 
@@ -631,7 +631,7 @@
 
     const/4 v0, -0x1
 
-    if-eqz p0, :cond_11b
+    if-eqz p0, :cond_15e
 
     invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
 
@@ -643,7 +643,7 @@
 
     if-eqz v1, :cond_19
 
-    goto/16 :goto_11b
+    goto/16 :goto_15e
 
     :cond_19
     sget-object v1, Ljava/util/Locale;->ROOT:Ljava/util/Locale;
@@ -658,7 +658,7 @@
 
     move-result v2
 
-    if-nez v2, :cond_11a
+    if-nez v2, :cond_15d
 
     const-string v2, "<!ENTITY"
 
@@ -668,7 +668,7 @@
 
     if-eqz v1, :cond_31
 
-    goto/16 :goto_11a
+    goto/16 :goto_15d
 
     :cond_31
     new-instance v1, Ljava/util/ArrayList;
@@ -695,13 +695,13 @@
     move-result p0
 
     :goto_4a
-    const/4 v3, 0x2
+    const/4 v3, 0x1
 
-    const/4 v4, 0x1
+    const/4 v4, 0x2
 
-    if-eq p0, v4, :cond_78
+    if-eq p0, v3, :cond_78
 
-    if-ne p0, v3, :cond_73
+    if-ne p0, v4, :cond_73
 
     const-string p0, "Certificate"
 
@@ -742,7 +742,7 @@
 
     move-result p0
     :try_end_77
-    .catch Ljava/lang/Exception; {:try_start_36 .. :try_end_77} :catch_118
+    .catch Ljava/lang/Exception; {:try_start_36 .. :try_end_77} :catch_15b
 
     goto :goto_4a
 
@@ -758,88 +758,17 @@
     return v0
 
     :cond_80
-    :try_start_80
-    new-instance p0, Ljava/net/URL;
+    new-instance p0, Ljava/util/ArrayList;
 
-    const-string v2, "https://android.googleapis.com/attestation/status"
+    invoke-interface {v1}, Ljava/util/List;->size()I
 
-    invoke-direct {p0, v2}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
+    move-result v2
 
-    invoke-virtual {p0}, Ljava/net/URL;->openConnection()Ljava/net/URLConnection;
-
-    move-result-object p0
-
-    check-cast p0, Ljava/net/HttpURLConnection;
-
-    const-string v2, "GET"
-
-    invoke-virtual {p0, v2}, Ljava/net/HttpURLConnection;->setRequestMethod(Ljava/lang/String;)V
-
-    const/16 v2, 0xbb8
-
-    invoke-virtual {p0, v2}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
-
-    invoke-virtual {p0, v2}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
-
-    const-string v2, "User-Agent"
-
-    const-string v5, "UN1CA Settings"
-
-    invoke-virtual {p0, v2, v5}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
-
-    const-string v2, "Cache-Control"
-
-    const-string v5, "no-cache, no-store, no-transform, max-age=0"
-
-    invoke-virtual {p0, v2, v5}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
-    :try_end_a8
-    .catch Ljava/lang/Exception; {:try_start_80 .. :try_end_a8} :catch_116
-
-    :try_start_a8
-    invoke-virtual {p0}, Ljava/net/HttpURLConnection;->getInputStream()Ljava/io/InputStream;
-
-    move-result-object v2
-    :try_end_ac
-    .catchall {:try_start_a8 .. :try_end_ac} :catchall_111
-
-    :try_start_ac
-    new-instance v5, Ljava/lang/String;
-
-    invoke-virtual {v2}, Ljava/io/InputStream;->readAllBytes()[B
-
-    move-result-object v6
-
-    sget-object v7, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
-
-    invoke-direct {v5, v6, v7}, Ljava/lang/String;-><init>([BLjava/nio/charset/Charset;)V
-    :try_end_b7
-    .catchall {:try_start_ac .. :try_end_b7} :catchall_105
-
-    if-eqz v2, :cond_bc
-
-    :try_start_b9
-    invoke-virtual {v2}, Ljava/io/InputStream;->close()V
-    :try_end_bc
-    .catchall {:try_start_b9 .. :try_end_bc} :catchall_111
-
-    :cond_bc
-    :try_start_bc
-    invoke-virtual {p0}, Ljava/net/HttpURLConnection;->disconnect()V
+    invoke-direct {p0, v2}, Ljava/util/ArrayList;-><init>(I)V
 
     nop
 
-    new-instance p0, Lorg/json/JSONObject;
-
-    invoke-direct {p0, v5}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
-
-    const-string v2, "entries"
-
-    invoke-virtual {p0, v2}, Lorg/json/JSONObject;->getJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
-
-    move-result-object p0
-
-    nop
-
+    :try_start_8a
     invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v1
@@ -848,12 +777,12 @@
 
     move v5, v2
 
-    :goto_d2
+    :goto_90
     invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v6
 
-    if-eqz v6, :cond_100
+    if-eqz v6, :cond_aa
 
     invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -864,114 +793,274 @@
     invoke-static {v6}, Lio/mesalabs/unica/settings/keybox/KeyboxUtils;->parseCertificate(Ljava/lang/String;)Ljava/security/cert/X509Certificate;
 
     move-result-object v6
-    :try_end_e2
-    .catch Ljava/lang/Exception; {:try_start_bc .. :try_end_e2} :catch_116
 
-    :try_start_e2
+    invoke-interface {p0, v6}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+    :try_end_a3
+    .catch Ljava/lang/Exception; {:try_start_8a .. :try_end_a3} :catch_159
+
+    :try_start_a3
     invoke-virtual {v6}, Ljava/security/cert/X509Certificate;->checkValidity()V
-    :try_end_e5
-    .catch Ljava/security/cert/CertificateExpiredException; {:try_start_e2 .. :try_end_e5} :catch_e6
-    .catch Ljava/security/cert/CertificateNotYetValidException; {:try_start_e2 .. :try_end_e5} :catch_e6
-    .catch Ljava/lang/Exception; {:try_start_e2 .. :try_end_e5} :catch_116
+    :try_end_a6
+    .catch Ljava/security/cert/CertificateExpiredException; {:try_start_a3 .. :try_end_a6} :catch_a7
+    .catch Ljava/security/cert/CertificateNotYetValidException; {:try_start_a3 .. :try_end_a6} :catch_a7
+    .catch Ljava/lang/Exception; {:try_start_a3 .. :try_end_a6} :catch_159
 
-    goto :goto_e8
+    goto :goto_a9
 
-    :catch_e6
+    :catch_a7
     move-exception v5
 
-    move v5, v4
+    move v5, v3
 
-    :goto_e8
+    :goto_a9
+    goto :goto_90
+
+    :cond_aa
+    nop
+
+    :try_start_ab
+    new-instance v1, Ljava/net/URL;
+
+    const-string v6, "https://android.googleapis.com/attestation/status"
+
+    invoke-direct {v1, v6}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v1}, Ljava/net/URL;->openConnection()Ljava/net/URLConnection;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/net/HttpURLConnection;
+
+    const-string v6, "GET"
+
+    invoke-virtual {v1, v6}, Ljava/net/HttpURLConnection;->setRequestMethod(Ljava/lang/String;)V
+
+    const/16 v6, 0xbb8
+
+    invoke-virtual {v1, v6}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
+
+    invoke-virtual {v1, v6}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
+
+    const-string v6, "User-Agent"
+
+    const-string v7, "UN1CA Settings"
+
+    invoke-virtual {v1, v6, v7}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
+
+    const-string v6, "Cache-Control"
+
+    const-string v7, "no-cache, no-store, no-transform, max-age=0"
+
+    invoke-virtual {v1, v6, v7}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_d3
+    .catch Ljava/lang/Exception; {:try_start_ab .. :try_end_d3} :catch_154
+
+    :try_start_d3
+    invoke-virtual {v1}, Ljava/net/HttpURLConnection;->getResponseCode()I
+
+    move-result v6
+    :try_end_d7
+    .catchall {:try_start_d3 .. :try_end_d7} :catchall_14f
+
+    const/16 v7, 0xc8
+
+    if-eq v6, v7, :cond_e4
+
+    if-eqz v5, :cond_df
+
+    move p0, v4
+
+    goto :goto_e0
+
+    :cond_df
+    move p0, v0
+
+    :goto_e0
+    :try_start_e0
+    invoke-virtual {v1}, Ljava/net/HttpURLConnection;->disconnect()V
+    :try_end_e3
+    .catch Ljava/lang/Exception; {:try_start_e0 .. :try_end_e3} :catch_154
+
+    return p0
+
+    :cond_e4
+    :try_start_e4
+    invoke-virtual {v1}, Ljava/net/HttpURLConnection;->getInputStream()Ljava/io/InputStream;
+
+    move-result-object v6
+    :try_end_e8
+    .catchall {:try_start_e4 .. :try_end_e8} :catchall_14f
+
     :try_start_e8
+    new-instance v7, Ljava/lang/String;
+
+    invoke-virtual {v6}, Ljava/io/InputStream;->readAllBytes()[B
+
+    move-result-object v8
+
+    sget-object v9, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
+
+    invoke-direct {v7, v8, v9}, Ljava/lang/String;-><init>([BLjava/nio/charset/Charset;)V
+    :try_end_f3
+    .catchall {:try_start_e8 .. :try_end_f3} :catchall_143
+
+    if-eqz v6, :cond_f8
+
+    :try_start_f5
+    invoke-virtual {v6}, Ljava/io/InputStream;->close()V
+    :try_end_f8
+    .catchall {:try_start_f5 .. :try_end_f8} :catchall_14f
+
+    :cond_f8
+    :try_start_f8
+    invoke-virtual {v1}, Ljava/net/HttpURLConnection;->disconnect()V
+
+    nop
+
+    new-instance v1, Lorg/json/JSONObject;
+
+    invoke-direct {v1, v7}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
+
+    const-string v6, "entries"
+
+    invoke-virtual {v1, v6}, Lorg/json/JSONObject;->getJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
+
+    move-result-object v1
+
+    invoke-interface {p0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object p0
+
+    :goto_10b
+    invoke-interface {p0}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v6
+
+    if-eqz v6, :cond_13e
+
+    invoke-interface {p0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v6
+
+    check-cast v6, Ljava/security/cert/X509Certificate;
+
+    invoke-virtual {v6}, Ljava/security/cert/X509Certificate;->getSerialNumber()Ljava/math/BigInteger;
+
+    move-result-object v7
+
+    const/16 v8, 0x10
+
+    invoke-virtual {v7, v8}, Ljava/math/BigInteger;->toString(I)Ljava/lang/String;
+
+    move-result-object v7
+
+    sget-object v8, Ljava/util/Locale;->ROOT:Ljava/util/Locale;
+
+    invoke-virtual {v7, v8}, Ljava/lang/String;->toLowerCase(Ljava/util/Locale;)Ljava/lang/String;
+
+    move-result-object v7
+
     invoke-virtual {v6}, Ljava/security/cert/X509Certificate;->getSerialNumber()Ljava/math/BigInteger;
 
     move-result-object v6
 
-    const/16 v7, 0x10
-
-    invoke-virtual {v6, v7}, Ljava/math/BigInteger;->toString(I)Ljava/lang/String;
+    invoke-virtual {v6}, Ljava/math/BigInteger;->toString()Ljava/lang/String;
 
     move-result-object v6
 
-    sget-object v7, Ljava/util/Locale;->ROOT:Ljava/util/Locale;
+    invoke-virtual {v1, v7}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
 
-    invoke-virtual {v6, v7}, Ljava/lang/String;->toLowerCase(Ljava/util/Locale;)Ljava/lang/String;
+    move-result-object v7
+
+    if-nez v7, :cond_13d
+
+    invoke-virtual {v1, v6}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
 
     move-result-object v6
+    :try_end_139
+    .catch Ljava/lang/Exception; {:try_start_f8 .. :try_end_139} :catch_154
 
-    invoke-virtual {p0, v6}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
+    if-eqz v6, :cond_13c
 
-    move-result-object v6
-    :try_end_fc
-    .catch Ljava/lang/Exception; {:try_start_e8 .. :try_end_fc} :catch_116
+    goto :goto_13d
 
-    if-eqz v6, :cond_ff
+    :cond_13c
+    goto :goto_10b
 
-    return v4
-
-    :cond_ff
-    goto :goto_d2
-
-    :cond_100
-    if-eqz v5, :cond_103
-
-    goto :goto_104
-
-    :cond_103
-    move v3, v2
-
-    :goto_104
+    :cond_13d
+    :goto_13d
     return v3
 
-    :catchall_105
-    move-exception v1
+    :cond_13e
+    if-eqz v5, :cond_141
 
-    if-eqz v2, :cond_110
+    goto :goto_142
 
-    :try_start_108
-    invoke-virtual {v2}, Ljava/io/InputStream;->close()V
-    :try_end_10b
-    .catchall {:try_start_108 .. :try_end_10b} :catchall_10c
+    :cond_141
+    move v4, v2
 
-    goto :goto_110
+    :goto_142
+    return v4
 
-    :catchall_10c
+    :catchall_143
+    move-exception p0
+
+    if-eqz v6, :cond_14e
+
+    :try_start_146
+    invoke-virtual {v6}, Ljava/io/InputStream;->close()V
+    :try_end_149
+    .catchall {:try_start_146 .. :try_end_149} :catchall_14a
+
+    goto :goto_14e
+
+    :catchall_14a
     move-exception v2
 
-    :try_start_10d
-    invoke-virtual {v1, v2}, Ljava/lang/Throwable;->addSuppressed(Ljava/lang/Throwable;)V
+    :try_start_14b
+    invoke-virtual {p0, v2}, Ljava/lang/Throwable;->addSuppressed(Ljava/lang/Throwable;)V
 
-    :cond_110
-    :goto_110
-    throw v1
-    :try_end_111
-    .catchall {:try_start_10d .. :try_end_111} :catchall_111
+    :cond_14e
+    :goto_14e
+    throw p0
+    :try_end_14f
+    .catchall {:try_start_14b .. :try_end_14f} :catchall_14f
 
-    :catchall_111
-    move-exception v1
+    :catchall_14f
+    move-exception p0
 
-    :try_start_112
-    invoke-virtual {p0}, Ljava/net/HttpURLConnection;->disconnect()V
+    :try_start_150
+    invoke-virtual {v1}, Ljava/net/HttpURLConnection;->disconnect()V
 
-    throw v1
-    :try_end_116
-    .catch Ljava/lang/Exception; {:try_start_112 .. :try_end_116} :catch_116
+    throw p0
+    :try_end_154
+    .catch Ljava/lang/Exception; {:try_start_150 .. :try_end_154} :catch_154
 
-    :catch_116
+    :catch_154
+    move-exception p0
+
+    if-eqz v5, :cond_158
+
+    move v0, v4
+
+    :cond_158
+    return v0
+
+    :catch_159
     move-exception p0
 
     return v0
 
-    :catch_118
+    :catch_15b
     move-exception p0
 
     return v0
 
-    :cond_11a
-    :goto_11a
+    :cond_15d
+    :goto_15d
     return v0
 
-    :cond_11b
-    :goto_11b
+    :cond_15e
+    :goto_15e
     return v0
 .end method

@@ -92,7 +92,7 @@ public final class KeyboxImitationHooks {
             case 0x900002cb: // ATTESTATION_ID_MEID
             case 0x900002cc: // ATTESTATION_ID_MANUFACTURER
             case 0x900002cd: // ATTESTATION_ID_MODEL
-            case 0x900002d0: // DEVICE_UNIQUE_ATTESTATION
+            case 0x700002d0: // DEVICE_UNIQUE_ATTESTATION
             case 0x900002d3: // ATTESTATION_ID_SECOND_IMEI
             case 0x700000ca: // INCLUDE_UNIQUE_ID
             case 0x700003ec: // RESET_SINCE_ID_ROTATION
@@ -169,10 +169,11 @@ public final class KeyboxImitationHooks {
 
             IssuerMaterial issuer = loadIssuer(leafAlgorithm);
             X509Certificate keyboxIssuer = issuer.chain.get(0);
+            X509Certificate primaryIssuer = loadPrimaryIssuerCert(leafAlgorithm, issuer);
             try {
                 if (leaf.getIssuerX500Principal().equals(keyboxIssuer.getSubjectX500Principal())) {
                     leaf.verify(keyboxIssuer.getPublicKey());
-                    if (KeyboxCertificateHacker.isUpToDate(leaf, keyboxIssuer)) {
+                    if (KeyboxCertificateHacker.isUpToDate(leaf, primaryIssuer)) {
                         return chain;
                     }
                 }
@@ -181,7 +182,7 @@ public final class KeyboxImitationHooks {
             }
 
             byte[] leafDer = KeyboxCertificateHacker.hackLeaf(
-                    leaf, keyboxIssuer, issuer.privateKey);
+                    leaf, keyboxIssuer, issuer.privateKey, primaryIssuer);
             if (leafDer == null) return chain;
             X509Certificate hacked = (X509Certificate) CertificateFactory.getInstance("X.509")
                     .generateCertificate(new ByteArrayInputStream(leafDer));
@@ -286,8 +287,10 @@ public final class KeyboxImitationHooks {
             IssuerMaterial issuer) throws Exception {
         X509Certificate hwLeaf = (X509Certificate) CertificateFactory.getInstance("X.509")
                 .generateCertificate(new ByteArrayInputStream(hwMetadata.certificate));
+        X509Certificate primaryIssuer = loadPrimaryIssuerCert(
+                PifSoftwareKey.algorithm(paramList), issuer);
         if (PifCertificatePolicy.existingChain(hwMetadata.certificate, issuer.chain) != null
-                && KeyboxCertificateHacker.isUpToDate(hwLeaf, issuer.chain.get(0))) {
+                && KeyboxCertificateHacker.isUpToDate(hwLeaf, primaryIssuer)) {
             return hwMetadata;
         }
         PublicKey publicKey = hwLeaf.getPublicKey();
@@ -300,7 +303,7 @@ public final class KeyboxImitationHooks {
         Date notAfter = PifSoftwareKey.optionalNotAfter(paramList);
         if (notAfter == null) notAfter = hwLeaf.getNotAfter();
         byte[] challenge = PifSoftwareKey.challenge(paramList);
-        byte[][] root = PifAttestation.resolveBootRoot(hwMetadata.certificate, issuer.chain.get(0));
+        byte[][] root = PifAttestation.resolveBootRoot(hwMetadata.certificate, primaryIssuer);
         byte[] appId = PifApplicationId.current(Process.myUid());
         byte[] extDer = PifAttestation.build(
                 paramList,
@@ -335,16 +338,20 @@ public final class KeyboxImitationHooks {
             List<KeyParameter> paramList) throws Exception {
         int algorithm = PifSoftwareKey.algorithm(paramList);
         int keySize = PifSoftwareKey.keySize(paramList);
+        int ecCurve = PifSoftwareKey.ecCurve(paramList);
         IssuerMaterial issuer = loadIssuer(algorithm);
-        KeyPair pair = PifSoftwareKey.generateKeyPair(algorithm, keySize);
+        X509Certificate primaryIssuer = loadPrimaryIssuerCert(algorithm, issuer);
+        KeyPair pair = PifSoftwareKey.generateKeyPair(algorithm, keySize, ecCurve);
         BigInteger serial = PifSoftwareKey.serial(paramList);
         byte[] subject = PifSoftwareKey.subject(paramList);
         Date notBefore = PifSoftwareKey.optionalNotBefore(paramList);
         if (notBefore == null) notBefore = new Date();
         Date notAfter = PifSoftwareKey.optionalNotAfter(paramList);
-        if (notAfter == null) notAfter = issuer.chain.get(0).getNotAfter();
+        if (notAfter == null || !notAfter.after(notBefore)) {
+            notAfter = issuer.chain.get(0).getNotAfter();
+        }
         byte[] challenge = PifSoftwareKey.challenge(paramList);
-        byte[][] root = PifAttestation.resolveBootRoot(null, issuer.chain.get(0));
+        byte[][] root = PifAttestation.resolveBootRoot(null, primaryIssuer);
         byte[] appId = PifApplicationId.current(Process.myUid());
         byte[] extDer = PifAttestation.build(
                 paramList,
@@ -371,6 +378,23 @@ public final class KeyboxImitationHooks {
         byte[] chainDer = PifSoftwareKey.encodeChain(issuer.chain);
         return (KeyMetadata) PifSoftwareKey.importGenerated(
                 security, descriptor, paramList, pair, leafDer, chainDer);
+    }
+
+    /**
+     * Returns the primary (EC-preferred) issuer certificate so EC and RSA leaves
+     * derive one consistent fallback verifiedBootKey / verifiedBootHash when
+     * ro.boot.vbmeta.* and hardware RootOfTrust are unavailable.
+     */
+    private static X509Certificate loadPrimaryIssuerCert(int leafAlgorithm, IssuerMaterial issuer) {
+        if (leafAlgorithm == 3) return issuer.chain.get(0);
+        try {
+            String[] ecChain = KeyProviderManager.getProvider().getEcCertificateChain();
+            if (ecChain != null && ecChain.length > 0 && ecChain[0] != null) {
+                return X509CertBuilder.parseCertificate(ecChain[0]);
+            }
+        } catch (Exception ignored) {
+        }
+        return issuer.chain.get(0);
     }
 
     private static IssuerMaterial loadIssuer(int leafAlgorithm) throws Exception {

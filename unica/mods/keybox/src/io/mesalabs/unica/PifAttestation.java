@@ -30,7 +30,11 @@ import java.util.regex.Pattern;
 public final class PifAttestation {
     static final String ATTESTATION_OID = "1.3.6.1.4.1.11129.2.1.17";
     private static final int MAX_CHALLENGE_SIZE = 128;
-    private static final int MODULE_HASH_TAG = 724;
+    private static final int MODULE_HASH_ASN1_TAG = 724;
+    // KeyMint Tag.MODULE_HASH = TagType.BYTES (0x90000000) | 724.
+    // KeyStore2.getSupplementaryAttestationInfo() matches the full KeyMint Tag value,
+    // while the ASN.1 AuthorizationList context tag stays bare 724.
+    static final int MODULE_HASH_TAG = resolveModuleHashTag();
     private static final String SENTINEL = "null";
     private static final String DEFAULT_PROFILE_FINGERPRINT =
             "google/shiba/shiba:17/CP4A.261205.008.B2/16937301:user/release-keys";
@@ -43,7 +47,7 @@ public final class PifAttestation {
     private static final Pattern FINGERPRINT_PATTERN = Pattern.compile(
             "^([^/:\\s]+)/([^/:\\s]+)/([^/:\\s]+):([^/:\\s]+)/([^/:\\s]+)/([^/:\\s]+):([^/:\\s]+)/([^/:\\s]+)$");
 
-    /** Cached MODULE_HASH: null = never queried, empty = Keystore cannot supply it. */
+    /** Cached MODULE_HASH: null = unqueried or previously unavailable (retryable). */
     private static volatile byte[] moduleHashCache;
 
     private PifAttestation() {}
@@ -160,6 +164,8 @@ public final class PifAttestation {
         TreeSet<Integer> padding = new TreeSet<>();
         TreeSet<Integer> mgfDigests = new TreeSet<>();
         int algorithm = -1;
+        int keySize = -1;
+        int ecCurve = -1;
         boolean hasDeviceIdRequest = false;
         boolean hasNoAuthRequired = false;
         boolean hasUserAuth = false;
@@ -175,7 +181,8 @@ public final class PifAttestation {
                     tee.put(2, integer(algorithm));
                     break;
                 case 0x30000003:
-                    tee.put(3, integer((Integer) field(p, "getInteger")));
+                    keySize = (Integer) field(p, "getInteger");
+                    tee.put(3, integer(keySize));
                     break;
                 case 0x20000005:
                     digests.add((Integer) field(p, "getDigest"));
@@ -187,7 +194,8 @@ public final class PifAttestation {
                     mgfDigests.add((Integer) field(p, "getDigest"));
                     break;
                 case 0x1000000a:
-                    tee.put(10, integer((Integer) field(p, "getEcCurve")));
+                    ecCurve = (Integer) field(p, "getEcCurve");
+                    tee.put(10, integer(ecCurve));
                     break;
                 case 0x500000c8:
                     tee.put(200, integer((Long) field(p, "getLongInteger")));
@@ -227,13 +235,14 @@ public final class PifAttestation {
         if (algorithm != 1 && algorithm != 3) {
             throw new IllegalArgumentException("Unsupported attestation algorithm");
         }
-        tee.put(1, set(purposes));
-        tee.put(5, set(digests));
+        if (!purposes.isEmpty()) tee.put(1, set(purposes));
+        if (!digests.isEmpty()) tee.put(5, set(digests));
         if (!padding.isEmpty()) tee.put(6, set(padding));
         if (!mgfDigests.isEmpty()) tee.put(203, set(mgfDigests));
         if (algorithm == 3) {
-            tee.putIfAbsent(3, integer(256));
-            tee.putIfAbsent(10, integer(1));
+            boolean p384 = (ecCurve == 2 || keySize == 384);
+            tee.putIfAbsent(3, integer(p384 ? 384 : 256));
+            tee.putIfAbsent(10, integer(p384 ? 2 : 1));
             tee.remove(200);
             tee.remove(203);
         } else {
@@ -275,7 +284,7 @@ public final class PifAttestation {
         if (applicationId != null) sw.put(709, der(4, applicationId));
         if (version >= 400) {
             byte[] moduleHash = moduleHash();
-            if (moduleHash != null) sw.put(MODULE_HASH_TAG, der(4, moduleHash));
+            if (moduleHash != null) sw.put(MODULE_HASH_ASN1_TAG, der(4, moduleHash));
         }
 
         return der(0x30, join(Arrays.asList(
@@ -289,14 +298,25 @@ public final class PifAttestation {
                 authorization(tee))));
     }
 
+    private static int resolveModuleHashTag() {
+        try {
+            return Class.forName("android.hardware.security.keymint.Tag")
+                    .getField("MODULE_HASH").getInt(null);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError unavailable) {
+            return 0x900002d4;
+        }
+    }
+
     static byte[] moduleHash() {
         byte[] cached = moduleHashCache;
-        if (cached != null) return cached.length == 0 ? null : cached;
+        if (cached != null) return cached;
         synchronized (PifAttestation.class) {
             cached = moduleHashCache;
-            if (cached != null) return cached.length == 0 ? null : cached;
+            if (cached != null) return cached;
             byte[] computed = queryModuleHash();
-            moduleHashCache = computed == null ? new byte[0] : computed;
+            if (computed != null) {
+                moduleHashCache = computed;
+            }
             return computed;
         }
     }

@@ -161,6 +161,22 @@ public final class KeyboxUtils {
         }
         if (certs.isEmpty()) return -1;
 
+        List<X509Certificate> parsedCerts = new ArrayList<>(certs.size());
+        boolean expired = false;
+        try {
+            for (String pem : certs) {
+                X509Certificate cert = parseCertificate(pem);
+                parsedCerts.add(cert);
+                try {
+                    cert.checkValidity();
+                } catch (CertificateExpiredException | CertificateNotYetValidException e) {
+                    expired = true;
+                }
+            }
+        } catch (Exception e) {
+            return -1;
+        }
+
         try {
             HttpURLConnection conn = (HttpURLConnection) new URL(REVOCATION_LIST_URL).openConnection();
             conn.setRequestMethod("GET");
@@ -169,26 +185,30 @@ public final class KeyboxUtils {
             conn.setRequestProperty("User-Agent", "UN1CA Settings");
             conn.setRequestProperty("Cache-Control", "no-cache, no-store, no-transform, max-age=0");
             String body;
-            try (InputStream is = conn.getInputStream()) {
-                body = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+            try {
+                if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) {
+                    return expired ? 2 : -1;
+                }
+                try (InputStream is = conn.getInputStream()) {
+                    body = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+                }
             } finally {
                 conn.disconnect();
             }
             JSONObject entries = new JSONObject(body).getJSONObject("entries");
-            boolean expired = false;
-            for (String pem : certs) {
-                X509Certificate cert = parseCertificate(pem);
-                try {
-                    cert.checkValidity();
-                } catch (CertificateExpiredException | CertificateNotYetValidException e) {
-                    expired = true;
-                }
+            for (X509Certificate cert : parsedCerts) {
+                // Google's revocation list encodes 128-bit serials as lowercase hex without
+                // leading zeros and legacy 64-bit serials as decimal; check both.
                 String serialHex = cert.getSerialNumber().toString(16).toLowerCase(Locale.ROOT);
-                if (entries.optJSONObject(serialHex) != null) return 1;
+                String serialDec = cert.getSerialNumber().toString();
+                if (entries.optJSONObject(serialHex) != null
+                        || entries.optJSONObject(serialDec) != null) {
+                    return 1;
+                }
             }
             return expired ? 2 : 0;
         } catch (Exception e) {
-            return -1;
+            return expired ? 2 : -1;
         }
     }
 

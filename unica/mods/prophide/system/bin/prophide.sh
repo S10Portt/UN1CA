@@ -2,6 +2,7 @@
 # https://android.googlesource.com/platform/external/avb/+/88b13e12a0ebe3c5195dbb5f48ba00ec896d1517
 
 EMPTY_SHA="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ZERO_SHA="0000000000000000000000000000000000000000000000000000000000000000"
 
 CUR_VB_DIGEST="$(dd if=/dev/block/by-name/vbmeta bs=1 count=VB_SIZE 2> /dev/null | sha256sum -b)"
 if [ -z "$CUR_VB_DIGEST" ] || [ "$CUR_VB_DIGEST" = "$EMPTY_SHA" ]; then
@@ -16,13 +17,18 @@ fi
 rezetprop -n ro.boot.flash.locked "1"
 rezetprop -n ro.boot.vbmeta.avb_version "1.3"
 rezetprop -n ro.boot.vbmeta.device_state "locked"
-# Preserve vbmeta digests if already set earlier in boot by an attestation module.
-[ -n "$(getprop ro.boot.vbmeta.digest)" ] || \
+# Preserve valid vbmeta digests if already set earlier in boot, but replace
+# missing, all-zero, or empty-SHA placeholders left by unlocked bootloaders.
+EXISTING_VB="$(getprop ro.boot.vbmeta.digest)"
+if [ -z "$EXISTING_VB" ] || [ "$EXISTING_VB" = "$ZERO_SHA" ] || [ "$EXISTING_VB" = "$EMPTY_SHA" ]; then
     rezetprop -n ro.boot.vbmeta.digest "$CUR_VB_DIGEST"
+fi
 rezetprop -n ro.boot.vbmeta.hash_alg "sha256"
 rezetprop -n ro.boot.vbmeta.invalidate_on_error "yes"
-[ -n "$(getprop ro.boot.vbmeta.public_key_digest)" ] || \
+EXISTING_PK="$(getprop ro.boot.vbmeta.public_key_digest)"
+if [ -z "$EXISTING_PK" ] || [ "$EXISTING_PK" = "$ZERO_SHA" ] || [ "$EXISTING_PK" = "$EMPTY_SHA" ]; then
     rezetprop -n ro.boot.vbmeta.public_key_digest "$CUR_PK_DIGEST"
+fi
 rezetprop -n ro.boot.vbmeta.size "VB_SIZE"
 rezetprop -n ro.boot.warranty_bit "0"
 rezetprop -n ro.warranty_bit "0"

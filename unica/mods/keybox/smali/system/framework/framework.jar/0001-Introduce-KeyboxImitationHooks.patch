@@ -100,7 +100,7 @@ new file mode 100644
 index 00000000..11111111
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/KeyProviderManager$DefaultKeyboxProvider.smali
-@@ -0,0 +1,834 @@
+@@ -0,0 +1,972 @@
 +.class final Lio/mesalabs/unica/KeyProviderManager$DefaultKeyboxProvider;
 +.super Ljava/lang/Object;
 +.source "KeyProviderManager.java"
@@ -557,13 +557,13 @@ index 00000000..11111111
 +
 +    invoke-virtual {p1, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 +
-+    move-result v0
++    move-result v1
 +
-+    const/4 v1, 0x1
++    const/4 v2, 0x1
 +
-+    if-eqz v0, :cond_29
++    if-eqz v1, :cond_29
 +
-+    invoke-virtual {p1, v1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
++    invoke-virtual {p1, v2}, Ljava/lang/String;->substring(I)Ljava/lang/String;
 +
 +    move-result-object p1
 +
@@ -572,41 +572,179 @@ index 00000000..11111111
 +    move-result-object p1
 +
 +    :cond_29
++    sget-object v1, Ljava/util/Locale;->ROOT:Ljava/util/Locale;
++
++    invoke-virtual {p1, v1}, Ljava/lang/String;->toUpperCase(Ljava/util/Locale;)Ljava/lang/String;
++
++    move-result-object v1
++
++    const-string v3, "<!DOCTYPE"
++
++    invoke-virtual {v1, v3}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
++
++    move-result v4
++
++    if-nez v4, :cond_1d2
++
++    const-string v4, "<!ENTITY"
++
++    invoke-virtual {v1, v4}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_41
++
++    goto/16 :goto_1d2
++
++    :cond_41
++    const-string v1, "<AndroidAttestation"
++
++    invoke-virtual {p1, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
++
++    move-result v5
++
++    const-string v6, ""
++
++    if-nez v5, :cond_90
++
++    :try_start_4b
++    invoke-static {}, Ljava/util/Base64;->getDecoder()Ljava/util/Base64$Decoder;
++
++    move-result-object v5
++
++    const-string v7, "\\s+"
++
++    invoke-virtual {p1, v7, v6}, Ljava/lang/String;->replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-virtual {v5, p1}, Ljava/util/Base64$Decoder;->decode(Ljava/lang/String;)[B
++
++    move-result-object p1
++
++    array-length v5, p1
++
++    const/high16 v7, 0x20000
++
++    if-le v5, v7, :cond_5f
++
++    return-void
++
++    :cond_5f
++    new-instance v5, Ljava/lang/String;
++
++    sget-object v7, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
++
++    invoke-direct {v5, p1, v7}, Ljava/lang/String;-><init>([BLjava/nio/charset/Charset;)V
++
++    invoke-virtual {v5}, Ljava/lang/String;->trim()Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-virtual {p1, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_78
++
++    invoke-virtual {p1, v2}, Ljava/lang/String;->substring(I)Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-virtual {p1}, Ljava/lang/String;->trim()Ljava/lang/String;
++
++    move-result-object p1
++
++    :cond_78
 +    sget-object v0, Ljava/util/Locale;->ROOT:Ljava/util/Locale;
 +
 +    invoke-virtual {p1, v0}, Ljava/lang/String;->toUpperCase(Ljava/util/Locale;)Ljava/lang/String;
 +
 +    move-result-object v0
 +
-+    const-string v2, "<!DOCTYPE"
++    invoke-virtual {v0, v3}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 +
-+    invoke-virtual {v0, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
++    move-result v3
 +
-+    move-result v2
++    if-nez v3, :cond_8d
 +
-+    if-nez v2, :cond_15c
++    invoke-virtual {v0, v4}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 +
-+    const-string v2, "<!ENTITY"
++    move-result v0
++    :try_end_88
++    .catch Ljava/lang/IllegalArgumentException; {:try_start_4b .. :try_end_88} :catch_8e
 +
-+    invoke-virtual {v0, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
++    if-eqz v0, :cond_8b
++
++    goto :goto_8d
++
++    :cond_8b
++    nop
++
++    goto :goto_90
++
++    :cond_8d
++    :goto_8d
++    return-void
++
++    :catch_8e
++    move-exception p1
++
++    return-void
++
++    :cond_90
++    :goto_90
++    invoke-static {}, Lio/mesalabs/unica/KeyProviderManager;->-$$Nest$sfgetXML_COMMENT()Ljava/util/regex/Pattern;
++
++    move-result-object v0
++
++    invoke-virtual {v0, p1}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object p1
++
++    invoke-virtual {p1, v6}, Ljava/util/regex/Matcher;->replaceAll(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-virtual {p1}, Ljava/lang/String;->trim()Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-virtual {p1, v1}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
 +
 +    move-result v0
 +
-+    if-eqz v0, :cond_41
++    const-string v1, "</AndroidAttestation>"
 +
-+    goto/16 :goto_15c
++    invoke-virtual {p1, v1}, Ljava/lang/String;->lastIndexOf(Ljava/lang/String;)I
 +
-+    :cond_41
-+    :try_start_41
++    move-result v3
++
++    if-ltz v0, :cond_b7
++
++    if-le v3, v0, :cond_b7
++
++    invoke-virtual {v1}, Ljava/lang/String;->length()I
++
++    move-result v1
++
++    add-int/2addr v3, v1
++
++    invoke-virtual {p1, v0, v3}, Ljava/lang/String;->substring(II)Ljava/lang/String;
++
++    move-result-object p1
++
++    :cond_b7
++    :try_start_b7
 +    invoke-static {}, Landroid/util/Xml;->newPullParser()Lorg/xmlpull/v1/XmlPullParser;
 +
 +    move-result-object v0
 +
-+    new-instance v2, Ljava/io/StringReader;
++    new-instance v1, Ljava/io/StringReader;
 +
-+    invoke-direct {v2, p1}, Ljava/io/StringReader;-><init>(Ljava/lang/String;)V
++    invoke-direct {v1, p1}, Ljava/io/StringReader;-><init>(Ljava/lang/String;)V
 +
-+    invoke-interface {v0, v2}, Lorg/xmlpull/v1/XmlPullParser;->setInput(Ljava/io/Reader;)V
++    invoke-interface {v0, v1}, Lorg/xmlpull/v1/XmlPullParser;->setInput(Ljava/io/Reader;)V
 +
 +    nop
 +
@@ -619,29 +757,29 @@ index 00000000..11111111
 +    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->getEventType()I
 +
 +    move-result p1
-+    :try_end_55
-+    .catch Ljava/lang/Exception; {:try_start_41 .. :try_end_55} :catch_149
++    :try_end_cb
++    .catch Ljava/lang/Exception; {:try_start_b7 .. :try_end_cb} :catch_1bf
 +
-+    const/4 v2, 0x0
++    const/4 v1, 0x0
 +
 +    const/4 v3, 0x0
 +
-+    move-object v4, v2
++    move-object v4, v1
 +
 +    move-object v5, v4
 +
 +    move-object v6, v5
 +
-+    :goto_5a
-+    if-eq p1, v1, :cond_148
++    :goto_d0
++    if-eq p1, v2, :cond_1be
 +
 +    const/4 v7, 0x2
 +
 +    const-string v8, "Key"
 +
-+    if-ne p1, v7, :cond_10d
++    if-ne p1, v7, :cond_183
 +
-+    :try_start_61
++    :try_start_d7
 +    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->getName()Ljava/lang/String;
 +
 +    move-result-object p1
@@ -652,11 +790,11 @@ index 00000000..11111111
 +
 +    move-result v7
 +
-+    if-eqz v7, :cond_7c
++    if-eqz v7, :cond_f2
 +
 +    add-int/lit8 v3, v3, 0x1
 +
-+    if-le v3, v1, :cond_10c
++    if-le v3, v2, :cond_182
 +
 +    iget-object p1, p0, Lio/mesalabs/unica/KeyProviderManager$DefaultKeyboxProvider;->privateKeys:Ljava/util/Map;
 +
@@ -668,16 +806,16 @@ index 00000000..11111111
 +
 +    return-void
 +
-+    :cond_7c
++    :cond_f2
 +    invoke-virtual {v8, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 +
 +    move-result v7
 +
-+    if-eqz v7, :cond_9b
++    if-eqz v7, :cond_111
 +
 +    const-string p1, "algorithm"
 +
-+    invoke-interface {v0, v2, p1}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++    invoke-interface {v0, v1, p1}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 +
 +    move-result-object p1
 +
@@ -687,49 +825,49 @@ index 00000000..11111111
 +
 +    nop
 +
-+    if-nez p1, :cond_91
++    if-nez p1, :cond_107
 +
-+    move-object v4, v2
++    move-object v4, v1
 +
-+    goto :goto_96
++    goto :goto_10c
 +
-+    :cond_91
++    :cond_107
 +    new-instance v4, Ljava/util/ArrayList;
 +
 +    invoke-direct {v4}, Ljava/util/ArrayList;-><init>()V
 +
-+    :goto_96
-+    move-object v5, v2
++    :goto_10c
++    move-object v5, v1
 +
 +    move-object v6, v4
 +
 +    move-object v4, p1
 +
-+    goto/16 :goto_10c
++    goto/16 :goto_182
 +
-+    :cond_9b
++    :cond_111
 +    const-string v7, "PrivateKey"
 +
 +    invoke-virtual {v7, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 +
 +    move-result v7
-+    :try_end_a1
-+    .catch Ljava/lang/Exception; {:try_start_61 .. :try_end_a1} :catch_149
++    :try_end_117
++    .catch Ljava/lang/Exception; {:try_start_d7 .. :try_end_117} :catch_1bf
 +
 +    const-string v8, "pem"
 +
 +    const-string v9, "format"
 +
-+    if-eqz v7, :cond_d4
++    if-eqz v7, :cond_14a
 +
-+    if-eqz v4, :cond_d4
++    if-eqz v4, :cond_14a
 +
-+    :try_start_a9
-+    invoke-interface {v0, v2, v9}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++    :try_start_11f
++    invoke-interface {v0, v1, v9}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 +
 +    move-result-object p1
 +
-+    if-eqz p1, :cond_bf
++    if-eqz p1, :cond_135
 +
 +    invoke-virtual {p1}, Ljava/lang/String;->trim()Ljava/lang/String;
 +
@@ -739,24 +877,24 @@ index 00000000..11111111
 +
 +    move-result p1
 +
-+    if-nez p1, :cond_bf
++    if-nez p1, :cond_135
 +
 +    nop
 +
 +    nop
 +
-+    move-object v4, v2
++    move-object v4, v1
 +
 +    move-object v6, v4
 +
-+    goto/16 :goto_142
++    goto/16 :goto_1b8
 +
-+    :cond_bf
++    :cond_135
 +    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->nextText()Ljava/lang/String;
 +
 +    move-result-object p1
 +
-+    if-eqz p1, :cond_d3
++    if-eqz p1, :cond_149
 +
 +    invoke-virtual {p1}, Ljava/lang/String;->trim()Ljava/lang/String;
 +
@@ -766,33 +904,33 @@ index 00000000..11111111
 +
 +    move-result v7
 +
-+    if-nez v7, :cond_d3
++    if-nez v7, :cond_149
 +
 +    invoke-virtual {p1}, Ljava/lang/String;->trim()Ljava/lang/String;
 +
 +    move-result-object v5
 +
-+    :cond_d3
-+    goto :goto_10c
++    :cond_149
++    goto :goto_182
 +
-+    :cond_d4
++    :cond_14a
 +    const-string v7, "Certificate"
 +
 +    invoke-virtual {v7, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 +
 +    move-result p1
 +
-+    if-eqz p1, :cond_d3
++    if-eqz p1, :cond_149
 +
-+    if-eqz v4, :cond_d3
++    if-eqz v4, :cond_149
 +
-+    if-eqz v6, :cond_d3
++    if-eqz v6, :cond_149
 +
-+    invoke-interface {v0, v2, v9}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++    invoke-interface {v0, v1, v9}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 +
 +    move-result-object p1
 +
-+    if-eqz p1, :cond_f5
++    if-eqz p1, :cond_16b
 +
 +    invoke-virtual {p1}, Ljava/lang/String;->trim()Ljava/lang/String;
 +
@@ -802,24 +940,24 @@ index 00000000..11111111
 +
 +    move-result p1
 +
-+    if-nez p1, :cond_f5
++    if-nez p1, :cond_16b
 +
 +    nop
 +
 +    nop
 +
-+    move-object v4, v2
++    move-object v4, v1
 +
 +    move-object v6, v4
 +
-+    goto :goto_142
++    goto :goto_1b8
 +
-+    :cond_f5
++    :cond_16b
 +    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->nextText()Ljava/lang/String;
 +
 +    move-result-object p1
 +
-+    if-eqz p1, :cond_10c
++    if-eqz p1, :cond_182
 +
 +    invoke-virtual {p1}, Ljava/lang/String;->trim()Ljava/lang/String;
 +
@@ -829,7 +967,7 @@ index 00000000..11111111
 +
 +    move-result v7
 +
-+    if-nez v7, :cond_10c
++    if-nez v7, :cond_182
 +
 +    invoke-virtual {p1}, Ljava/lang/String;->trim()Ljava/lang/String;
 +
@@ -837,14 +975,14 @@ index 00000000..11111111
 +
 +    invoke-interface {v6, p1}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 +
-+    :cond_10c
-+    :goto_10c
-+    goto :goto_142
++    :cond_182
++    :goto_182
++    goto :goto_1b8
 +
-+    :cond_10d
++    :cond_183
 +    const/4 v7, 0x3
 +
-+    if-ne p1, v7, :cond_10c
++    if-ne p1, v7, :cond_182
 +
 +    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->getName()Ljava/lang/String;
 +
@@ -854,19 +992,19 @@ index 00000000..11111111
 +
 +    move-result p1
 +
-+    if-eqz p1, :cond_10c
++    if-eqz p1, :cond_182
 +
-+    if-eqz v4, :cond_13d
++    if-eqz v4, :cond_1b3
 +
-+    if-eqz v5, :cond_13d
++    if-eqz v5, :cond_1b3
 +
-+    if-eqz v6, :cond_13d
++    if-eqz v6, :cond_1b3
 +
 +    invoke-interface {v6}, Ljava/util/List;->isEmpty()Z
 +
 +    move-result p1
 +
-+    if-nez p1, :cond_13d
++    if-nez p1, :cond_1b3
 +
 +    invoke-interface {v6}, Ljava/util/List;->size()I
 +
@@ -874,7 +1012,7 @@ index 00000000..11111111
 +
 +    const/16 v7, 0x9
 +
-+    if-gt p1, v7, :cond_13d
++    if-gt p1, v7, :cond_1b3
 +
 +    iget-object p1, p0, Lio/mesalabs/unica/KeyProviderManager$DefaultKeyboxProvider;->privateKeys:Ljava/util/Map;
 +
@@ -888,30 +1026,30 @@ index 00000000..11111111
 +
 +    invoke-interface {p1, v4, v5}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 +
-+    :cond_13d
++    :cond_1b3
 +    nop
 +
 +    nop
 +
-+    move-object v4, v2
++    move-object v4, v1
 +
 +    move-object v5, v4
 +
 +    move-object v6, v5
 +
-+    :goto_142
++    :goto_1b8
 +    invoke-interface {v0}, Lorg/xmlpull/v1/XmlPullParser;->next()I
 +
 +    move-result p1
-+    :try_end_146
-+    .catch Ljava/lang/Exception; {:try_start_a9 .. :try_end_146} :catch_149
++    :try_end_1bc
++    .catch Ljava/lang/Exception; {:try_start_11f .. :try_end_1bc} :catch_1bf
 +
-+    goto/16 :goto_5a
++    goto/16 :goto_d0
 +
-+    :cond_148
-+    goto :goto_15b
++    :cond_1be
++    goto :goto_1d1
 +
-+    :catch_149
++    :catch_1bf
 +    move-exception p1
 +
 +    iget-object p1, p0, Lio/mesalabs/unica/KeyProviderManager$DefaultKeyboxProvider;->privateKeys:Ljava/util/Map;
@@ -928,11 +1066,11 @@ index 00000000..11111111
 +
 +    invoke-static {p1, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
 +
-+    :goto_15b
++    :goto_1d1
 +    return-void
 +
-+    :cond_15c
-+    :goto_15c
++    :cond_1d2
++    :goto_1d2
 +    return-void
 +.end method
 diff --git a/smali_classes6/io/mesalabs/unica/KeyProviderManager.smali b/smali_classes6/io/mesalabs/unica/KeyProviderManager.smali
@@ -940,7 +1078,7 @@ new file mode 100644
 index 00000000..11111111
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/KeyProviderManager.smali
-@@ -0,0 +1,263 @@
+@@ -0,0 +1,291 @@
 +.class public final Lio/mesalabs/unica/KeyProviderManager;
 +.super Ljava/lang/Object;
 +.source "KeyProviderManager.java"
@@ -957,7 +1095,11 @@ index 00000000..11111111
 +# static fields
 +.field private static final KEYBOX_SETTING:Ljava/lang/String; = "unica_keybox_data"
 +
++.field private static final MAX_KEYBOX_BYTES:I = 0x20000
++
 +.field private static final TAG:Ljava/lang/String; = "KeyProviderManager"
++
++.field private static final XML_COMMENT:Ljava/util/regex/Pattern;
 +
 +.field private static sCachedRawXml:Ljava/lang/String;
 +
@@ -967,6 +1109,14 @@ index 00000000..11111111
 +
 +
 +# direct methods
++.method static bridge synthetic -$$Nest$sfgetXML_COMMENT()Ljava/util/regex/Pattern;
++    .locals 1
++
++    sget-object v0, Lio/mesalabs/unica/KeyProviderManager;->XML_COMMENT:Ljava/util/regex/Pattern;
++
++    return-object v0
++.end method
++
 +.method static bridge synthetic -$$Nest$smgetApplicationContext()Landroid/content/Context;
 +    .locals 1
 +
@@ -975,6 +1125,22 @@ index 00000000..11111111
 +    move-result-object v0
 +
 +    return-object v0
++.end method
++
++.method static constructor <clinit>()V
++    .locals 2
++
++    const-string v0, "<!--.*?-->"
++
++    const/16 v1, 0x20
++
++    invoke-static {v0, v1}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;I)Ljava/util/regex/Pattern;
++
++    move-result-object v0
++
++    sput-object v0, Lio/mesalabs/unica/KeyProviderManager;->XML_COMMENT:Ljava/util/regex/Pattern;
++
++    return-void
 +.end method
 +
 +.method private constructor <init>()V
@@ -1629,7 +1795,7 @@ new file mode 100644
 index 00000000..11111111
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/KeyboxCertificateHacker.smali
-@@ -0,0 +1,1378 @@
+@@ -0,0 +1,1551 @@
 +.class final Lio/mesalabs/unica/KeyboxCertificateHacker;
 +.super Ljava/lang/Object;
 +.source "KeyboxCertificateHacker.java"
@@ -1652,11 +1818,19 @@ index 00000000..11111111
 +
 +.field private static final TAG_ATTESTATION_ID_DEVICE:I = 0x2c7
 +
++.field private static final TAG_ATTESTATION_ID_IMEI:I = 0x2ca
++
 +.field private static final TAG_ATTESTATION_ID_MANUFACTURER:I = 0x2cc
++
++.field private static final TAG_ATTESTATION_ID_MEID:I = 0x2cb
 +
 +.field private static final TAG_ATTESTATION_ID_MODEL:I = 0x2cd
 +
 +.field private static final TAG_ATTESTATION_ID_PRODUCT:I = 0x2c8
++
++.field private static final TAG_ATTESTATION_ID_SECOND_IMEI:I = 0x2d3
++
++.field private static final TAG_ATTESTATION_ID_SERIAL:I = 0x2c9
 +
 +.field private static final TAG_BOOT_PATCH_LEVEL:I = 0x2cf
 +
@@ -1763,7 +1937,7 @@ index 00000000..11111111
 +.end method
 +
 +.method private static buildKeyDescription(Ljava/security/cert/X509Certificate;Ljava/security/cert/X509Certificate;)[B
-+    .locals 23
++    .locals 25
 +    .annotation system Ldalvik/annotation/Throws;
 +        value = {
 +            Ljava/lang/Exception;
@@ -1857,13 +2031,13 @@ index 00000000..11111111
 +
 +    iget v9, v0, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->firstTagByte:I
 +
-+    if-ne v9, v3, :cond_1ee
++    if-ne v9, v3, :cond_278
 +
 +    iget v9, v8, Lio/mesalabs/unica/KeyboxCertificateHacker$Element;->firstTagByte:I
 +
 +    if-eq v9, v3, :cond_51
 +
-+    goto/16 :goto_1ee
++    goto/16 :goto_278
 +
 +    :cond_51
 +    invoke-static {v0}, Lio/mesalabs/unica/KeyboxCertificateHacker;->parseAuthorizationList(Lio/mesalabs/unica/KeyboxCertificateHacker$Element;)Ljava/util/Map;
@@ -1922,52 +2096,158 @@ index 00000000..11111111
 +
 +    invoke-interface {v8, v0}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
 +
++    const/16 v0, 0x2c9
++
++    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    invoke-interface {v8, v0}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
++
++    const/16 v0, 0x2ca
++
++    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    invoke-interface {v8, v0}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
++
++    const/16 v0, 0x2cb
++
++    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    invoke-interface {v8, v0}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
++
++    const/16 v0, 0x2d3
++
++    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    invoke-interface {v8, v0}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
++
++    move/from16 p0, v10
++
++    const/16 v10, 0x2c6
++
++    invoke-static {v10}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    invoke-interface {v8, v0}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    move/from16 v16, v12
++
++    const/16 v12, 0x2cd
++
++    move/from16 v17, v13
++
++    const/16 v13, 0x2cc
++
++    move/from16 v18, v14
++
++    const/16 v14, 0x2c8
++
++    move/from16 v19, v15
++
++    const/16 v15, 0x2c7
++
++    const/16 v20, 0x0
++
++    if-nez v0, :cond_fd
++
++    invoke-static {v15}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    invoke-interface {v8, v0}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_fd
++
++    invoke-static {v14}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    invoke-interface {v8, v0}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_fd
++
++    invoke-static {v13}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    invoke-interface {v8, v0}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_fd
++
++    invoke-static {v12}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    invoke-interface {v8, v0}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_fa
++
++    goto :goto_fd
++
++    :cond_fa
++    move/from16 v21, v20
++
++    goto :goto_ff
++
++    :cond_fd
++    :goto_fd
++    const/16 v21, 0x1
++
++    :goto_ff
 +    nop
 +
-+    :try_start_8e
++    const/16 v22, 0x1
++
++    const/4 v3, 0x5
++
++    if-eqz v21, :cond_13a
++
++    :try_start_105
 +    invoke-static {}, Lio/mesalabs/unica/PifAttestation;->spoofedIdentity()[[B
 +
 +    move-result-object v0
-+    :try_end_92
-+    .catchall {:try_start_8e .. :try_end_92} :catchall_93
++    :try_end_109
++    .catchall {:try_start_105 .. :try_end_109} :catchall_10a
 +
-+    goto :goto_95
++    goto :goto_10c
 +
-+    :catchall_93
++    :catchall_10a
 +    move-exception v0
 +
 +    move-object v0, v1
 +
-+    :goto_95
-+    move/from16 p0, v10
++    :goto_10c
++    if-eqz v0, :cond_137
 +
-+    const/16 v10, 0x2cd
-+
-+    move/from16 v16, v12
-+
-+    const/16 v12, 0x2cc
-+
-+    move/from16 v17, v13
-+
-+    const/16 v13, 0x2c8
-+
-+    move/from16 v18, v14
-+
-+    const/16 v14, 0x2c7
-+
-+    move/from16 v19, v15
-+
-+    const/16 v15, 0x2c6
-+
-+    const/4 v3, 0x5
-+
-+    if-eqz v0, :cond_d5
-+
-+    move/from16 v20, v6
++    move/from16 v23, v6
 +
 +    array-length v6, v0
 +
-+    if-ne v6, v3, :cond_d7
++    if-ne v6, v3, :cond_13d
++
++    invoke-static {v10}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v6
++
++    invoke-interface {v8, v6}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
 +
 +    invoke-static {v15}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 +
@@ -1993,65 +2273,86 @@ index 00000000..11111111
 +
 +    invoke-interface {v8, v6}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
 +
-+    invoke-static {v10}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++    goto :goto_13d
++
++    :cond_137
++    move/from16 v23, v6
++
++    goto :goto_13d
++
++    :cond_13a
++    move/from16 v23, v6
++
++    move-object v0, v1
++
++    :cond_13d
++    :goto_13d
++    const-string v6, "ro.boot.vbmeta.public_key_digest"
++
++    invoke-static {v6}, Lio/mesalabs/unica/PifAttestation;->hexProperty(Ljava/lang/String;)[B
 +
 +    move-result-object v6
 +
-+    invoke-interface {v8, v6}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
++    const-string v24, "ro.boot.vbmeta.digest"
 +
-+    goto :goto_d7
++    invoke-static/range {v24 .. v24}, Lio/mesalabs/unica/PifAttestation;->hexProperty(Ljava/lang/String;)[B
 +
-+    :cond_d5
-+    move/from16 v20, v6
++    move-result-object v24
 +
-+    :cond_d7
-+    :goto_d7
-+    if-nez v11, :cond_db
++    if-nez v6, :cond_157
 +
-+    move-object v6, v1
++    if-eqz v11, :cond_157
 +
-+    goto :goto_dd
++    iget-object v12, v11, Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;->bootKey:[B
 +
-+    :cond_db
++    invoke-static {v12}, Lio/mesalabs/unica/PifAttestation;->isInvalidBootBytes([B)Z
++
++    move-result v12
++
++    if-nez v12, :cond_157
++
 +    iget-object v6, v11, Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;->bootKey:[B
 +
-+    :goto_dd
-+    if-nez v11, :cond_e1
++    :cond_157
++    if-nez v24, :cond_167
 +
-+    move-object v10, v1
++    if-eqz v11, :cond_167
 +
-+    goto :goto_e3
++    iget-object v12, v11, Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;->bootHash:[B
 +
-+    :cond_e1
-+    iget-object v10, v11, Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;->bootHash:[B
++    invoke-static {v12}, Lio/mesalabs/unica/PifAttestation;->isInvalidBootBytes([B)Z
 +
-+    :goto_e3
++    move-result v12
++
++    if-nez v12, :cond_167
++
++    iget-object v12, v11, Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;->bootHash:[B
++
++    move-object/from16 v24, v12
++
++    :cond_167
 +    invoke-static {v6}, Lio/mesalabs/unica/PifAttestation;->isInvalidBootBytes([B)Z
 +
-+    move-result v21
++    move-result v12
 +
-+    const/16 v22, 0x0
++    if-nez v12, :cond_177
 +
-+    if-nez v21, :cond_f5
++    invoke-static/range {v24 .. v24}, Lio/mesalabs/unica/PifAttestation;->isInvalidBootBytes([B)Z
 +
-+    invoke-static {v10}, Lio/mesalabs/unica/PifAttestation;->isInvalidBootBytes([B)Z
++    move-result v12
 +
-+    move-result v21
++    if-eqz v12, :cond_174
 +
-+    if-eqz v21, :cond_f2
++    goto :goto_177
 +
-+    goto :goto_f5
++    :cond_174
++    move-object/from16 v1, v24
 +
-+    :cond_f2
-+    const/16 v21, 0x1
++    goto :goto_18f
 +
-+    goto :goto_10d
-+
-+    :cond_f5
-+    :goto_f5
++    :cond_177
++    :goto_177
 +    move-object/from16 v12, p1
-+
-+    const/16 v21, 0x1
 +
 +    invoke-static {v1, v12}, Lio/mesalabs/unica/PifAttestation;->resolveBootRoot([BLjava/security/cert/Certificate;)[[B
 +
@@ -2061,48 +2362,50 @@ index 00000000..11111111
 +
 +    move-result v12
 +
-+    if-eqz v12, :cond_105
++    if-eqz v12, :cond_185
 +
-+    aget-object v6, v1, v22
++    aget-object v6, v1, v20
 +
-+    :cond_105
-+    invoke-static {v10}, Lio/mesalabs/unica/PifAttestation;->isInvalidBootBytes([B)Z
++    :cond_185
++    invoke-static/range {v24 .. v24}, Lio/mesalabs/unica/PifAttestation;->isInvalidBootBytes([B)Z
 +
 +    move-result v12
 +
-+    if-eqz v12, :cond_10d
++    if-eqz v12, :cond_18d
 +
-+    aget-object v10, v1, v21
++    aget-object v24, v1, v22
 +
-+    :cond_10d
-+    :goto_10d
-+    if-eqz v11, :cond_117
++    :cond_18d
++    move-object/from16 v1, v24
 +
-+    iget-boolean v1, v11, Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;->hasBootHash:Z
++    :goto_18f
++    if-eqz v11, :cond_199
 +
-+    if-eqz v1, :cond_114
++    iget-boolean v11, v11, Lio/mesalabs/unica/KeyboxCertificateHacker$RootOfTrust;->hasBootHash:Z
 +
-+    goto :goto_117
++    if-eqz v11, :cond_196
 +
-+    :cond_114
-+    move/from16 v1, v22
++    goto :goto_199
 +
-+    goto :goto_119
++    :cond_196
++    move/from16 v11, v20
 +
-+    :cond_117
-+    :goto_117
-+    move/from16 v1, v21
++    goto :goto_19b
 +
-+    :goto_119
++    :cond_199
++    :goto_199
++    move/from16 v11, v22
++
++    :goto_19b
 +    invoke-static/range {p0 .. p0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 +
-+    move-result-object v11
++    move-result-object v12
 +
-+    invoke-static {v6, v10, v1}, Lio/mesalabs/unica/KeyboxCertificateHacker;->rootOfTrustDer([B[BZ)[B
++    invoke-static {v6, v1, v11}, Lio/mesalabs/unica/KeyboxCertificateHacker;->rootOfTrustDer([B[BZ)[B
 +
 +    move-result-object v1
 +
-+    invoke-interface {v8, v11, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++    invoke-interface {v8, v12, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 +
 +    invoke-static/range {v16 .. v16}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 +
@@ -2112,9 +2415,9 @@ index 00000000..11111111
 +
 +    move-result v4
 +
-+    int-to-long v10, v4
++    int-to-long v11, v4
 +
-+    invoke-static {v10, v11}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++    invoke-static {v11, v12}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
 +
 +    move-result-object v4
 +
@@ -2130,9 +2433,9 @@ index 00000000..11111111
 +
 +    div-int/lit8 v6, v1, 0x64
 +
-+    int-to-long v10, v6
++    int-to-long v11, v6
 +
-+    invoke-static {v10, v11}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++    invoke-static {v11, v12}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
 +
 +    move-result-object v6
 +
@@ -2142,9 +2445,9 @@ index 00000000..11111111
 +
 +    move-result-object v4
 +
-+    int-to-long v10, v1
++    int-to-long v11, v1
 +
-+    invoke-static {v10, v11}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++    invoke-static {v11, v12}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
 +
 +    move-result-object v1
 +
@@ -2154,7 +2457,7 @@ index 00000000..11111111
 +
 +    move-result-object v1
 +
-+    invoke-static {v10, v11}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++    invoke-static {v11, v12}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
 +
 +    move-result-object v4
 +
@@ -2162,85 +2465,96 @@ index 00000000..11111111
 +
 +    const/4 v1, 0x3
 +
-+    if-eqz v0, :cond_181
++    if-eqz v21, :cond_203
++
++    if-eqz v0, :cond_203
 +
 +    array-length v4, v0
 +
-+    if-ne v4, v3, :cond_181
++    if-ne v4, v3, :cond_203
++
++    aget-object v4, v0, v20
++
++    invoke-static {v8, v10, v4}, Lio/mesalabs/unica/KeyboxCertificateHacker;->putIdentity(Ljava/util/Map;I[B)V
 +
 +    aget-object v4, v0, v22
 +
 +    invoke-static {v8, v15, v4}, Lio/mesalabs/unica/KeyboxCertificateHacker;->putIdentity(Ljava/util/Map;I[B)V
 +
-+    aget-object v4, v0, v21
-+
-+    invoke-static {v8, v14, v4}, Lio/mesalabs/unica/KeyboxCertificateHacker;->putIdentity(Ljava/util/Map;I[B)V
-+
 +    const/4 v4, 0x2
 +
 +    aget-object v4, v0, v4
 +
-+    invoke-static {v8, v13, v4}, Lio/mesalabs/unica/KeyboxCertificateHacker;->putIdentity(Ljava/util/Map;I[B)V
++    invoke-static {v8, v14, v4}, Lio/mesalabs/unica/KeyboxCertificateHacker;->putIdentity(Ljava/util/Map;I[B)V
 +
 +    aget-object v4, v0, v1
 +
-+    const/16 v6, 0x2cc
++    invoke-static {v8, v13, v4}, Lio/mesalabs/unica/KeyboxCertificateHacker;->putIdentity(Ljava/util/Map;I[B)V
 +
-+    invoke-static {v8, v6, v4}, Lio/mesalabs/unica/KeyboxCertificateHacker;->putIdentity(Ljava/util/Map;I[B)V
-+
-+    aget-object v0, v0, v20
++    aget-object v0, v0, v23
 +
 +    const/16 v4, 0x2cd
 +
 +    invoke-static {v8, v4, v0}, Lio/mesalabs/unica/KeyboxCertificateHacker;->putIdentity(Ljava/util/Map;I[B)V
 +
-+    :cond_181
++    :cond_203
 +    const/16 v0, 0x190
 +
-+    if-lt v5, v0, :cond_1a6
++    const/16 v4, 0x2d4
 +
-+    if-lt v7, v0, :cond_1a6
++    if-lt v5, v0, :cond_229
 +
-+    const/16 v0, 0x2d4
++    if-lt v7, v0, :cond_229
 +
-+    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-+
-+    move-result-object v4
-+
-+    invoke-interface {v9, v4}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
-+
-+    move-result v4
-+
-+    if-nez v4, :cond_1a6
-+
-+    invoke-static {}, Lio/mesalabs/unica/PifAttestation;->moduleHash()[B
-+
-+    move-result-object v4
-+
-+    if-eqz v4, :cond_1a6
-+
-+    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 +
 +    move-result-object v0
 +
-+    move/from16 v6, v20
++    invoke-interface {v9, v0}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
 +
-+    invoke-static {v6, v4}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++    move-result v0
++
++    if-nez v0, :cond_230
++
++    invoke-static {}, Lio/mesalabs/unica/PifAttestation;->moduleHash()[B
++
++    move-result-object v0
++
++    if-eqz v0, :cond_228
++
++    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 +
 +    move-result-object v4
 +
-+    invoke-interface {v9, v0, v4}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++    move/from16 v6, v23
 +
-+    :cond_1a6
++    invoke-static {v6, v0}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++
++    move-result-object v0
++
++    invoke-interface {v9, v4, v0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++
++    :cond_228
++    goto :goto_230
++
++    :cond_229
++    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    invoke-interface {v9, v0}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
++
++    :cond_230
++    :goto_230
 +    int-to-long v4, v5
 +
 +    invoke-static {v4, v5}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
 +
 +    move-result-object v10
 +
-+    move/from16 v0, v21
++    move/from16 v4, v22
 +
-+    invoke-interface {v2, v0}, Ljava/util/List;->get(I)Ljava/lang/Object;
++    invoke-interface {v2, v4}, Ljava/util/List;->get(I)Ljava/lang/Object;
 +
 +    move-result-object v0
 +
@@ -2308,8 +2622,8 @@ index 00000000..11111111
 +
 +    return-object v0
 +
-+    :cond_1ee
-+    :goto_1ee
++    :cond_278
++    :goto_278
 +    return-object v1
 +.end method
 +
@@ -2350,6 +2664,21 @@ index 00000000..11111111
 +.end method
 +
 +.method static hackLeaf(Ljava/security/cert/X509Certificate;Ljava/security/cert/X509Certificate;Ljava/security/PrivateKey;)[B
++    .locals 0
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    invoke-static {p0, p1, p2, p1}, Lio/mesalabs/unica/KeyboxCertificateHacker;->hackLeaf(Ljava/security/cert/X509Certificate;Ljava/security/cert/X509Certificate;Ljava/security/PrivateKey;Ljava/security/cert/X509Certificate;)[B
++
++    move-result-object p0
++
++    return-object p0
++.end method
++
++.method static hackLeaf(Ljava/security/cert/X509Certificate;Ljava/security/cert/X509Certificate;Ljava/security/PrivateKey;Ljava/security/cert/X509Certificate;)[B
 +    .locals 9
 +    .annotation system Ldalvik/annotation/Throws;
 +        value = {
@@ -2357,17 +2686,27 @@ index 00000000..11111111
 +        }
 +    .end annotation
 +
-+    invoke-static {p0, p1}, Lio/mesalabs/unica/KeyboxCertificateHacker;->buildKeyDescription(Ljava/security/cert/X509Certificate;Ljava/security/cert/X509Certificate;)[B
++    nop
++
++    if-eqz p3, :cond_4
++
++    goto :goto_5
++
++    :cond_4
++    move-object p3, p1
++
++    :goto_5
++    invoke-static {p0, p3}, Lio/mesalabs/unica/KeyboxCertificateHacker;->buildKeyDescription(Ljava/security/cert/X509Certificate;Ljava/security/cert/X509Certificate;)[B
 +
 +    move-result-object v8
 +
-+    if-nez v8, :cond_8
++    if-nez v8, :cond_d
 +
 +    const/4 p0, 0x0
 +
 +    return-object p0
 +
-+    :cond_8
++    :cond_d
 +    invoke-static {p0}, Lio/mesalabs/unica/KeyboxCertificateHacker;->keyUsageMask(Ljava/security/cert/X509Certificate;)I
 +
 +    move-result v7
@@ -2384,9 +2723,9 @@ index 00000000..11111111
 +
 +    invoke-virtual {p0}, Ljava/security/cert/X509Certificate;->getSubjectX500Principal()Ljavax/security/auth/x500/X500Principal;
 +
-+    move-result-object v2
++    move-result-object p3
 +
-+    invoke-virtual {v2}, Ljavax/security/auth/x500/X500Principal;->getEncoded()[B
++    invoke-virtual {p3}, Ljavax/security/auth/x500/X500Principal;->getEncoded()[B
 +
 +    move-result-object v2
 +
@@ -3070,7 +3409,7 @@ new file mode 100644
 index 00000000..11111111
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/KeyboxImitationHooks.smali
-@@ -0,0 +1,1963 @@
+@@ -0,0 +1,2043 @@
 +.class public final Lio/mesalabs/unica/KeyboxImitationHooks;
 +.super Ljava/lang/Object;
 +.source "KeyboxImitationHooks.java"
@@ -3341,7 +3680,7 @@ index 00000000..11111111
 +.end method
 +
 +.method private static generateAndImportSoftwareKey(Landroid/system/keystore2/IKeystoreSecurityLevel;Landroid/system/keystore2/KeyDescriptor;Ljava/util/List;)Landroid/system/keystore2/KeyMetadata;
-+    .locals 24
++    .locals 26
 +    .annotation system Ldalvik/annotation/Signature;
 +        value = {
 +            "(",
@@ -3368,34 +3707,42 @@ index 00000000..11111111
 +
 +    move-result v1
 +
++    invoke-static/range {p2 .. p2}, Lio/mesalabs/unica/PifSoftwareKey;->ecCurve(Ljava/util/Collection;)I
++
++    move-result v2
++
 +    invoke-static {v0}, Lio/mesalabs/unica/KeyboxImitationHooks;->loadIssuer(I)Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;
 +
-+    move-result-object v2
++    move-result-object v3
 +
-+    invoke-static {v0, v1}, Lio/mesalabs/unica/PifSoftwareKey;->generateKeyPair(II)Ljava/security/KeyPair;
++    invoke-static {v0, v3}, Lio/mesalabs/unica/KeyboxImitationHooks;->loadPrimaryIssuerCert(ILio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;)Ljava/security/cert/X509Certificate;
 +
-+    move-result-object v6
++    move-result-object v4
 +
-+    invoke-static/range {p2 .. p2}, Lio/mesalabs/unica/PifSoftwareKey;->serial(Ljava/util/Collection;)Ljava/math/BigInteger;
++    invoke-static {v0, v1, v2}, Lio/mesalabs/unica/PifSoftwareKey;->generateKeyPair(III)Ljava/security/KeyPair;
 +
 +    move-result-object v8
 +
++    invoke-static/range {p2 .. p2}, Lio/mesalabs/unica/PifSoftwareKey;->serial(Ljava/util/Collection;)Ljava/math/BigInteger;
++
++    move-result-object v10
++
 +    invoke-static/range {p2 .. p2}, Lio/mesalabs/unica/PifSoftwareKey;->subject(Ljava/util/Collection;)[B
 +
-+    move-result-object v9
++    move-result-object v11
 +
 +    invoke-static/range {p2 .. p2}, Lio/mesalabs/unica/PifSoftwareKey;->optionalNotBefore(Ljava/util/Collection;)Ljava/util/Date;
 +
 +    move-result-object v0
 +
-+    if-nez v0, :cond_23
++    if-nez v0, :cond_2b
 +
 +    new-instance v0, Ljava/util/Date;
 +
 +    invoke-direct {v0}, Ljava/util/Date;-><init>()V
 +
-+    :cond_23
-+    move-object v10, v0
++    :cond_2b
++    move-object v12, v0
 +
 +    invoke-static/range {p2 .. p2}, Lio/mesalabs/unica/PifSoftwareKey;->optionalNotAfter(Ljava/util/Collection;)Ljava/util/Date;
 +
@@ -3403,9 +3750,24 @@ index 00000000..11111111
 +
 +    const/4 v1, 0x0
 +
-+    if-nez v0, :cond_37
++    if-eqz v0, :cond_3c
 +
-+    iget-object v0, v2, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
++    invoke-virtual {v0, v12}, Ljava/util/Date;->after(Ljava/util/Date;)Z
++
++    move-result v2
++
++    if-nez v2, :cond_3a
++
++    goto :goto_3c
++
++    :cond_3a
++    move-object v13, v0
++
++    goto :goto_49
++
++    :cond_3c
++    :goto_3c
++    iget-object v0, v3, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
 +
 +    invoke-interface {v0, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
 +
@@ -3417,106 +3779,98 @@ index 00000000..11111111
 +
 +    move-result-object v0
 +
-+    :cond_37
-+    move-object v11, v0
++    move-object v13, v0
 +
++    :goto_49
 +    invoke-static/range {p2 .. p2}, Lio/mesalabs/unica/PifSoftwareKey;->challenge(Ljava/util/Collection;)[B
 +
-+    move-result-object v19
++    move-result-object v21
 +
-+    iget-object v0, v2, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
++    const/4 v0, 0x0
 +
-+    invoke-interface {v0, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
-+
-+    move-result-object v0
-+
-+    check-cast v0, Ljava/security/cert/Certificate;
-+
-+    const/4 v3, 0x0
-+
-+    invoke-static {v3, v0}, Lio/mesalabs/unica/PifAttestation;->resolveBootRoot([BLjava/security/cert/Certificate;)[[B
++    invoke-static {v0, v4}, Lio/mesalabs/unica/PifAttestation;->resolveBootRoot([BLjava/security/cert/Certificate;)[[B
 +
 +    move-result-object v0
 +
 +    invoke-static {}, Landroid/os/Process;->myUid()I
 +
-+    move-result v3
++    move-result v2
 +
-+    invoke-static {v3}, Lio/mesalabs/unica/PifApplicationId;->current(I)[B
++    invoke-static {v2}, Lio/mesalabs/unica/PifApplicationId;->current(I)[B
 +
-+    move-result-object v20
++    move-result-object v22
 +
-+    sget v13, Landroid/os/Build$VERSION;->SDK_INT:I
++    sget v15, Landroid/os/Build$VERSION;->SDK_INT:I
 +
 +    invoke-static {}, Lio/mesalabs/unica/PifAttestation;->securityPatch()Ljava/lang/String;
 +
-+    move-result-object v14
++    move-result-object v16
 +
 +    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 +
-+    move-result-wide v15
++    move-result-wide v17
 +
-+    aget-object v17, v0, v1
++    aget-object v19, v0, v1
 +
-+    const/4 v3, 0x1
++    const/4 v2, 0x1
 +
-+    aget-object v18, v0, v3
++    aget-object v20, v0, v2
 +
 +    invoke-static {}, Lio/mesalabs/unica/PifAttestation;->spoofedIdentity()[[B
 +
-+    move-result-object v21
++    move-result-object v23
 +
 +    invoke-static {}, Lio/mesalabs/unica/PifAttestation;->firstApiLevel()I
 +
-+    move-result v22
++    move-result v24
 +
-+    const/16 v23, 0x0
++    const/16 v25, 0x0
 +
-+    move-object/from16 v12, p2
++    move-object/from16 v14, p2
 +
-+    invoke-static/range {v12 .. v23}, Lio/mesalabs/unica/PifAttestation;->build(Ljava/util/Collection;ILjava/lang/String;J[B[B[B[B[[BII)[B
++    invoke-static/range {v14 .. v25}, Lio/mesalabs/unica/PifAttestation;->build(Ljava/util/Collection;ILjava/lang/String;J[B[B[B[B[[BII)[B
 +
-+    move-result-object v15
++    move-result-object v17
 +
 +    nop
 +
-+    invoke-virtual {v6}, Ljava/security/KeyPair;->getPublic()Ljava/security/PublicKey;
++    invoke-virtual {v8}, Ljava/security/KeyPair;->getPublic()Ljava/security/PublicKey;
 +
-+    move-result-object v7
++    move-result-object v9
 +
-+    iget-object v0, v2, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
++    iget-object v0, v3, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
 +
 +    invoke-interface {v0, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
 +
 +    move-result-object v0
 +
-+    move-object v12, v0
++    move-object v14, v0
 +
-+    check-cast v12, Ljava/security/cert/X509Certificate;
++    check-cast v14, Ljava/security/cert/X509Certificate;
 +
-+    iget-object v13, v2, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->privateKey:Ljava/security/PrivateKey;
++    iget-object v15, v3, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->privateKey:Ljava/security/PrivateKey;
 +
 +    invoke-static/range {p2 .. p2}, Lio/mesalabs/unica/PifSoftwareKey;->keyUsageMask(Ljava/util/Collection;)I
 +
-+    move-result v14
++    move-result v16
 +
-+    invoke-static/range {v7 .. v15}, Lio/mesalabs/unica/X509CertBuilder;->buildAttestedLeaf(Ljava/security/PublicKey;Ljava/math/BigInteger;[BLjava/util/Date;Ljava/util/Date;Ljava/security/cert/X509Certificate;Ljava/security/PrivateKey;I[B)[B
++    invoke-static/range {v9 .. v17}, Lio/mesalabs/unica/X509CertBuilder;->buildAttestedLeaf(Ljava/security/PublicKey;Ljava/math/BigInteger;[BLjava/util/Date;Ljava/util/Date;Ljava/security/cert/X509Certificate;Ljava/security/PrivateKey;I[B)[B
 +
-+    move-result-object v7
++    move-result-object v9
 +
-+    iget-object v0, v2, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
++    iget-object v0, v3, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
 +
 +    invoke-static {v0}, Lio/mesalabs/unica/PifSoftwareKey;->encodeChain(Ljava/util/List;)[B
 +
-+    move-result-object v8
++    move-result-object v10
 +
-+    move-object/from16 v3, p0
++    move-object/from16 v5, p0
 +
-+    move-object/from16 v4, p1
++    move-object/from16 v6, p1
 +
-+    move-object/from16 v5, p2
++    move-object/from16 v7, p2
 +
-+    invoke-static/range {v3 .. v8}, Lio/mesalabs/unica/PifSoftwareKey;->importGenerated(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/Collection;Ljava/security/KeyPair;[B[B)Ljava/lang/Object;
++    invoke-static/range {v5 .. v10}, Lio/mesalabs/unica/PifSoftwareKey;->importGenerated(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/Collection;Ljava/security/KeyPair;[B[B)Ljava/lang/Object;
 +
 +    move-result-object v0
 +
@@ -3526,15 +3880,15 @@ index 00000000..11111111
 +.end method
 +
 +.method public static hackCertificateChain([Ljava/security/cert/Certificate;)[Ljava/security/cert/Certificate;
-+    .locals 8
++    .locals 9
 +
 +    const-string v0, "KeyboxImitationHooks"
 +
-+    if-eqz p0, :cond_109
++    if-eqz p0, :cond_10d
 +
 +    array-length v1, p0
 +
-+    if-eqz v1, :cond_109
++    if-eqz v1, :cond_10d
 +
 +    const/4 v1, 0x0
 +
@@ -3544,7 +3898,7 @@ index 00000000..11111111
 +
 +    if-nez v2, :cond_10
 +
-+    goto/16 :goto_109
++    goto/16 :goto_10d
 +
 +    :cond_10
 +    sget-object v2, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
@@ -3599,8 +3953,8 @@ index 00000000..11111111
 +
 +    move-result-object v3
 +    :try_end_3e
-+    .catch Ljava/lang/Exception; {:try_start_34 .. :try_end_3e} :catch_e0
-+    .catchall {:try_start_34 .. :try_end_3e} :catchall_102
++    .catch Ljava/lang/Exception; {:try_start_34 .. :try_end_3e} :catch_e4
++    .catchall {:try_start_34 .. :try_end_3e} :catchall_106
 +
 +    if-nez v3, :cond_47
 +
@@ -3643,55 +3997,59 @@ index 00000000..11111111
 +
 +    move-result v3
 +
-+    if-eqz v3, :cond_d9
++    if-eqz v3, :cond_dd
 +
 +    move v3, v5
 +
 +    :goto_63
 +    invoke-static {v3}, Lio/mesalabs/unica/KeyboxImitationHooks;->loadIssuer(I)Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;
 +
-+    move-result-object v3
-+
-+    iget-object v4, v3, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
-+
-+    invoke-interface {v4, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
-+
 +    move-result-object v4
 +
-+    check-cast v4, Ljava/security/cert/X509Certificate;
-+    :try_end_6f
-+    .catch Ljava/lang/Exception; {:try_start_47 .. :try_end_6f} :catch_e0
-+    .catchall {:try_start_47 .. :try_end_6f} :catchall_102
++    iget-object v6, v4, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
 +
-+    :try_start_6f
-+    invoke-virtual {v2}, Ljava/security/cert/X509Certificate;->getIssuerX500Principal()Ljavax/security/auth/x500/X500Principal;
++    invoke-interface {v6, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
 +
 +    move-result-object v6
 +
-+    invoke-virtual {v4}, Ljava/security/cert/X509Certificate;->getSubjectX500Principal()Ljavax/security/auth/x500/X500Principal;
++    check-cast v6, Ljava/security/cert/X509Certificate;
++
++    invoke-static {v3, v4}, Lio/mesalabs/unica/KeyboxImitationHooks;->loadPrimaryIssuerCert(ILio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;)Ljava/security/cert/X509Certificate;
++
++    move-result-object v3
++    :try_end_73
++    .catch Ljava/lang/Exception; {:try_start_47 .. :try_end_73} :catch_e4
++    .catchall {:try_start_47 .. :try_end_73} :catchall_106
++
++    :try_start_73
++    invoke-virtual {v2}, Ljava/security/cert/X509Certificate;->getIssuerX500Principal()Ljavax/security/auth/x500/X500Principal;
 +
 +    move-result-object v7
 +
-+    invoke-virtual {v6, v7}, Ljavax/security/auth/x500/X500Principal;->equals(Ljava/lang/Object;)Z
++    invoke-virtual {v6}, Ljava/security/cert/X509Certificate;->getSubjectX500Principal()Ljavax/security/auth/x500/X500Principal;
 +
-+    move-result v6
++    move-result-object v8
 +
-+    if-eqz v6, :cond_91
++    invoke-virtual {v7, v8}, Ljavax/security/auth/x500/X500Principal;->equals(Ljava/lang/Object;)Z
 +
-+    invoke-virtual {v4}, Ljava/security/cert/X509Certificate;->getPublicKey()Ljava/security/PublicKey;
++    move-result v7
 +
-+    move-result-object v6
++    if-eqz v7, :cond_95
 +
-+    invoke-virtual {v2, v6}, Ljava/security/cert/X509Certificate;->verify(Ljava/security/PublicKey;)V
++    invoke-virtual {v6}, Ljava/security/cert/X509Certificate;->getPublicKey()Ljava/security/PublicKey;
 +
-+    invoke-static {v2, v4}, Lio/mesalabs/unica/KeyboxCertificateHacker;->isUpToDate(Ljava/security/cert/X509Certificate;Ljava/security/cert/X509Certificate;)Z
++    move-result-object v7
 +
-+    move-result v6
-+    :try_end_88
-+    .catch Ljava/lang/Exception; {:try_start_6f .. :try_end_88} :catch_92
-+    .catchall {:try_start_6f .. :try_end_88} :catchall_102
++    invoke-virtual {v2, v7}, Ljava/security/cert/X509Certificate;->verify(Ljava/security/PublicKey;)V
 +
-+    if-eqz v6, :cond_91
++    invoke-static {v2, v3}, Lio/mesalabs/unica/KeyboxCertificateHacker;->isUpToDate(Ljava/security/cert/X509Certificate;Ljava/security/cert/X509Certificate;)Z
++
++    move-result v7
++    :try_end_8c
++    .catch Ljava/lang/Exception; {:try_start_73 .. :try_end_8c} :catch_96
++    .catchall {:try_start_73 .. :try_end_8c} :catchall_106
++
++    if-eqz v7, :cond_95
 +
 +    nop
 +
@@ -3701,24 +4059,24 @@ index 00000000..11111111
 +
 +    return-object p0
 +
-+    :cond_91
-+    goto :goto_93
++    :cond_95
++    goto :goto_97
 +
-+    :catch_92
-+    move-exception v6
++    :catch_96
++    move-exception v7
 +
-+    :goto_93
-+    :try_start_93
-+    iget-object v6, v3, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->privateKey:Ljava/security/PrivateKey;
++    :goto_97
++    :try_start_97
++    iget-object v7, v4, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->privateKey:Ljava/security/PrivateKey;
 +
-+    invoke-static {v2, v4, v6}, Lio/mesalabs/unica/KeyboxCertificateHacker;->hackLeaf(Ljava/security/cert/X509Certificate;Ljava/security/cert/X509Certificate;Ljava/security/PrivateKey;)[B
++    invoke-static {v2, v6, v7, v3}, Lio/mesalabs/unica/KeyboxCertificateHacker;->hackLeaf(Ljava/security/cert/X509Certificate;Ljava/security/cert/X509Certificate;Ljava/security/PrivateKey;Ljava/security/cert/X509Certificate;)[B
 +
 +    move-result-object v2
-+    :try_end_99
-+    .catch Ljava/lang/Exception; {:try_start_93 .. :try_end_99} :catch_e0
-+    .catchall {:try_start_93 .. :try_end_99} :catchall_102
++    :try_end_9d
++    .catch Ljava/lang/Exception; {:try_start_97 .. :try_end_9d} :catch_e4
++    .catchall {:try_start_97 .. :try_end_9d} :catchall_106
 +
-+    if-nez v2, :cond_a1
++    if-nez v2, :cond_a5
 +
 +    sget-object v0, Lio/mesalabs/unica/KeyboxImitationHooks;->IN_CHAIN_HACK:Ljava/lang/ThreadLocal;
 +
@@ -3726,27 +4084,27 @@ index 00000000..11111111
 +
 +    return-object p0
 +
-+    :cond_a1
-+    :try_start_a1
-+    const-string v4, "X.509"
++    :cond_a5
++    :try_start_a5
++    const-string v3, "X.509"
 +
-+    invoke-static {v4}, Ljava/security/cert/CertificateFactory;->getInstance(Ljava/lang/String;)Ljava/security/cert/CertificateFactory;
++    invoke-static {v3}, Ljava/security/cert/CertificateFactory;->getInstance(Ljava/lang/String;)Ljava/security/cert/CertificateFactory;
 +
-+    move-result-object v4
++    move-result-object v3
 +
 +    new-instance v6, Ljava/io/ByteArrayInputStream;
 +
 +    invoke-direct {v6, v2}, Ljava/io/ByteArrayInputStream;-><init>([B)V
 +
-+    invoke-virtual {v4, v6}, Ljava/security/cert/CertificateFactory;->generateCertificate(Ljava/io/InputStream;)Ljava/security/cert/Certificate;
++    invoke-virtual {v3, v6}, Ljava/security/cert/CertificateFactory;->generateCertificate(Ljava/io/InputStream;)Ljava/security/cert/Certificate;
 +
 +    move-result-object v2
 +
 +    check-cast v2, Ljava/security/cert/X509Certificate;
 +
-+    new-instance v4, Ljava/util/ArrayList;
++    new-instance v3, Ljava/util/ArrayList;
 +
-+    iget-object v6, v3, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
++    iget-object v6, v4, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
 +
 +    invoke-interface {v6}, Ljava/util/List;->size()I
 +
@@ -3754,13 +4112,13 @@ index 00000000..11111111
 +
 +    add-int/2addr v6, v5
 +
-+    invoke-direct {v4, v6}, Ljava/util/ArrayList;-><init>(I)V
++    invoke-direct {v3, v6}, Ljava/util/ArrayList;-><init>(I)V
 +
-+    invoke-interface {v4, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++    invoke-interface {v3, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 +
-+    iget-object v2, v3, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
++    iget-object v2, v4, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
 +
-+    invoke-interface {v4, v2}, Ljava/util/List;->addAll(Ljava/util/Collection;)Z
++    invoke-interface {v3, v2}, Ljava/util/List;->addAll(Ljava/util/Collection;)Z
 +
 +    const-string v2, "Hacked existing attestation chain with keybox certificate"
 +
@@ -3768,14 +4126,14 @@ index 00000000..11111111
 +
 +    new-array v1, v1, [Ljava/security/cert/Certificate;
 +
-+    invoke-interface {v4, v1}, Ljava/util/List;->toArray([Ljava/lang/Object;)[Ljava/lang/Object;
++    invoke-interface {v3, v1}, Ljava/util/List;->toArray([Ljava/lang/Object;)[Ljava/lang/Object;
 +
 +    move-result-object v1
 +
 +    check-cast v1, [Ljava/security/cert/Certificate;
-+    :try_end_d3
-+    .catch Ljava/lang/Exception; {:try_start_a1 .. :try_end_d3} :catch_e0
-+    .catchall {:try_start_a1 .. :try_end_d3} :catchall_102
++    :try_end_d7
++    .catch Ljava/lang/Exception; {:try_start_a5 .. :try_end_d7} :catch_e4
++    .catchall {:try_start_a5 .. :try_end_d7} :catchall_106
 +
 +    sget-object p0, Lio/mesalabs/unica/KeyboxImitationHooks;->IN_CHAIN_HACK:Ljava/lang/ThreadLocal;
 +
@@ -3783,7 +4141,7 @@ index 00000000..11111111
 +
 +    return-object v1
 +
-+    :cond_d9
++    :cond_dd
 +    nop
 +
 +    sget-object v0, Lio/mesalabs/unica/KeyboxImitationHooks;->IN_CHAIN_HACK:Ljava/lang/ThreadLocal;
@@ -3792,10 +4150,10 @@ index 00000000..11111111
 +
 +    return-object p0
 +
-+    :catch_e0
++    :catch_e4
 +    move-exception v1
 +
-+    :try_start_e1
++    :try_start_e5
 +    invoke-static {v1}, Lio/mesalabs/unica/KeyboxImitationHooks;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 +
 +    move-result-object v1
@@ -3819,8 +4177,8 @@ index 00000000..11111111
 +    move-result-object v1
 +
 +    invoke-static {v0, v1}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
-+    :try_end_fb
-+    .catchall {:try_start_e1 .. :try_end_fb} :catchall_102
++    :try_end_ff
++    .catchall {:try_start_e5 .. :try_end_ff} :catchall_106
 +
 +    nop
 +
@@ -3830,7 +4188,7 @@ index 00000000..11111111
 +
 +    return-object p0
 +
-+    :catchall_102
++    :catchall_106
 +    move-exception p0
 +
 +    sget-object v0, Lio/mesalabs/unica/KeyboxImitationHooks;->IN_CHAIN_HACK:Ljava/lang/ThreadLocal;
@@ -3839,8 +4197,8 @@ index 00000000..11111111
 +
 +    throw p0
 +
-+    :cond_109
-+    :goto_109
++    :cond_10d
++    :goto_10d
 +    return-object p0
 +.end method
 +
@@ -3873,12 +4231,12 @@ index 00000000..11111111
 +        -0x6ffffd35 -> :sswitch_5
 +        -0x6ffffd34 -> :sswitch_5
 +        -0x6ffffd33 -> :sswitch_5
-+        -0x6ffffd30 -> :sswitch_5
 +        -0x6ffffd2d -> :sswitch_5
 +        -0x6ffffc11 -> :sswitch_5
 +        0x600003f0 -> :sswitch_5
 +        0x600003f1 -> :sswitch_5
 +        0x700000ca -> :sswitch_5
++        0x700002d0 -> :sswitch_5
 +        0x700003ec -> :sswitch_5
 +    .end sparse-switch
 +.end method
@@ -4227,6 +4585,73 @@ index 00000000..11111111
 +    invoke-direct {p0, v0}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
 +
 +    throw p0
++.end method
++
++.method private static loadPrimaryIssuerCert(ILio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;)Ljava/security/cert/X509Certificate;
++    .locals 2
++
++    const/4 v0, 0x3
++
++    const/4 v1, 0x0
++
++    if-ne p0, v0, :cond_d
++
++    iget-object p0, p1, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
++
++    invoke-interface {p0, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
++
++    move-result-object p0
++
++    check-cast p0, Ljava/security/cert/X509Certificate;
++
++    return-object p0
++
++    :cond_d
++    :try_start_d
++    invoke-static {}, Lio/mesalabs/unica/KeyProviderManager;->getProvider()Lio/mesalabs/unica/IKeyboxProvider;
++
++    move-result-object p0
++
++    invoke-interface {p0}, Lio/mesalabs/unica/IKeyboxProvider;->getEcCertificateChain()[Ljava/lang/String;
++
++    move-result-object p0
++
++    if-eqz p0, :cond_25
++
++    array-length v0, p0
++
++    if-lez v0, :cond_25
++
++    aget-object v0, p0, v1
++
++    if-eqz v0, :cond_25
++
++    aget-object p0, p0, v1
++
++    invoke-static {p0}, Lio/mesalabs/unica/X509CertBuilder;->parseCertificate(Ljava/lang/String;)Ljava/security/cert/X509Certificate;
++
++    move-result-object p0
++    :try_end_24
++    .catch Ljava/lang/Exception; {:try_start_d .. :try_end_24} :catch_26
++
++    return-object p0
++
++    :cond_25
++    goto :goto_27
++
++    :catch_26
++    move-exception p0
++
++    :goto_27
++    iget-object p0, p1, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
++
++    invoke-interface {p0, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
++
++    move-result-object p0
++
++    check-cast p0, Ljava/security/cert/X509Certificate;
++
++    return-object p0
 +.end method
 +
 +.method public static onGenerateKey(Landroid/system/keystore2/IKeystoreSecurityLevel;Landroid/system/keystore2/KeyDescriptor;Landroid/system/keystore2/KeyDescriptor;[Landroid/hardware/security/keymint/KeyParameter;I[B)Landroid/system/keystore2/KeyMetadata;
@@ -4723,31 +5148,31 @@ index 00000000..11111111
 +
 +    check-cast v2, Ljava/security/cert/X509Certificate;
 +
-+    iget-object v3, v0, Landroid/system/keystore2/KeyMetadata;->certificate:[B
++    nop
 +
-+    iget-object v4, v1, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
-+
-+    invoke-static {v3, v4}, Lio/mesalabs/unica/PifCertificatePolicy;->existingChain([BLjava/util/List;)[Ljava/security/cert/Certificate;
-+
-+    move-result-object v3
-+
-+    const/4 v4, 0x0
-+
-+    if-eqz v3, :cond_31
-+
-+    iget-object v3, v1, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
-+
-+    invoke-interface {v3, v4}, Ljava/util/List;->get(I)Ljava/lang/Object;
-+
-+    move-result-object v3
-+
-+    check-cast v3, Ljava/security/cert/X509Certificate;
-+
-+    invoke-static {v2, v3}, Lio/mesalabs/unica/KeyboxCertificateHacker;->isUpToDate(Ljava/security/cert/X509Certificate;Ljava/security/cert/X509Certificate;)Z
++    invoke-static/range {p2 .. p2}, Lio/mesalabs/unica/PifSoftwareKey;->algorithm(Ljava/util/Collection;)I
 +
 +    move-result v3
 +
-+    if-eqz v3, :cond_31
++    invoke-static {v3, v1}, Lio/mesalabs/unica/KeyboxImitationHooks;->loadPrimaryIssuerCert(ILio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;)Ljava/security/cert/X509Certificate;
++
++    move-result-object v3
++
++    iget-object v4, v0, Landroid/system/keystore2/KeyMetadata;->certificate:[B
++
++    iget-object v5, v1, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
++
++    invoke-static {v4, v5}, Lio/mesalabs/unica/PifCertificatePolicy;->existingChain([BLjava/util/List;)[Ljava/security/cert/Certificate;
++
++    move-result-object v4
++
++    if-eqz v4, :cond_31
++
++    invoke-static {v2, v3}, Lio/mesalabs/unica/KeyboxCertificateHacker;->isUpToDate(Ljava/security/cert/X509Certificate;Ljava/security/cert/X509Certificate;)Z
++
++    move-result v4
++
++    if-eqz v4, :cond_31
 +
 +    return-object v0
 +
@@ -4758,73 +5183,65 @@ index 00000000..11111111
 +
 +    invoke-static/range {p2 .. p2}, Lio/mesalabs/unica/PifSoftwareKey;->optionalSerial(Ljava/util/Collection;)Ljava/math/BigInteger;
 +
-+    move-result-object v3
++    move-result-object v4
 +
-+    if-nez v3, :cond_3f
++    if-nez v4, :cond_3f
 +
 +    invoke-virtual {v2}, Ljava/security/cert/X509Certificate;->getSerialNumber()Ljava/math/BigInteger;
 +
-+    move-result-object v3
++    move-result-object v4
 +
 +    :cond_3f
-+    move-object v6, v3
++    move-object v6, v4
 +
 +    invoke-static/range {p2 .. p2}, Lio/mesalabs/unica/PifSoftwareKey;->subject(Ljava/util/Collection;)[B
 +
-+    move-result-object v3
++    move-result-object v4
 +
-+    if-nez v3, :cond_4e
++    if-nez v4, :cond_4e
 +
 +    invoke-virtual {v2}, Ljava/security/cert/X509Certificate;->getSubjectX500Principal()Ljavax/security/auth/x500/X500Principal;
 +
-+    move-result-object v3
++    move-result-object v4
 +
-+    invoke-virtual {v3}, Ljavax/security/auth/x500/X500Principal;->getEncoded()[B
++    invoke-virtual {v4}, Ljavax/security/auth/x500/X500Principal;->getEncoded()[B
 +
-+    move-result-object v3
++    move-result-object v4
 +
 +    :cond_4e
-+    move-object v7, v3
++    move-object v7, v4
 +
 +    invoke-static/range {p2 .. p2}, Lio/mesalabs/unica/PifSoftwareKey;->optionalNotBefore(Ljava/util/Collection;)Ljava/util/Date;
 +
-+    move-result-object v3
++    move-result-object v4
 +
-+    if-nez v3, :cond_59
++    if-nez v4, :cond_59
 +
 +    invoke-virtual {v2}, Ljava/security/cert/X509Certificate;->getNotBefore()Ljava/util/Date;
 +
-+    move-result-object v3
++    move-result-object v4
 +
 +    :cond_59
-+    move-object v8, v3
++    move-object v8, v4
 +
 +    invoke-static/range {p2 .. p2}, Lio/mesalabs/unica/PifSoftwareKey;->optionalNotAfter(Ljava/util/Collection;)Ljava/util/Date;
 +
-+    move-result-object v3
++    move-result-object v4
 +
-+    if-nez v3, :cond_64
++    if-nez v4, :cond_64
 +
 +    invoke-virtual {v2}, Ljava/security/cert/X509Certificate;->getNotAfter()Ljava/util/Date;
 +
-+    move-result-object v3
++    move-result-object v4
 +
 +    :cond_64
-+    move-object v9, v3
++    move-object v9, v4
 +
 +    invoke-static/range {p2 .. p2}, Lio/mesalabs/unica/PifSoftwareKey;->challenge(Ljava/util/Collection;)[B
 +
 +    move-result-object v17
 +
 +    iget-object v2, v0, Landroid/system/keystore2/KeyMetadata;->certificate:[B
-+
-+    iget-object v3, v1, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
-+
-+    invoke-interface {v3, v4}, Ljava/util/List;->get(I)Ljava/lang/Object;
-+
-+    move-result-object v3
-+
-+    check-cast v3, Ljava/security/cert/Certificate;
 +
 +    invoke-static {v2, v3}, Lio/mesalabs/unica/PifAttestation;->resolveBootRoot([BLjava/security/cert/Certificate;)[[B
 +
@@ -4848,11 +5265,13 @@ index 00000000..11111111
 +
 +    move-result-wide v13
 +
-+    aget-object v15, v2, v4
++    const/4 v3, 0x0
 +
-+    const/4 v3, 0x1
++    aget-object v15, v2, v3
 +
-+    aget-object v16, v2, v3
++    const/4 v4, 0x1
++
++    aget-object v16, v2, v4
 +
 +    invoke-static {}, Lio/mesalabs/unica/PifAttestation;->spoofedIdentity()[[B
 +
@@ -4872,7 +5291,7 @@ index 00000000..11111111
 +
 +    iget-object v2, v1, Lio/mesalabs/unica/KeyboxImitationHooks$IssuerMaterial;->chain:Ljava/util/List;
 +
-+    invoke-interface {v2, v4}, Ljava/util/List;->get(I)Ljava/lang/Object;
++    invoke-interface {v2, v3}, Ljava/util/List;->get(I)Ljava/lang/Object;
 +
 +    move-result-object v2
 +
@@ -6125,7 +6544,7 @@ new file mode 100644
 index 00000000..11111111
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/PifAttestation.smali
-@@ -0,0 +1,3071 @@
+@@ -0,0 +1,3192 @@
 +.class public final Lio/mesalabs/unica/PifAttestation;
 +.super Ljava/lang/Object;
 +.source "PifAttestation.java"
@@ -6150,7 +6569,9 @@ index 00000000..11111111
 +
 +.field private static final MAX_CHALLENGE_SIZE:I = 0x80
 +
-+.field private static final MODULE_HASH_TAG:I = 0x2d4
++.field private static final MODULE_HASH_ASN1_TAG:I = 0x2d4
++
++.field static final MODULE_HASH_TAG:I
 +
 +.field private static final SENTINEL:Ljava/lang/String; = "null"
 +
@@ -6161,11 +6582,17 @@ index 00000000..11111111
 +.method static constructor <clinit>()V
 +    .locals 1
 +
++    invoke-static {}, Lio/mesalabs/unica/PifAttestation;->resolveModuleHashTag()I
++
++    move-result v0
++
++    sput v0, Lio/mesalabs/unica/PifAttestation;->MODULE_HASH_TAG:I
++
 +    const/16 v0, 0x20
 +
 +    new-array v0, v0, [B
 +
-+    fill-array-data v0, :array_12
++    fill-array-data v0, :array_18
 +
 +    sput-object v0, Lio/mesalabs/unica/PifAttestation;->EMPTY_SHA256:[B
 +
@@ -6179,7 +6606,7 @@ index 00000000..11111111
 +
 +    return-void
 +
-+    :array_12
++    :array_18
 +    .array-data 1
 +        -0x1dt
 +        -0x50t
@@ -6440,7 +6867,7 @@ index 00000000..11111111
 +.end method
 +
 +.method public static build(Ljava/util/Collection;ILjava/lang/String;J[B[B[B[B[[BII)[B
-+    .locals 25
++    .locals 26
 +    .annotation system Ldalvik/annotation/Signature;
 +        value = {
 +            "(",
@@ -6465,27 +6892,29 @@ index 00000000..11111111
 +
 +    move-object/from16 v3, p7
 +
-+    if-eqz v1, :cond_39d
++    move-object/from16 v5, p9
++
++    if-eqz v1, :cond_3f4
 +
 +    array-length v6, v1
 +
 +    const/16 v7, 0x20
 +
-+    if-ne v6, v7, :cond_39d
++    if-ne v6, v7, :cond_3f4
 +
-+    if-eqz v2, :cond_39d
++    if-eqz v2, :cond_3f4
 +
 +    array-length v6, v2
 +
-+    if-ne v6, v7, :cond_39d
++    if-ne v6, v7, :cond_3f4
 +
-+    if-eqz v3, :cond_39d
++    if-eqz v3, :cond_3f4
 +
 +    array-length v6, v3
 +
 +    const/16 v8, 0x80
 +
-+    if-gt v6, v8, :cond_395
++    if-gt v6, v8, :cond_3ec
 +
 +    invoke-static/range {p2 .. p2}, Ljava/time/LocalDate;->parse(Ljava/lang/CharSequence;)Ljava/time/LocalDate;
 +
@@ -6543,9 +6972,19 @@ index 00000000..11111111
 +
 +    nop
 +
++    nop
++
++    nop
++
 +    invoke-interface/range {p0 .. p0}, Ljava/util/Collection;->iterator()Ljava/util/Iterator;
 +
 +    move-result-object v14
++
++    move-object/from16 p0, v14
++
++    const/4 v7, -0x1
++
++    const/4 v14, -0x1
 +
 +    const/4 v15, -0x1
 +
@@ -6555,8 +6994,8 @@ index 00000000..11111111
 +
 +    const/16 v18, 0x0
 +
-+    :goto_5e
-+    invoke-interface {v14}, Ljava/util/Iterator;->hasNext()Z
++    :goto_66
++    invoke-interface/range {p0 .. p0}, Ljava/util/Iterator;->hasNext()Z
 +
 +    move-result v19
 +
@@ -6564,254 +7003,107 @@ index 00000000..11111111
 +
 +    const/16 v21, 0xa
 +
-+    const/16 p0, 0x2
++    const/16 v22, 0x2
 +
-+    const/16 v22, 0x3
++    const/16 v23, 0x3
 +
-+    if-eqz v19, :cond_175
++    if-eqz v19, :cond_19f
 +
-+    invoke-interface {v14}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-+
-+    move-result-object v7
-+
-+    move-object/from16 v23, v14
-+
-+    invoke-virtual {v7}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-+
-+    move-result-object v14
-+
-+    const-string v3, "tag"
-+
-+    invoke-virtual {v14, v3}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++    invoke-interface/range {p0 .. p0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 +
 +    move-result-object v3
 +
-+    invoke-virtual {v3, v7}, Ljava/lang/reflect/Field;->getInt(Ljava/lang/Object;)I
++    invoke-virtual {v3}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++
++    move-result-object v4
++
++    move-object/from16 v24, v9
++
++    const-string v9, "tag"
++
++    invoke-virtual {v4, v9}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++
++    move-result-object v4
++
++    invoke-virtual {v4, v3}, Ljava/lang/reflect/Field;->getInt(Ljava/lang/Object;)I
++
++    move-result v4
++
++    const-string v9, "getInteger"
++
++    move/from16 v25, v4
++
++    const-string v4, "getDigest"
++
++    sparse-switch v25, :sswitch_data_3fc
++
++    move/from16 v25, v8
++
++    goto/16 :goto_197
++
++    :sswitch_95
++    sget-object v4, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
++
++    const-string v9, "getBoolValue"
++
++    invoke-static {v3, v9}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v3
++
++    invoke-virtual {v4, v3}, Ljava/lang/Boolean;->equals(Ljava/lang/Object;)Z
 +
 +    move-result v3
 +
-+    const-string v14, "getInteger"
++    if-eqz v3, :cond_a9
 +
-+    move/from16 v24, v3
++    move/from16 v25, v8
 +
-+    const-string v3, "getDigest"
++    const/16 v17, 0x1
 +
-+    sparse-switch v24, :sswitch_data_3a6
++    goto/16 :goto_197
 +
-+    goto/16 :goto_16d
++    :cond_a9
++    move/from16 v25, v8
 +
-+    :sswitch_8b
-+    sget-object v3, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
++    goto/16 :goto_197
 +
-+    const-string v14, "getBoolValue"
-+
-+    invoke-static {v7, v14}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
-+
-+    move-result-object v7
-+
-+    invoke-virtual {v3, v7}, Ljava/lang/Boolean;->equals(Ljava/lang/Object;)Z
-+
-+    move-result v3
-+
-+    if-eqz v3, :cond_16d
-+
-+    const/16 v16, 0x1
-+
-+    goto/16 :goto_16d
-+
-+    :sswitch_9d
++    :sswitch_ad
 +    invoke-static/range {v20 .. v20}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 +
++    move-result-object v4
++
++    const-string v9, "getLongInteger"
++
++    invoke-static {v3, v9}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
 +    move-result-object v3
 +
-+    const-string v14, "getLongInteger"
++    check-cast v3, Ljava/lang/Long;
 +
-+    invoke-static {v7, v14}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
-+
-+    move-result-object v7
-+
-+    check-cast v7, Ljava/lang/Long;
-+
-+    invoke-virtual {v7}, Ljava/lang/Long;->longValue()J
++    invoke-virtual {v3}, Ljava/lang/Long;->longValue()J
 +
 +    move-result-wide v19
 +
 +    invoke-static/range {v19 .. v20}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
 +
-+    move-result-object v7
++    move-result-object v3
 +
-+    invoke-virtual {v6, v3, v7}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++    invoke-virtual {v6, v4, v3}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 +
-+    goto/16 :goto_16d
++    move/from16 v25, v8
 +
-+    :sswitch_b6
++    goto/16 :goto_197
++
++    :sswitch_c8
 +    nop
 +
-+    const/16 v3, 0x1f9
++    const/16 v4, 0x1f9
 +
-+    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-+
-+    move-result-object v3
-+
-+    invoke-static {v7, v14}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
-+
-+    move-result-object v7
-+
-+    check-cast v7, Ljava/lang/Integer;
-+
-+    invoke-virtual {v7}, Ljava/lang/Integer;->intValue()I
-+
-+    move-result v7
-+
-+    int-to-long v4, v7
-+
-+    invoke-static {v4, v5}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 +
 +    move-result-object v4
 +
-+    invoke-virtual {v6, v3, v4}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-+
-+    const/16 v17, 0x1
-+
-+    goto/16 :goto_16d
-+
-+    :sswitch_d3
-+    invoke-static/range {v22 .. v22}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-+
-+    move-result-object v3
-+
-+    invoke-static {v7, v14}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
-+
-+    move-result-object v4
-+
-+    check-cast v4, Ljava/lang/Integer;
-+
-+    invoke-virtual {v4}, Ljava/lang/Integer;->intValue()I
-+
-+    move-result v4
-+
-+    int-to-long v4, v4
-+
-+    invoke-static {v4, v5}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
-+
-+    move-result-object v4
-+
-+    invoke-virtual {v6, v3, v4}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-+
-+    goto/16 :goto_16d
-+
-+    :sswitch_eb
-+    invoke-static {v7, v3}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
-+
-+    move-result-object v3
-+
-+    check-cast v3, Ljava/lang/Integer;
-+
-+    invoke-virtual {v13, v3}, Ljava/util/TreeSet;->add(Ljava/lang/Object;)Z
-+
-+    goto/16 :goto_16d
-+
-+    :sswitch_f6
-+    const-string v3, "getPaddingMode"
-+
-+    invoke-static {v7, v3}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
-+
-+    move-result-object v3
-+
-+    check-cast v3, Ljava/lang/Integer;
-+
-+    invoke-virtual {v12, v3}, Ljava/util/TreeSet;->add(Ljava/lang/Object;)Z
-+
-+    goto :goto_16d
-+
-+    :sswitch_102
-+    invoke-static {v7, v3}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
-+
-+    move-result-object v3
-+
-+    check-cast v3, Ljava/lang/Integer;
-+
-+    invoke-virtual {v11, v3}, Ljava/util/TreeSet;->add(Ljava/lang/Object;)Z
-+
-+    goto :goto_16d
-+
-+    :sswitch_10c
-+    const-string v3, "getKeyPurpose"
-+
-+    invoke-static {v7, v3}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
-+
-+    move-result-object v3
-+
-+    check-cast v3, Ljava/lang/Integer;
-+
-+    invoke-virtual {v10, v3}, Ljava/util/TreeSet;->add(Ljava/lang/Object;)Z
-+
-+    goto :goto_16d
-+
-+    :sswitch_118
-+    nop
-+
-+    const/16 v3, 0x1f8
-+
-+    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-+
-+    move-result-object v3
-+
-+    const-string v4, "getHardwareAuthenticatorType"
-+
-+    invoke-static {v7, v4}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
-+
-+    move-result-object v4
-+
-+    check-cast v4, Ljava/lang/Integer;
-+
-+    invoke-virtual {v4}, Ljava/lang/Integer;->intValue()I
-+
-+    move-result v4
-+
-+    int-to-long v4, v4
-+
-+    invoke-static {v4, v5}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
-+
-+    move-result-object v4
-+
-+    invoke-virtual {v6, v3, v4}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-+
-+    const/16 v17, 0x1
-+
-+    goto :goto_16d
-+
-+    :sswitch_136
-+    invoke-static/range {v21 .. v21}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-+
-+    move-result-object v3
-+
-+    const-string v4, "getEcCurve"
-+
-+    invoke-static {v7, v4}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
-+
-+    move-result-object v4
-+
-+    check-cast v4, Ljava/lang/Integer;
-+
-+    invoke-virtual {v4}, Ljava/lang/Integer;->intValue()I
-+
-+    move-result v4
-+
-+    int-to-long v4, v4
-+
-+    invoke-static {v4, v5}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
-+
-+    move-result-object v4
-+
-+    invoke-virtual {v6, v3, v4}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-+
-+    goto :goto_16d
-+
-+    :sswitch_14f
-+    const-string v3, "getAlgorithm"
-+
-+    invoke-static {v7, v3}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++    invoke-static {v3, v9}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
 +
 +    move-result-object v3
 +
@@ -6821,52 +7113,235 @@ index 00000000..11111111
 +
 +    move-result v3
 +
-+    invoke-static/range {p0 .. p0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++    move/from16 v25, v8
 +
-+    move-result-object v4
++    int-to-long v8, v3
 +
-+    int-to-long v14, v3
++    invoke-static {v8, v9}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
 +
-+    invoke-static {v14, v15}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++    move-result-object v3
 +
-+    move-result-object v5
-+
-+    invoke-virtual {v6, v4, v5}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-+
-+    move v15, v3
-+
-+    goto :goto_16d
-+
-+    :sswitch_169
-+    goto :goto_16d
-+
-+    :sswitch_16a
-+    nop
++    invoke-virtual {v6, v4, v3}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 +
 +    const/16 v18, 0x1
 +
-+    :cond_16d
-+    :goto_16d
++    goto/16 :goto_197
++
++    :sswitch_e7
++    move/from16 v25, v8
++
++    invoke-static {v3, v9}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v3
++
++    check-cast v3, Ljava/lang/Integer;
++
++    invoke-virtual {v3}, Ljava/lang/Integer;->intValue()I
++
++    move-result v3
++
++    invoke-static/range {v23 .. v23}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v4
++
++    int-to-long v8, v3
++
++    invoke-static {v8, v9}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++
++    move-result-object v8
++
++    invoke-virtual {v6, v4, v8}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++
++    move v14, v3
++
++    goto/16 :goto_197
++
++    :sswitch_102
++    move/from16 v25, v8
++
++    invoke-static {v3, v4}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v3
++
++    check-cast v3, Ljava/lang/Integer;
++
++    invoke-virtual {v13, v3}, Ljava/util/TreeSet;->add(Ljava/lang/Object;)Z
++
++    goto/16 :goto_197
++
++    :sswitch_10f
++    move/from16 v25, v8
++
++    const-string v4, "getPaddingMode"
++
++    invoke-static {v3, v4}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v3
++
++    check-cast v3, Ljava/lang/Integer;
++
++    invoke-virtual {v12, v3}, Ljava/util/TreeSet;->add(Ljava/lang/Object;)Z
++
++    goto/16 :goto_197
++
++    :sswitch_11e
++    move/from16 v25, v8
++
++    invoke-static {v3, v4}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v3
++
++    check-cast v3, Ljava/lang/Integer;
++
++    invoke-virtual {v11, v3}, Ljava/util/TreeSet;->add(Ljava/lang/Object;)Z
++
++    goto/16 :goto_197
++
++    :sswitch_12b
++    move/from16 v25, v8
++
++    const-string v4, "getKeyPurpose"
++
++    invoke-static {v3, v4}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v3
++
++    check-cast v3, Ljava/lang/Integer;
++
++    invoke-virtual {v10, v3}, Ljava/util/TreeSet;->add(Ljava/lang/Object;)Z
++
++    goto :goto_197
++
++    :sswitch_139
++    move/from16 v25, v8
++
++    const/16 v4, 0x1f8
++
++    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v4
++
++    const-string v8, "getHardwareAuthenticatorType"
++
++    invoke-static {v3, v8}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v3
++
++    check-cast v3, Ljava/lang/Integer;
++
++    invoke-virtual {v3}, Ljava/lang/Integer;->intValue()I
++
++    move-result v3
++
++    int-to-long v8, v3
++
++    invoke-static {v8, v9}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++
++    move-result-object v3
++
++    invoke-virtual {v6, v4, v3}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++
++    const/16 v18, 0x1
++
++    goto :goto_197
++
++    :sswitch_158
++    move/from16 v25, v8
++
++    const-string v4, "getEcCurve"
++
++    invoke-static {v3, v4}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v3
++
++    check-cast v3, Ljava/lang/Integer;
++
++    invoke-virtual {v3}, Ljava/lang/Integer;->intValue()I
++
++    move-result v3
++
++    invoke-static/range {v21 .. v21}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v4
++
++    int-to-long v7, v3
++
++    invoke-static {v7, v8}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++
++    move-result-object v7
++
++    invoke-virtual {v6, v4, v7}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++
++    move v7, v3
++
++    goto :goto_197
++
++    :sswitch_174
++    move/from16 v25, v8
++
++    const-string v4, "getAlgorithm"
++
++    invoke-static {v3, v4}, Lio/mesalabs/unica/PifAttestation;->field(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v3
++
++    check-cast v3, Ljava/lang/Integer;
++
++    invoke-virtual {v3}, Ljava/lang/Integer;->intValue()I
++
++    move-result v3
++
++    invoke-static/range {v22 .. v22}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v4
++
++    int-to-long v8, v3
++
++    invoke-static {v8, v9}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++
++    move-result-object v8
++
++    invoke-virtual {v6, v4, v8}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++
++    move v15, v3
++
++    goto :goto_197
++
++    :sswitch_190
++    move/from16 v25, v8
++
++    goto :goto_197
++
++    :sswitch_193
++    move/from16 v25, v8
++
++    const/16 v16, 0x1
++
++    :goto_197
 +    move-object/from16 v3, p7
 +
-+    move-object/from16 v14, v23
++    move-object/from16 v9, v24
 +
-+    const/16 v7, 0x20
++    move/from16 v8, v25
 +
-+    goto/16 :goto_5e
++    goto/16 :goto_66
 +
-+    :cond_175
++    :cond_19f
++    move/from16 v25, v8
++
++    move-object/from16 v24, v9
++
 +    const/4 v3, 0x1
 +
-+    if-eq v15, v3, :cond_185
++    if-eq v15, v3, :cond_1b3
 +
-+    move/from16 v3, v22
++    move/from16 v3, v23
 +
-+    if-ne v15, v3, :cond_17d
++    if-ne v15, v3, :cond_1ab
 +
-+    goto :goto_185
++    goto :goto_1b3
 +
-+    :cond_17d
++    :cond_1ab
 +    new-instance v0, Ljava/lang/IllegalArgumentException;
 +
 +    const-string v1, "Unsupported attestation algorithm"
@@ -6875,8 +7350,14 @@ index 00000000..11111111
 +
 +    throw v0
 +
-+    :cond_185
-+    :goto_185
++    :cond_1b3
++    :goto_1b3
++    invoke-virtual {v10}, Ljava/util/TreeSet;->isEmpty()Z
++
++    move-result v3
++
++    if-nez v3, :cond_1c7
++
 +    const/16 v19, 0x1
 +
 +    invoke-static/range {v19 .. v19}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -6888,6 +7369,18 @@ index 00000000..11111111
 +    move-result-object v4
 +
 +    invoke-virtual {v6, v3, v4}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++
++    goto :goto_1c9
++
++    :cond_1c7
++    const/16 v19, 0x1
++
++    :goto_1c9
++    invoke-virtual {v11}, Ljava/util/TreeSet;->isEmpty()Z
++
++    move-result v3
++
++    if-nez v3, :cond_1db
 +
 +    const/4 v3, 0x5
 +
@@ -6901,11 +7394,12 @@ index 00000000..11111111
 +
 +    invoke-virtual {v6, v3, v4}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 +
++    :cond_1db
 +    invoke-virtual {v12}, Ljava/util/TreeSet;->isEmpty()Z
 +
 +    move-result v3
 +
-+    if-nez v3, :cond_1b0
++    if-nez v3, :cond_1ed
 +
 +    const/4 v3, 0x6
 +
@@ -6919,14 +7413,14 @@ index 00000000..11111111
 +
 +    invoke-virtual {v6, v3, v4}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 +
-+    :cond_1b0
++    :cond_1ed
 +    invoke-virtual {v13}, Ljava/util/TreeSet;->isEmpty()Z
 +
 +    move-result v3
 +
 +    const/16 v4, 0xcb
 +
-+    if-nez v3, :cond_1c3
++    if-nez v3, :cond_200
 +
 +    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 +
@@ -6934,38 +7428,76 @@ index 00000000..11111111
 +
 +    invoke-static {v13}, Lio/mesalabs/unica/PifAttestation;->set(Ljava/util/SortedSet;)[B
 +
-+    move-result-object v5
++    move-result-object v8
 +
-+    invoke-virtual {v6, v3, v5}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++    invoke-virtual {v6, v3, v8}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 +
-+    :cond_1c3
++    :cond_200
 +    const/4 v3, 0x3
 +
-+    if-ne v15, v3, :cond_1ef
++    if-ne v15, v3, :cond_245
 +
-+    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++    move/from16 v3, v22
 +
-+    move-result-object v5
++    if-eq v7, v3, :cond_20e
 +
-+    const-wide/16 v10, 0x100
++    const/16 v3, 0x180
 +
-+    invoke-static {v10, v11}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++    if-ne v14, v3, :cond_20c
 +
-+    move-result-object v3
++    goto :goto_20e
 +
-+    invoke-virtual {v6, v5, v3}, Ljava/util/TreeMap;->putIfAbsent(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++    :cond_20c
++    const/4 v3, 0x0
++
++    goto :goto_210
++
++    :cond_20e
++    :goto_20e
++    move/from16 v3, v19
++
++    :goto_210
++    const/16 v23, 0x3
++
++    invoke-static/range {v23 .. v23}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v7
++
++    if-eqz v3, :cond_21b
++
++    const-wide/16 v8, 0x180
++
++    goto :goto_21d
++
++    :cond_21b
++    const-wide/16 v8, 0x100
++
++    :goto_21d
++    invoke-static {v8, v9}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++
++    move-result-object v8
++
++    invoke-virtual {v6, v7, v8}, Ljava/util/TreeMap;->putIfAbsent(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 +
 +    invoke-static/range {v21 .. v21}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 +
++    move-result-object v7
++
++    if-eqz v3, :cond_22d
++
++    const-wide/16 v8, 0x2
++
++    goto :goto_22f
++
++    :cond_22d
++    const-wide/16 v8, 0x1
++
++    :goto_22f
++    invoke-static {v8, v9}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++
 +    move-result-object v3
 +
-+    const-wide/16 v10, 0x1
-+
-+    invoke-static {v10, v11}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
-+
-+    move-result-object v5
-+
-+    invoke-virtual {v6, v3, v5}, Ljava/util/TreeMap;->putIfAbsent(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++    invoke-virtual {v6, v7, v3}, Ljava/util/TreeMap;->putIfAbsent(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 +
 +    invoke-static/range {v20 .. v20}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 +
@@ -6979,9 +7511,9 @@ index 00000000..11111111
 +
 +    invoke-virtual {v6, v3}, Ljava/util/TreeMap;->remove(Ljava/lang/Object;)Ljava/lang/Object;
 +
-+    goto :goto_204
++    goto :goto_25a
 +
-+    :cond_1ef
++    :cond_245
 +    invoke-static/range {v21 .. v21}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 +
 +    move-result-object v3
@@ -6992,44 +7524,44 @@ index 00000000..11111111
 +
 +    move-result-object v3
 +
-+    const-wide/32 v4, 0x10001
++    const-wide/32 v7, 0x10001
 +
-+    invoke-static {v4, v5}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++    invoke-static {v7, v8}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
 +
 +    move-result-object v4
 +
 +    invoke-virtual {v6, v3, v4}, Ljava/util/TreeMap;->putIfAbsent(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 +
-+    :goto_204
-+    if-nez v16, :cond_208
++    :goto_25a
++    if-nez v17, :cond_25e
 +
-+    if-nez v17, :cond_218
++    if-nez v18, :cond_26d
 +
-+    :cond_208
++    :cond_25e
 +    const/16 v3, 0x1f7
 +
 +    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 +
 +    move-result-object v3
 +
-+    move/from16 v4, p0
++    const/4 v4, 0x2
 +
 +    new-array v4, v4, [B
 +
-+    fill-array-data v4, :array_3f8
++    fill-array-data v4, :array_44e
 +
 +    invoke-virtual {v6, v3, v4}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 +
-+    :cond_218
++    :cond_26d
 +    const/16 v3, 0x2be
 +
 +    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 +
 +    move-result-object v3
 +
-+    const-wide/16 v4, 0x0
++    const-wide/16 v7, 0x0
 +
-+    invoke-static {v4, v5}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++    invoke-static {v7, v8}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
 +
 +    move-result-object v4
 +
@@ -7047,21 +7579,21 @@ index 00000000..11111111
 +
 +    move-result-object v1
 +
-+    const/4 v5, 0x3
++    const/4 v7, 0x3
 +
-+    new-array v7, v5, [B
++    new-array v8, v7, [B
 +
-+    fill-array-data v7, :array_3fe
++    fill-array-data v8, :array_454
 +
-+    new-array v10, v5, [B
++    new-array v9, v7, [B
 +
-+    fill-array-data v10, :array_404
++    fill-array-data v9, :array_45a
 +
 +    invoke-static {v4, v2}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
 +
 +    move-result-object v2
 +
-+    filled-new-array {v1, v7, v10, v2}, [[B
++    filled-new-array {v1, v8, v9, v2}, [[B
 +
 +    move-result-object v1
 +
@@ -7083,28 +7615,28 @@ index 00000000..11111111
 +
 +    const/16 v1, 0x20
 +
-+    if-ne v0, v1, :cond_25e
++    if-ne v0, v1, :cond_2b3
 +
 +    const v1, 0x1d524
 +
-+    goto :goto_269
++    goto :goto_2be
 +
-+    :cond_25e
++    :cond_2b3
 +    const/16 v1, 0x1f
 +
-+    if-gt v0, v1, :cond_265
++    if-gt v0, v1, :cond_2ba
 +
 +    add-int/lit8 v1, v0, -0x13
 +
-+    goto :goto_267
++    goto :goto_2bc
 +
-+    :cond_265
++    :cond_2ba
 +    add-int/lit8 v1, v0, -0x14
 +
-+    :goto_267
++    :goto_2bc
 +    mul-int/lit16 v1, v1, 0x2710
 +
-+    :goto_269
++    :goto_2be
 +    move/from16 v3, p10
 +
 +    invoke-static {v3, v0}, Lio/mesalabs/unica/PifAttestation;->attestVersion(II)I
@@ -7117,9 +7649,9 @@ index 00000000..11111111
 +
 +    move-result-object v3
 +
-+    int-to-long v10, v1
++    int-to-long v7, v1
 +
-+    invoke-static {v10, v11}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++    invoke-static {v7, v8}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
 +
 +    move-result-object v1
 +
@@ -7131,11 +7663,11 @@ index 00000000..11111111
 +
 +    move-result-object v1
 +
-+    div-int/lit8 v3, v8, 0x64
++    div-int/lit8 v8, v25, 0x64
 +
-+    int-to-long v10, v3
++    int-to-long v7, v8
 +
-+    invoke-static {v10, v11}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++    invoke-static {v7, v8}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
 +
 +    move-result-object v3
 +
@@ -7146,6 +7678,8 @@ index 00000000..11111111
 +    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 +
 +    move-result-object v1
++
++    move/from16 v8, v25
 +
 +    int-to-long v7, v8
 +
@@ -7167,9 +7701,9 @@ index 00000000..11111111
 +
 +    invoke-virtual {v6, v1, v3}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 +
-+    if-eqz v18, :cond_312
++    if-eqz v16, :cond_367
 +
-+    if-eqz p9, :cond_312
++    if-eqz v5, :cond_367
 +
 +    const/16 v1, 0x2c6
 +
@@ -7178,8 +7712,6 @@ index 00000000..11111111
 +    move-result-object v1
 +
 +    const v3, -0x6ffffd3a
-+
-+    move-object/from16 v5, p9
 +
 +    invoke-static {v3, v5}, Lio/mesalabs/unica/PifAttestation;->identityFor(I[[B)[B
 +
@@ -7263,7 +7795,7 @@ index 00000000..11111111
 +
 +    invoke-virtual {v6, v1, v3}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 +
-+    :cond_312
++    :cond_367
 +    const/16 v1, 0x2bd
 +
 +    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -7274,9 +7806,11 @@ index 00000000..11111111
 +
 +    move-result-object v3
 +
-+    invoke-virtual {v9, v1, v3}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++    move-object/from16 v5, v24
 +
-+    if-eqz p8, :cond_330
++    invoke-virtual {v5, v1, v3}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++
++    if-eqz p8, :cond_387
 +
 +    const/16 v1, 0x2c5
 +
@@ -7290,18 +7824,18 @@ index 00000000..11111111
 +
 +    move-result-object v3
 +
-+    invoke-virtual {v9, v1, v3}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++    invoke-virtual {v5, v1, v3}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 +
-+    :cond_330
++    :cond_387
 +    const/16 v1, 0x190
 +
-+    if-lt v0, v1, :cond_347
++    if-lt v0, v1, :cond_39e
 +
 +    invoke-static {}, Lio/mesalabs/unica/PifAttestation;->moduleHash()[B
 +
 +    move-result-object v1
 +
-+    if-eqz v1, :cond_347
++    if-eqz v1, :cond_39e
 +
 +    const/16 v3, 0x2d4
 +
@@ -7313,9 +7847,9 @@ index 00000000..11111111
 +
 +    move-result-object v1
 +
-+    invoke-virtual {v9, v3, v1}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
++    invoke-virtual {v5, v3, v1}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 +
-+    :cond_347
++    :cond_39e
 +    int-to-long v7, v0
 +
 +    invoke-static {v7, v8}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
@@ -7324,22 +7858,22 @@ index 00000000..11111111
 +
 +    const/4 v3, 0x3
 +
-+    new-array v5, v3, [B
++    new-array v9, v3, [B
 +
-+    fill-array-data v5, :array_40a
++    fill-array-data v9, :array_460
 +
-+    if-ne v0, v4, :cond_356
++    if-ne v0, v4, :cond_3ad
 +
 +    const-wide/16 v7, 0x29
 +
-+    :cond_356
++    :cond_3ad
 +    invoke-static {v7, v8}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
 +
 +    move-result-object v0
 +
 +    new-array v3, v3, [B
 +
-+    fill-array-data v3, :array_410
++    fill-array-data v3, :array_466
 +
 +    move-object/from16 v7, p7
 +
@@ -7355,9 +7889,9 @@ index 00000000..11111111
 +
 +    move-result-object v4
 +
-+    invoke-static {v9}, Lio/mesalabs/unica/PifAttestation;->authorization(Ljava/util/SortedMap;)[B
++    invoke-static {v5}, Lio/mesalabs/unica/PifAttestation;->authorization(Ljava/util/SortedMap;)[B
 +
-+    move-result-object v8
++    move-result-object v5
 +
 +    invoke-static {v6}, Lio/mesalabs/unica/PifAttestation;->authorization(Ljava/util/SortedMap;)[B
 +
@@ -7371,13 +7905,13 @@ index 00000000..11111111
 +
 +    move-object/from16 p8, v4
 +
-+    move-object/from16 p4, v5
++    move-object/from16 p9, v5
 +
 +    move-object/from16 p10, v6
 +
 +    move-object/from16 p7, v7
 +
-+    move-object/from16 p9, v8
++    move-object/from16 p4, v9
 +
 +    filled-new-array/range {p3 .. p10}, [[B
 +
@@ -7397,7 +7931,7 @@ index 00000000..11111111
 +
 +    return-object v0
 +
-+    :cond_395
++    :cond_3ec
 +    new-instance v0, Ljava/lang/IllegalArgumentException;
 +
 +    const-string v1, "Attestation challenge too large"
@@ -7406,7 +7940,7 @@ index 00000000..11111111
 +
 +    throw v0
 +
-+    :cond_39d
++    :cond_3f4
 +    new-instance v0, Ljava/lang/IllegalArgumentException;
 +
 +    const-string v1, "Invalid attestation inputs"
@@ -7415,33 +7949,31 @@ index 00000000..11111111
 +
 +    throw v0
 +
-+    nop
-+
-+    :sswitch_data_3a6
++    :sswitch_data_3fc
 +    .sparse-switch
-+        -0x6ffffd3a -> :sswitch_16a
-+        -0x6ffffd39 -> :sswitch_16a
-+        -0x6ffffd38 -> :sswitch_16a
-+        -0x6ffffd37 -> :sswitch_169
-+        -0x6ffffd36 -> :sswitch_169
-+        -0x6ffffd35 -> :sswitch_169
-+        -0x6ffffd34 -> :sswitch_16a
-+        -0x6ffffd33 -> :sswitch_16a
-+        -0x6ffffd2d -> :sswitch_169
-+        0x10000002 -> :sswitch_14f
-+        0x1000000a -> :sswitch_136
-+        0x100001f8 -> :sswitch_118
-+        0x20000001 -> :sswitch_10c
-+        0x20000005 -> :sswitch_102
-+        0x20000006 -> :sswitch_f6
-+        0x200000cb -> :sswitch_eb
-+        0x30000003 -> :sswitch_d3
-+        0x300001f9 -> :sswitch_b6
-+        0x500000c8 -> :sswitch_9d
-+        0x700001f7 -> :sswitch_8b
++        -0x6ffffd3a -> :sswitch_193
++        -0x6ffffd39 -> :sswitch_193
++        -0x6ffffd38 -> :sswitch_193
++        -0x6ffffd37 -> :sswitch_190
++        -0x6ffffd36 -> :sswitch_190
++        -0x6ffffd35 -> :sswitch_190
++        -0x6ffffd34 -> :sswitch_193
++        -0x6ffffd33 -> :sswitch_193
++        -0x6ffffd2d -> :sswitch_190
++        0x10000002 -> :sswitch_174
++        0x1000000a -> :sswitch_158
++        0x100001f8 -> :sswitch_139
++        0x20000001 -> :sswitch_12b
++        0x20000005 -> :sswitch_11e
++        0x20000006 -> :sswitch_10f
++        0x200000cb -> :sswitch_102
++        0x30000003 -> :sswitch_e7
++        0x300001f9 -> :sswitch_c8
++        0x500000c8 -> :sswitch_ad
++        0x700001f7 -> :sswitch_95
 +    .end sparse-switch
 +
-+    :array_3f8
++    :array_44e
 +    .array-data 1
 +        0x5t
 +        0x0t
@@ -7449,28 +7981,28 @@ index 00000000..11111111
 +
 +    nop
 +
-+    :array_3fe
++    :array_454
 +    .array-data 1
 +        0x1t
 +        0x1t
 +        -0x1t
 +    .end array-data
 +
-+    :array_404
++    :array_45a
 +    .array-data 1
 +        0xat
 +        0x1t
 +        0x0t
 +    .end array-data
 +
-+    :array_40a
++    :array_460
 +    .array-data 1
 +        0xat
 +        0x1t
 +        0x1t
 +    .end array-data
 +
-+    :array_410
++    :array_466
 +    .array-data 1
 +        0xat
 +        0x1t
@@ -8448,76 +8980,48 @@ index 00000000..11111111
 +.end method
 +
 +.method static moduleHash()[B
-+    .locals 4
++    .locals 2
 +
 +    sget-object v0, Lio/mesalabs/unica/PifAttestation;->moduleHashCache:[B
 +
-+    const/4 v1, 0x0
++    if-eqz v0, :cond_5
 +
-+    if-eqz v0, :cond_a
-+
-+    array-length v2, v0
-+
-+    if-nez v2, :cond_9
-+
-+    move-object v0, v1
-+
-+    :cond_9
 +    return-object v0
 +
-+    :cond_a
++    :cond_5
 +    const-class v0, Lio/mesalabs/unica/PifAttestation;
 +
 +    monitor-enter v0
 +
-+    :try_start_d
-+    sget-object v2, Lio/mesalabs/unica/PifAttestation;->moduleHashCache:[B
++    :try_start_8
++    sget-object v1, Lio/mesalabs/unica/PifAttestation;->moduleHashCache:[B
 +
-+    if-eqz v2, :cond_18
++    if-eqz v1, :cond_e
 +
-+    array-length v3, v2
-+
-+    if-nez v3, :cond_15
-+
-+    goto :goto_16
-+
-+    :cond_15
-+    move-object v1, v2
-+
-+    :goto_16
 +    monitor-exit v0
 +
 +    return-object v1
 +
-+    :cond_18
++    :cond_e
 +    invoke-static {}, Lio/mesalabs/unica/PifAttestation;->queryModuleHash()[B
 +
 +    move-result-object v1
 +
-+    if-nez v1, :cond_22
++    if-eqz v1, :cond_16
 +
-+    const/4 v2, 0x0
++    sput-object v1, Lio/mesalabs/unica/PifAttestation;->moduleHashCache:[B
 +
-+    new-array v2, v2, [B
-+
-+    goto :goto_23
-+
-+    :cond_22
-+    move-object v2, v1
-+
-+    :goto_23
-+    sput-object v2, Lio/mesalabs/unica/PifAttestation;->moduleHashCache:[B
-+
++    :cond_16
 +    monitor-exit v0
 +
 +    return-object v1
 +
-+    :catchall_27
++    :catchall_18
 +    move-exception v1
 +
 +    monitor-exit v0
-+    :try_end_29
-+    .catchall {:try_start_d .. :try_end_29} :catchall_27
++    :try_end_1a
++    .catchall {:try_start_8 .. :try_end_1a} :catchall_18
 +
 +    throw v1
 +.end method
@@ -8606,7 +9110,7 @@ index 00000000..11111111
 +
 +    move-result-object v1
 +
-+    const/16 v3, 0x2d4
++    sget v3, Lio/mesalabs/unica/PifAttestation;->MODULE_HASH_TAG:I
 +
 +    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 +
@@ -8833,6 +9337,42 @@ index 00000000..11111111
 +    move-result-object p0
 +
 +    return-object p0
++.end method
++
++.method private static resolveModuleHashTag()I
++    .locals 2
++
++    :try_start_0
++    const-string v0, "android.hardware.security.keymint.Tag"
++
++    invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++
++    move-result-object v0
++
++    const-string v1, "MODULE_HASH"
++
++    invoke-virtual {v0, v1}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++
++    move-result-object v0
++
++    const/4 v1, 0x0
++
++    invoke-virtual {v0, v1}, Ljava/lang/reflect/Field;->getInt(Ljava/lang/Object;)I
++
++    move-result v0
++    :try_end_11
++    .catch Ljava/lang/ReflectiveOperationException; {:try_start_0 .. :try_end_11} :catch_12
++    .catch Ljava/lang/RuntimeException; {:try_start_0 .. :try_end_11} :catch_12
++    .catch Ljava/lang/LinkageError; {:try_start_0 .. :try_end_11} :catch_12
++
++    return v0
++
++    :catch_12
++    move-exception v0
++
++    const v0, -0x6ffffd2c
++
++    return v0
 +.end method
 +
 +.method static runtimeHalVersion()I
@@ -9202,7 +9742,7 @@ new file mode 100644
 index 00000000..11111111
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/PifCertificatePolicy.smali
-@@ -0,0 +1,223 @@
+@@ -0,0 +1,303 @@
 +.class public final Lio/mesalabs/unica/PifCertificatePolicy;
 +.super Ljava/lang/Object;
 +.source "PifCertificatePolicy.java"
@@ -9215,6 +9755,45 @@ index 00000000..11111111
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 +
 +    return-void
++.end method
++
++.method private static ecFieldBits(Ljava/lang/Object;)I
++    .locals 1
++
++    instance-of v0, p0, Ljava/security/interfaces/ECKey;
++
++    if-eqz v0, :cond_18
++
++    :try_start_4
++    check-cast p0, Ljava/security/interfaces/ECKey;
++
++    invoke-interface {p0}, Ljava/security/interfaces/ECKey;->getParams()Ljava/security/spec/ECParameterSpec;
++
++    move-result-object p0
++
++    invoke-virtual {p0}, Ljava/security/spec/ECParameterSpec;->getCurve()Ljava/security/spec/EllipticCurve;
++
++    move-result-object p0
++
++    invoke-virtual {p0}, Ljava/security/spec/EllipticCurve;->getField()Ljava/security/spec/ECField;
++
++    move-result-object p0
++
++    invoke-interface {p0}, Ljava/security/spec/ECField;->getFieldSize()I
++
++    move-result p0
++    :try_end_16
++    .catch Ljava/lang/RuntimeException; {:try_start_4 .. :try_end_16} :catch_17
++
++    return p0
++
++    :catch_17
++    move-exception p0
++
++    :cond_18
++    const/4 p0, 0x0
++
++    return p0
 +.end method
 +
 +.method public static existingChain([BLjava/util/List;)[Ljava/security/cert/Certificate;
@@ -9371,13 +9950,25 @@ index 00000000..11111111
 +.end method
 +
 +.method public static signatureAlgorithm(Ljava/security/PrivateKey;)Ljava/lang/String;
++    .locals 1
++
++    const/4 v0, 0x0
++
++    invoke-static {v0, p0}, Lio/mesalabs/unica/PifCertificatePolicy;->signatureAlgorithm(Ljava/security/PublicKey;Ljava/security/PrivateKey;)Ljava/lang/String;
++
++    move-result-object p0
++
++    return-object p0
++.end method
++
++.method public static signatureAlgorithm(Ljava/security/PublicKey;Ljava/security/PrivateKey;)Ljava/lang/String;
 +    .locals 2
 +
-+    if-eqz p0, :cond_28
++    if-eqz p1, :cond_40
 +
 +    const-string v0, "EC"
 +
-+    invoke-interface {p0}, Ljava/security/PrivateKey;->getAlgorithm()Ljava/lang/String;
++    invoke-interface {p1}, Ljava/security/PrivateKey;->getAlgorithm()Ljava/lang/String;
 +
 +    move-result-object v1
 +
@@ -9385,44 +9976,73 @@ index 00000000..11111111
 +
 +    move-result v0
 +
-+    if-eqz v0, :cond_11
++    if-eqz v0, :cond_29
 +
++    invoke-static {p0}, Lio/mesalabs/unica/PifCertificatePolicy;->ecFieldBits(Ljava/lang/Object;)I
++
++    move-result p0
++
++    if-gtz p0, :cond_18
++
++    invoke-static {p1}, Lio/mesalabs/unica/PifCertificatePolicy;->ecFieldBits(Ljava/lang/Object;)I
++
++    move-result p0
++
++    :cond_18
++    const/16 p1, 0x180
++
++    if-le p0, p1, :cond_1f
++
++    const-string p0, "SHA512withECDSA"
++
++    return-object p0
++
++    :cond_1f
++    const/16 p1, 0x100
++
++    if-le p0, p1, :cond_26
++
++    const-string p0, "SHA384withECDSA"
++
++    return-object p0
++
++    :cond_26
 +    const-string p0, "SHA256withECDSA"
 +
 +    return-object p0
 +
-+    :cond_11
-+    const-string v0, "RSA"
++    :cond_29
++    const-string p0, "RSA"
 +
-+    invoke-interface {p0}, Ljava/security/PrivateKey;->getAlgorithm()Ljava/lang/String;
++    invoke-interface {p1}, Ljava/security/PrivateKey;->getAlgorithm()Ljava/lang/String;
 +
-+    move-result-object p0
++    move-result-object p1
 +
-+    invoke-virtual {v0, p0}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
++    invoke-virtual {p0, p1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
 +
 +    move-result p0
 +
-+    if-eqz p0, :cond_20
++    if-eqz p0, :cond_38
 +
 +    const-string p0, "SHA256withRSA"
 +
 +    return-object p0
 +
-+    :cond_20
++    :cond_38
 +    new-instance p0, Ljava/lang/IllegalArgumentException;
 +
-+    const-string v0, "Unsupported issuer key algorithm"
++    const-string p1, "Unsupported issuer key algorithm"
 +
-+    invoke-direct {p0, v0}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
++    invoke-direct {p0, p1}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
 +
 +    throw p0
 +
-+    :cond_28
++    :cond_40
 +    new-instance p0, Ljava/lang/IllegalArgumentException;
 +
-+    const-string v0, "Issuer key unavailable"
++    const-string p1, "Issuer key unavailable"
 +
-+    invoke-direct {p0, v0}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
++    invoke-direct {p0, p1}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
 +
 +    throw p0
 +.end method
@@ -10662,7 +11282,7 @@ new file mode 100644
 index 00000000..11111111
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/PifRequestPolicy.smali
-@@ -0,0 +1,1221 @@
+@@ -0,0 +1,1291 @@
 +.class public final Lio/mesalabs/unica/PifRequestPolicy;
 +.super Ljava/lang/Object;
 +.source "PifRequestPolicy.java"
@@ -10756,11 +11376,11 @@ index 00000000..11111111
 +
 +    const/4 v0, 0x0
 +
-+    if-eqz p0, :cond_112
++    if-eqz p0, :cond_117
 +
 +    if-nez p1, :cond_7
 +
-+    goto/16 :goto_112
++    goto/16 :goto_117
 +
 +    :cond_7
 +    :try_start_7
@@ -10830,7 +11450,7 @@ index 00000000..11111111
 +
 +    move-result v7
 +
-+    if-eqz v7, :cond_106
++    if-eqz v7, :cond_10b
 +
 +    invoke-interface {p1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 +
@@ -10888,7 +11508,7 @@ index 00000000..11111111
 +
 +    move-result v2
 +
-+    goto/16 :goto_104
++    goto/16 :goto_109
 +
 +    :cond_78
 +    const v8, -0x6ffffd3c
@@ -10925,7 +11545,7 @@ index 00000000..11111111
 +    move v4, v0
 +
 +    :goto_96
-+    goto/16 :goto_104
++    goto/16 :goto_109
 +
 +    :cond_98
 +    const v8, 0x10000130
@@ -10970,12 +11590,12 @@ index 00000000..11111111
 +    :goto_bb
 +    or-int/2addr v5, v7
 +
-+    goto :goto_104
++    goto :goto_109
 +
 +    :cond_bd
 +    const v8, 0x1000000a
 +
-+    if-ne v9, v8, :cond_e1
++    if-ne v9, v8, :cond_e4
 +
 +    invoke-virtual {v7}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 +
@@ -10983,9 +11603,9 @@ index 00000000..11111111
 +
 +    const-string v9, "getEcCurve"
 +
-+    new-array v10, v0, [Ljava/lang/Class;
++    new-array v11, v0, [Ljava/lang/Class;
 +
-+    invoke-virtual {v8, v9, v10}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++    invoke-virtual {v8, v9, v11}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 +
 +    move-result-object v8
 +
@@ -11001,24 +11621,30 @@ index 00000000..11111111
 +
 +    move-result v7
 +
-+    if-ne v7, v1, :cond_de
++    if-eq v7, v1, :cond_e1
 +
-+    move v7, v1
++    if-ne v7, v10, :cond_df
 +
-+    goto :goto_df
++    goto :goto_e1
 +
-+    :cond_de
++    :cond_df
 +    move v7, v0
 +
-+    :goto_df
-+    and-int/2addr v3, v7
-+
-+    goto :goto_104
++    goto :goto_e2
 +
 +    :cond_e1
++    :goto_e1
++    move v7, v1
++
++    :goto_e2
++    and-int/2addr v3, v7
++
++    goto :goto_108
++
++    :cond_e4
 +    const v8, 0x20000001
 +
-+    if-ne v9, v8, :cond_104
++    if-ne v9, v8, :cond_108
 +
 +    invoke-virtual {v7}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 +
@@ -11044,51 +11670,56 @@ index 00000000..11111111
 +
 +    move-result v7
 +
-+    if-ne v7, v10, :cond_102
++    if-ne v7, v10, :cond_105
 +
 +    move v7, v1
 +
-+    goto :goto_103
++    goto :goto_106
 +
-+    :cond_102
++    :cond_105
 +    move v7, v0
 +
-+    :goto_103
++    :goto_106
 +    or-int/2addr v6, v7
 +
-+    :cond_104
-+    :goto_104
++    goto :goto_109
++
++    :cond_108
++    :goto_108
++    nop
++
++    :goto_109
 +    goto/16 :goto_37
 +
-+    :cond_106
-+    if-eqz v3, :cond_10f
++    :cond_10b
++    if-eqz v3, :cond_114
 +
 +    invoke-static {p0, v2, v4, v5, v6}, Lio/mesalabs/unica/PifRequestPolicy;->eligible(Ljava/lang/String;IZZZ)Z
 +
 +    move-result p0
-+    :try_end_10c
-+    .catch Ljava/lang/ReflectiveOperationException; {:try_start_7 .. :try_end_10c} :catch_110
-+    .catch Ljava/lang/RuntimeException; {:try_start_7 .. :try_end_10c} :catch_110
++    :try_end_111
++    .catch Ljava/lang/ReflectiveOperationException; {:try_start_7 .. :try_end_111} :catch_115
++    .catch Ljava/lang/RuntimeException; {:try_start_7 .. :try_end_111} :catch_115
 +
-+    if-eqz p0, :cond_10f
++    if-eqz p0, :cond_114
 +
 +    move v0, v1
 +
-+    :cond_10f
++    :cond_114
 +    return v0
 +
-+    :catch_110
++    :catch_115
 +    move-exception p0
 +
 +    return v0
 +
-+    :cond_112
-+    :goto_112
++    :cond_117
++    :goto_117
 +    return v0
 +.end method
 +
 +.method public static allowsFallback(Ljava/util/Collection;)Z
-+    .locals 12
++    .locals 15
 +    .annotation system Ldalvik/annotation/Signature;
 +        value = {
 +            "(",
@@ -11112,7 +11743,9 @@ index 00000000..11111111
 +
 +    nop
 +
-+    :try_start_8
++    nop
++
++    :try_start_9
 +    invoke-interface {p0}, Ljava/util/Collection;->iterator()Ljava/util/Iterator;
 +
 +    move-result-object p0
@@ -11121,225 +11754,172 @@ index 00000000..11111111
 +
 +    move v3, v0
 +
-+    move v4, v3
++    move v6, v3
 +
 +    move v2, v1
 +
-+    :goto_10
++    move v4, v2
++
++    move v5, v4
++
++    :goto_13
 +    invoke-interface {p0}, Ljava/util/Iterator;->hasNext()Z
 +
-+    move-result v5
++    move-result v7
 +
-+    const/4 v6, 0x3
++    const/4 v8, 0x3
 +
-+    const/4 v7, 0x1
++    const/4 v9, 0x2
 +
-+    if-eqz v5, :cond_174
++    const/4 v10, 0x1
++
++    if-eqz v7, :cond_17b
 +
 +    invoke-interface {p0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 +
-+    move-result-object v5
++    move-result-object v7
 +
-+    invoke-virtual {v5}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++    invoke-virtual {v7}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 +
-+    move-result-object v8
++    move-result-object v11
 +
-+    const-string v9, "tag"
++    const-string v12, "tag"
 +
-+    invoke-virtual {v8, v9}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++    invoke-virtual {v11, v12}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++
++    move-result-object v12
++
++    invoke-virtual {v12, v7}, Ljava/lang/reflect/Field;->getInt(Ljava/lang/Object;)I
++
++    move-result v12
++
++    const-string v13, "value"
++
++    invoke-virtual {v11, v13}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++
++    move-result-object v11
++
++    invoke-virtual {v11, v7}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v7
++    :try_end_38
++    .catch Ljava/lang/ReflectiveOperationException; {:try_start_9 .. :try_end_38} :catch_1b1
++    .catch Ljava/lang/RuntimeException; {:try_start_9 .. :try_end_38} :catch_1b1
++
++    const/4 v11, 0x6
++
++    const-string v13, "getInteger"
++
++    const-string v14, "getDigest"
++
++    sparse-switch v12, :sswitch_data_1b4
++
++    return v0
++
++    :sswitch_41
++    :try_start_41
++    sget-object v8, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
++
++    invoke-virtual {v7}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 +
 +    move-result-object v9
 +
-+    invoke-virtual {v9, v5}, Ljava/lang/reflect/Field;->getInt(Ljava/lang/Object;)I
++    const-string v10, "getBoolValue"
 +
-+    move-result v9
++    new-array v11, v0, [Ljava/lang/Class;
 +
-+    const-string v10, "value"
++    invoke-virtual {v9, v10, v11}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 +
-+    invoke-virtual {v8, v10}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++    move-result-object v9
++
++    new-array v10, v0, [Ljava/lang/Object;
++
++    invoke-virtual {v9, v7, v10}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v7
++
++    invoke-virtual {v8, v7}, Ljava/lang/Boolean;->equals(Ljava/lang/Object;)Z
++
++    move-result v7
++
++    if-nez v7, :cond_179
++
++    return v0
++
++    :sswitch_5c
++    invoke-virtual {v7}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 +
 +    move-result-object v8
 +
-+    invoke-virtual {v8, v5}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
++    const-string v9, "getLongInteger"
 +
-+    move-result-object v5
-+    :try_end_34
-+    .catch Ljava/lang/ReflectiveOperationException; {:try_start_8 .. :try_end_34} :catch_18e
-+    .catch Ljava/lang/RuntimeException; {:try_start_8 .. :try_end_34} :catch_18e
++    new-array v10, v0, [Ljava/lang/Class;
 +
-+    const/4 v8, 0x6
++    invoke-virtual {v8, v9, v10}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 +
-+    const-string v10, "getInteger"
++    move-result-object v8
 +
-+    const-string v11, "getDigest"
++    new-array v9, v0, [Ljava/lang/Object;
 +
-+    sparse-switch v9, :sswitch_data_190
-+
-+    return v0
-+
-+    :sswitch_3d
-+    :try_start_3d
-+    sget-object v6, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
-+
-+    invoke-virtual {v5}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++    invoke-virtual {v8, v7, v9}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
 +
 +    move-result-object v7
 +
-+    const-string v8, "getBoolValue"
++    check-cast v7, Ljava/lang/Long;
++
++    invoke-virtual {v7}, Ljava/lang/Long;->longValue()J
++
++    move-result-wide v7
++
++    const-wide/32 v9, 0x10001
++
++    cmp-long v7, v7, v9
++
++    if-eqz v7, :cond_179
++
++    return v0
++
++    :sswitch_7c
++    invoke-virtual {v7}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++
++    move-result-object v8
 +
 +    new-array v9, v0, [Ljava/lang/Class;
 +
-+    invoke-virtual {v7, v8, v9}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++    invoke-virtual {v8, v13, v9}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v8
++
++    new-array v9, v0, [Ljava/lang/Object;
++
++    invoke-virtual {v8, v7, v9}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
 +
 +    move-result-object v7
 +
-+    new-array v8, v0, [Ljava/lang/Object;
++    check-cast v7, Ljava/lang/Integer;
 +
-+    invoke-virtual {v7, v5, v8}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++    invoke-virtual {v7}, Ljava/lang/Integer;->intValue()I
 +
-+    move-result-object v5
++    move-result v7
 +
-+    invoke-virtual {v6, v5}, Ljava/lang/Boolean;->equals(Ljava/lang/Object;)Z
-+
-+    move-result v5
-+
-+    if-nez v5, :cond_172
++    if-gtz v7, :cond_179
 +
 +    return v0
 +
-+    :sswitch_58
-+    invoke-virtual {v5}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++    :sswitch_95
++    invoke-virtual {v7}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 +
-+    move-result-object v6
-+
-+    const-string v7, "getLongInteger"
++    move-result-object v4
 +
 +    new-array v8, v0, [Ljava/lang/Class;
 +
-+    invoke-virtual {v6, v7, v8}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
-+
-+    move-result-object v6
-+
-+    new-array v7, v0, [Ljava/lang/Object;
-+
-+    invoke-virtual {v6, v5, v7}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
-+
-+    move-result-object v5
-+
-+    check-cast v5, Ljava/lang/Long;
-+
-+    invoke-virtual {v5}, Ljava/lang/Long;->longValue()J
-+
-+    move-result-wide v5
-+
-+    const-wide/32 v7, 0x10001
-+
-+    cmp-long v5, v5, v7
-+
-+    if-eqz v5, :cond_172
-+
-+    return v0
-+
-+    :sswitch_78
-+    invoke-virtual {v5}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-+
-+    move-result-object v6
-+
-+    new-array v7, v0, [Ljava/lang/Class;
-+
-+    invoke-virtual {v6, v10, v7}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
-+
-+    move-result-object v6
-+
-+    new-array v7, v0, [Ljava/lang/Object;
-+
-+    invoke-virtual {v6, v5, v7}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
-+
-+    move-result-object v5
-+
-+    check-cast v5, Ljava/lang/Integer;
-+
-+    invoke-virtual {v5}, Ljava/lang/Integer;->intValue()I
-+
-+    move-result v5
-+
-+    if-gtz v5, :cond_172
-+
-+    return v0
-+
-+    :sswitch_91
-+    invoke-virtual {v5}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-+
-+    move-result-object v2
-+
-+    new-array v6, v0, [Ljava/lang/Class;
-+
-+    invoke-virtual {v2, v10, v6}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
-+
-+    move-result-object v2
-+
-+    new-array v6, v0, [Ljava/lang/Object;
-+
-+    invoke-virtual {v2, v5, v6}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
-+
-+    move-result-object v2
-+
-+    check-cast v2, Ljava/lang/Integer;
-+
-+    invoke-virtual {v2}, Ljava/lang/Integer;->intValue()I
-+
-+    move-result v2
-+
-+    goto/16 :goto_172
-+
-+    :sswitch_a9
-+    invoke-virtual {v5}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-+
-+    move-result-object v6
-+
-+    new-array v7, v0, [Ljava/lang/Class;
-+
-+    invoke-virtual {v6, v11, v7}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
-+
-+    move-result-object v6
-+
-+    new-array v7, v0, [Ljava/lang/Object;
-+
-+    invoke-virtual {v6, v5, v7}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
-+
-+    move-result-object v5
-+
-+    check-cast v5, Ljava/lang/Integer;
-+
-+    invoke-virtual {v5}, Ljava/lang/Integer;->intValue()I
-+
-+    move-result v5
-+
-+    if-ltz v5, :cond_c3
-+
-+    if-le v5, v8, :cond_172
-+
-+    :cond_c3
-+    return v0
-+
-+    :sswitch_c4
-+    nop
-+
-+    invoke-virtual {v5}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-+
-+    move-result-object v4
-+
-+    const-string v8, "getPaddingMode"
-+
-+    new-array v9, v0, [Ljava/lang/Class;
-+
-+    invoke-virtual {v4, v8, v9}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++    invoke-virtual {v4, v13, v8}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 +
 +    move-result-object v4
 +
 +    new-array v8, v0, [Ljava/lang/Object;
 +
-+    invoke-virtual {v4, v5, v8}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++    invoke-virtual {v4, v7, v8}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
 +
 +    move-result-object v4
 +
@@ -11349,134 +11929,191 @@ index 00000000..11111111
 +
 +    move-result v4
 +
-+    if-eq v4, v6, :cond_e3
++    goto/16 :goto_179
 +
-+    const/4 v5, 0x5
++    :sswitch_ad
++    invoke-virtual {v7}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 +
-+    if-eq v4, v5, :cond_e3
-+
-+    return v0
-+
-+    :cond_e3
-+    move v4, v7
-+
-+    goto/16 :goto_172
-+
-+    :sswitch_e6
-+    invoke-virtual {v5}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-+
-+    move-result-object v6
-+
-+    new-array v7, v0, [Ljava/lang/Class;
-+
-+    invoke-virtual {v6, v11, v7}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
-+
-+    move-result-object v6
-+
-+    new-array v7, v0, [Ljava/lang/Object;
-+
-+    invoke-virtual {v6, v5, v7}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
-+
-+    move-result-object v5
-+
-+    check-cast v5, Ljava/lang/Integer;
-+
-+    invoke-virtual {v5}, Ljava/lang/Integer;->intValue()I
-+
-+    move-result v5
-+
-+    if-ltz v5, :cond_100
-+
-+    if-le v5, v8, :cond_172
-+
-+    :cond_100
-+    return v0
-+
-+    :sswitch_101
-+    invoke-virtual {v5}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-+
-+    move-result-object v7
-+
-+    const-string v8, "getKeyPurpose"
++    move-result-object v8
 +
 +    new-array v9, v0, [Ljava/lang/Class;
 +
-+    invoke-virtual {v7, v8, v9}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++    invoke-virtual {v8, v14, v9}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v8
++
++    new-array v9, v0, [Ljava/lang/Object;
++
++    invoke-virtual {v8, v7, v9}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
 +
 +    move-result-object v7
 +
-+    new-array v8, v0, [Ljava/lang/Object;
++    check-cast v7, Ljava/lang/Integer;
 +
-+    invoke-virtual {v7, v5, v8}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++    invoke-virtual {v7}, Ljava/lang/Integer;->intValue()I
 +
-+    move-result-object v5
++    move-result v7
 +
-+    check-cast v5, Ljava/lang/Integer;
++    if-ltz v7, :cond_c7
 +
-+    invoke-virtual {v5}, Ljava/lang/Integer;->intValue()I
++    if-le v7, v11, :cond_179
 +
-+    move-result v5
-+
-+    const/4 v7, 0x2
-+
-+    if-eq v5, v7, :cond_172
-+
-+    if-eq v5, v6, :cond_172
-+
++    :cond_c7
 +    return v0
 +
-+    :sswitch_11f
++    :sswitch_c8
 +    nop
 +
-+    move v3, v7
++    invoke-virtual {v7}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 +
-+    goto :goto_172
++    move-result-object v3
 +
-+    :sswitch_122
-+    invoke-virtual {v5}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++    const-string v9, "getPaddingMode"
 +
-+    move-result-object v6
++    new-array v11, v0, [Ljava/lang/Class;
 +
-+    const-string v8, "getSecurityLevel"
++    invoke-virtual {v3, v9, v11}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 +
-+    new-array v9, v0, [Ljava/lang/Class;
++    move-result-object v3
 +
-+    invoke-virtual {v6, v8, v9}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++    new-array v9, v0, [Ljava/lang/Object;
 +
-+    move-result-object v6
++    invoke-virtual {v3, v7, v9}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
 +
-+    new-array v8, v0, [Ljava/lang/Object;
++    move-result-object v3
 +
-+    invoke-virtual {v6, v5, v8}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++    check-cast v3, Ljava/lang/Integer;
 +
-+    move-result-object v5
++    invoke-virtual {v3}, Ljava/lang/Integer;->intValue()I
 +
-+    check-cast v5, Ljava/lang/Integer;
++    move-result v3
 +
-+    invoke-virtual {v5}, Ljava/lang/Integer;->intValue()I
++    if-eq v3, v8, :cond_e7
 +
-+    move-result v5
++    const/4 v7, 0x5
 +
-+    if-eq v5, v7, :cond_172
++    if-eq v3, v7, :cond_e7
 +
 +    return v0
 +
-+    :sswitch_13d
-+    invoke-virtual {v5}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++    :cond_e7
++    move v3, v10
 +
-+    move-result-object v6
++    goto/16 :goto_179
++
++    :sswitch_ea
++    invoke-virtual {v7}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++
++    move-result-object v8
++
++    new-array v9, v0, [Ljava/lang/Class;
++
++    invoke-virtual {v8, v14, v9}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v8
++
++    new-array v9, v0, [Ljava/lang/Object;
++
++    invoke-virtual {v8, v7, v9}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v7
++
++    check-cast v7, Ljava/lang/Integer;
++
++    invoke-virtual {v7}, Ljava/lang/Integer;->intValue()I
++
++    move-result v7
++
++    if-ltz v7, :cond_104
++
++    if-le v7, v11, :cond_179
++
++    :cond_104
++    return v0
++
++    :sswitch_105
++    invoke-virtual {v7}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++
++    move-result-object v10
++
++    const-string v11, "getKeyPurpose"
++
++    new-array v12, v0, [Ljava/lang/Class;
++
++    invoke-virtual {v10, v11, v12}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v10
++
++    new-array v11, v0, [Ljava/lang/Object;
++
++    invoke-virtual {v10, v7, v11}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v7
++
++    check-cast v7, Ljava/lang/Integer;
++
++    invoke-virtual {v7}, Ljava/lang/Integer;->intValue()I
++
++    move-result v7
++
++    if-eq v7, v9, :cond_179
++
++    if-eq v7, v8, :cond_179
++
++    return v0
++
++    :sswitch_122
++    nop
++
++    move v6, v10
++
++    goto :goto_179
++
++    :sswitch_125
++    invoke-virtual {v7}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++
++    move-result-object v8
++
++    const-string v9, "getSecurityLevel"
++
++    new-array v11, v0, [Ljava/lang/Class;
++
++    invoke-virtual {v8, v9, v11}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v8
++
++    new-array v9, v0, [Ljava/lang/Object;
++
++    invoke-virtual {v8, v7, v9}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v7
++
++    check-cast v7, Ljava/lang/Integer;
++
++    invoke-virtual {v7}, Ljava/lang/Integer;->intValue()I
++
++    move-result v7
++
++    if-eq v7, v10, :cond_179
++
++    return v0
++
++    :sswitch_140
++    invoke-virtual {v7}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++
++    move-result-object v5
 +
 +    const-string v8, "getEcCurve"
 +
-+    new-array v9, v0, [Ljava/lang/Class;
++    new-array v11, v0, [Ljava/lang/Class;
 +
-+    invoke-virtual {v6, v8, v9}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++    invoke-virtual {v5, v8, v11}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 +
-+    move-result-object v6
++    move-result-object v5
 +
 +    new-array v8, v0, [Ljava/lang/Object;
 +
-+    invoke-virtual {v6, v5, v8}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++    invoke-virtual {v5, v7, v8}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
 +
 +    move-result-object v5
 +
@@ -11486,112 +12123,165 @@ index 00000000..11111111
 +
 +    move-result v5
 +
-+    if-eq v5, v7, :cond_172
++    if-eq v5, v10, :cond_15d
++
++    if-eq v5, v9, :cond_15d
 +
 +    return v0
 +
-+    :sswitch_158
-+    invoke-virtual {v5}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-+
-+    move-result-object v1
-+
-+    const-string v6, "getAlgorithm"
-+
-+    new-array v7, v0, [Ljava/lang/Class;
-+
-+    invoke-virtual {v1, v6, v7}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
-+
-+    move-result-object v1
-+
-+    new-array v6, v0, [Ljava/lang/Object;
-+
-+    invoke-virtual {v1, v5, v6}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
-+
-+    move-result-object v1
-+
-+    check-cast v1, Ljava/lang/Integer;
-+
-+    invoke-virtual {v1}, Ljava/lang/Integer;->intValue()I
-+
-+    move-result v1
-+    :try_end_170
-+    .catch Ljava/lang/ReflectiveOperationException; {:try_start_3d .. :try_end_170} :catch_18e
-+    .catch Ljava/lang/RuntimeException; {:try_start_3d .. :try_end_170} :catch_18e
-+
-+    goto :goto_172
-+
-+    :sswitch_171
++    :cond_15d
 +    nop
 +
-+    :cond_172
-+    :goto_172
-+    goto/16 :goto_10
++    goto :goto_179
 +
-+    :cond_174
-+    if-nez v3, :cond_18d
++    :sswitch_15f
++    invoke-virtual {v7}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 +
-+    if-ne v1, v6, :cond_17e
++    move-result-object v2
++
++    const-string v8, "getAlgorithm"
++
++    new-array v9, v0, [Ljava/lang/Class;
++
++    invoke-virtual {v2, v8, v9}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v2
++
++    new-array v8, v0, [Ljava/lang/Object;
++
++    invoke-virtual {v2, v7, v8}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v2
++
++    check-cast v2, Ljava/lang/Integer;
++
++    invoke-virtual {v2}, Ljava/lang/Integer;->intValue()I
++
++    move-result v2
++    :try_end_177
++    .catch Ljava/lang/ReflectiveOperationException; {:try_start_41 .. :try_end_177} :catch_1b1
++    .catch Ljava/lang/RuntimeException; {:try_start_41 .. :try_end_177} :catch_1b1
++
++    goto :goto_179
++
++    :sswitch_178
++    nop
++
++    :cond_179
++    :goto_179
++    goto/16 :goto_13
++
++    :cond_17b
++    if-ne v2, v8, :cond_197
++
++    if-nez v3, :cond_197
 +
 +    const/16 p0, 0x100
 +
-+    if-ne v2, p0, :cond_17e
++    if-ne v4, p0, :cond_187
 +
-+    if-eqz v4, :cond_18c
++    if-eq v5, v1, :cond_195
 +
-+    :cond_17e
-+    if-ne v1, v7, :cond_18d
++    if-eq v5, v10, :cond_195
 +
-+    const/16 p0, 0x800
++    :cond_187
++    const/16 p0, 0x180
 +
-+    if-eq v2, p0, :cond_18c
++    if-ne v4, p0, :cond_18f
 +
-+    const/16 p0, 0xc00
++    if-eq v5, v1, :cond_195
 +
-+    if-eq v2, p0, :cond_18c
++    if-eq v5, v9, :cond_195
 +
-+    const/16 p0, 0x1000
++    :cond_18f
++    if-ne v4, v1, :cond_197
 +
-+    if-ne v2, p0, :cond_18d
++    if-eq v5, v10, :cond_195
 +
-+    :cond_18c
-+    move v0, v7
++    if-ne v5, v9, :cond_197
 +
-+    :cond_18d
++    :cond_195
++    move p0, v10
++
++    goto :goto_198
++
++    :cond_197
++    move p0, v0
++
++    :goto_198
++    if-ne v2, v10, :cond_1a8
++
++    const/16 v1, 0x800
++
++    if-eq v4, v1, :cond_1a6
++
++    const/16 v1, 0xc00
++
++    if-eq v4, v1, :cond_1a6
++
++    const/16 v1, 0x1000
++
++    if-ne v4, v1, :cond_1a8
++
++    :cond_1a6
++    move v1, v10
++
++    goto :goto_1a9
++
++    :cond_1a8
++    move v1, v0
++
++    :goto_1a9
++    if-nez v6, :cond_1b0
++
++    if-nez p0, :cond_1af
++
++    if-eqz v1, :cond_1b0
++
++    :cond_1af
++    move v0, v10
++
++    :cond_1b0
 +    return v0
 +
-+    :catch_18e
++    :catch_1b1
 +    move-exception p0
 +
 +    return v0
 +
-+    :sswitch_data_190
++    nop
++
++    :sswitch_data_1b4
 +    .sparse-switch
-+        -0x7ffffc12 -> :sswitch_171
-+        -0x6ffffd3c -> :sswitch_171
-+        -0x6ffffd3b -> :sswitch_171
-+        -0x6ffffd3a -> :sswitch_171
-+        -0x6ffffd39 -> :sswitch_171
-+        -0x6ffffd38 -> :sswitch_171
-+        -0x6ffffd34 -> :sswitch_171
-+        -0x6ffffd33 -> :sswitch_171
-+        -0x6ffffc11 -> :sswitch_171
-+        0x10000002 -> :sswitch_158
-+        0x1000000a -> :sswitch_13d
-+        0x10000130 -> :sswitch_122
-+        0x100001f8 -> :sswitch_11f
-+        0x20000001 -> :sswitch_101
-+        0x20000005 -> :sswitch_e6
-+        0x20000006 -> :sswitch_c4
-+        0x200000cb -> :sswitch_a9
-+        0x30000003 -> :sswitch_91
-+        0x30000195 -> :sswitch_78
-+        0x300001f9 -> :sswitch_11f
-+        0x500000c8 -> :sswitch_58
-+        0x600003f0 -> :sswitch_171
-+        0x600003f1 -> :sswitch_171
-+        0x700000ca -> :sswitch_171
-+        0x700001f7 -> :sswitch_3d
-+        0x700003ec -> :sswitch_171
++        -0x7ffffc12 -> :sswitch_178
++        -0x6ffffd3c -> :sswitch_178
++        -0x6ffffd3b -> :sswitch_178
++        -0x6ffffd3a -> :sswitch_178
++        -0x6ffffd39 -> :sswitch_178
++        -0x6ffffd38 -> :sswitch_178
++        -0x6ffffd34 -> :sswitch_178
++        -0x6ffffd33 -> :sswitch_178
++        -0x6ffffc11 -> :sswitch_178
++        0x10000002 -> :sswitch_15f
++        0x1000000a -> :sswitch_140
++        0x10000130 -> :sswitch_125
++        0x100001f8 -> :sswitch_122
++        0x20000001 -> :sswitch_105
++        0x20000005 -> :sswitch_ea
++        0x20000006 -> :sswitch_c8
++        0x200000cb -> :sswitch_ad
++        0x30000003 -> :sswitch_95
++        0x30000195 -> :sswitch_7c
++        0x300001f9 -> :sswitch_122
++        0x500000c8 -> :sswitch_5c
++        0x60000190 -> :sswitch_178
++        0x60000191 -> :sswitch_178
++        0x60000192 -> :sswitch_178
++        0x600003f0 -> :sswitch_178
++        0x600003f1 -> :sswitch_178
++        0x700000ca -> :sswitch_178
++        0x700001f7 -> :sswitch_41
++        0x700003ec -> :sswitch_178
 +    .end sparse-switch
 +.end method
 +
@@ -11889,7 +12579,7 @@ new file mode 100644
 index 00000000..11111111
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/PifSoftwareKey.smali
-@@ -0,0 +1,1464 @@
+@@ -0,0 +1,1616 @@
 +.class public final Lio/mesalabs/unica/PifSoftwareKey;
 +.super Ljava/lang/Object;
 +.source "PifSoftwareKey.java"
@@ -11966,7 +12656,7 @@ index 00000000..11111111
 +.end method
 +
 +.method public static buildImportArguments(Ljava/util/Collection;I)Ljava/lang/Object;
-+    .locals 7
++    .locals 9
 +    .annotation system Ldalvik/annotation/Signature;
 +        value = {
 +            "(",
@@ -11994,186 +12684,221 @@ index 00000000..11111111
 +
 +    invoke-interface {p0}, Ljava/util/Collection;->iterator()Ljava/util/Iterator;
 +
-+    move-result-object p0
-+
-+    :goto_f
-+    invoke-interface {p0}, Ljava/util/Iterator;->hasNext()Z
-+
-+    move-result v2
-+
-+    const-string v3, "tag"
-+
-+    if-eqz v2, :cond_2d
-+
-+    invoke-interface {p0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-+
 +    move-result-object v2
 +
-+    invoke-virtual {v1, v3}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++    :goto_f
++    invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v3
++
++    const-string v4, "tag"
++
++    if-eqz v3, :cond_2d
++
++    invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 +
 +    move-result-object v3
 +
-+    invoke-virtual {v3, v2}, Ljava/lang/reflect/Field;->getInt(Ljava/lang/Object;)I
++    invoke-virtual {v1, v4}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
 +
-+    move-result v3
++    move-result-object v4
 +
-+    invoke-static {v3}, Lio/mesalabs/unica/PifSoftwareKey;->generationOnly(I)Z
++    invoke-virtual {v4, v3}, Ljava/lang/reflect/Field;->getInt(Ljava/lang/Object;)I
 +
-+    move-result v3
++    move-result v4
 +
-+    if-nez v3, :cond_2c
++    invoke-static {v4}, Lio/mesalabs/unica/PifSoftwareKey;->generationOnly(I)Z
 +
-+    invoke-interface {v0, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++    move-result v4
++
++    if-nez v4, :cond_2c
++
++    invoke-interface {v0, v3}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 +
 +    :cond_2c
 +    goto :goto_f
 +
 +    :cond_2d
-+    const/4 p0, 0x0
++    const/4 v2, 0x0
 +
-+    new-array v2, p0, [Ljava/lang/Class;
++    new-array v3, v2, [Ljava/lang/Class;
 +
-+    invoke-virtual {v1, v2}, Ljava/lang/Class;->getConstructor([Ljava/lang/Class;)Ljava/lang/reflect/Constructor;
-+
-+    move-result-object v2
-+
-+    new-array v4, p0, [Ljava/lang/Object;
-+
-+    invoke-virtual {v2, v4}, Ljava/lang/reflect/Constructor;->newInstance([Ljava/lang/Object;)Ljava/lang/Object;
-+
-+    move-result-object v2
-+
-+    invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-+
-+    move-result-object v4
-+
-+    invoke-virtual {v4, v3}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++    invoke-virtual {v1, v3}, Ljava/lang/Class;->getConstructor([Ljava/lang/Class;)Ljava/lang/reflect/Constructor;
 +
 +    move-result-object v3
 +
-+    const/4 v4, 0x3
++    new-array v5, v2, [Ljava/lang/Object;
 +
-+    if-ne p1, v4, :cond_49
++    invoke-virtual {v3, v5}, Ljava/lang/reflect/Constructor;->newInstance([Ljava/lang/Object;)Ljava/lang/Object;
 +
-+    const v5, 0x1000000a
++    move-result-object v3
++
++    invoke-virtual {v3}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++
++    move-result-object v5
++
++    invoke-virtual {v5, v4}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++
++    move-result-object v4
++
++    const/4 v5, 0x3
++
++    if-ne p1, v5, :cond_49
++
++    const v6, 0x1000000a
 +
 +    goto :goto_4c
 +
 +    :cond_49
-+    const v5, 0x500000c8
++    const v6, 0x500000c8
 +
 +    :goto_4c
-+    invoke-virtual {v3, v2, v5}, Ljava/lang/reflect/Field;->setInt(Ljava/lang/Object;I)V
++    invoke-virtual {v4, v3, v6}, Ljava/lang/reflect/Field;->setInt(Ljava/lang/Object;I)V
 +
-+    const-string v3, "android.hardware.security.keymint.KeyParameterValue"
++    const-string v4, "android.hardware.security.keymint.KeyParameterValue"
 +
-+    invoke-static {v3}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++    invoke-static {v4}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 +
-+    move-result-object v3
-+
-+    invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-+
-+    move-result-object v5
-+
-+    const-string v6, "value"
-+
-+    invoke-virtual {v5, v6}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
-+
-+    move-result-object v5
++    move-result-object v4
 +
 +    const/4 v6, 0x0
 +
-+    if-ne p1, v4, :cond_7c
++    const-string v7, "value"
 +
-+    sget-object p1, Ljava/lang/Integer;->TYPE:Ljava/lang/Class;
++    if-ne p1, v5, :cond_90
 +
-+    filled-new-array {p1}, [Ljava/lang/Class;
++    invoke-static {p0}, Lio/mesalabs/unica/PifSoftwareKey;->ecCurve(Ljava/util/Collection;)I
 +
-+    move-result-object p1
++    move-result p1
 +
-+    const-string v4, "ecCurve"
++    if-gez p1, :cond_6c
 +
-+    invoke-virtual {v3, v4, p1}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++    invoke-static {p0}, Lio/mesalabs/unica/PifSoftwareKey;->keySize(Ljava/util/Collection;)I
 +
-+    move-result-object p1
++    move-result p0
 +
-+    const/4 v3, 0x1
++    const/16 p1, 0x180
 +
-+    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++    if-ne p0, p1, :cond_6a
 +
-+    move-result-object v3
++    const/4 p0, 0x2
 +
-+    filled-new-array {v3}, [Ljava/lang/Object;
++    goto :goto_6b
 +
-+    move-result-object v3
++    :cond_6a
++    const/4 p0, 0x1
 +
-+    invoke-virtual {p1, v6, v3}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++    :goto_6b
++    move p1, p0
 +
-+    move-result-object p1
++    :cond_6c
++    invoke-virtual {v3}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 +
-+    goto :goto_97
++    move-result-object p0
 +
-+    :cond_7c
-+    sget-object p1, Ljava/lang/Long;->TYPE:Ljava/lang/Class;
++    invoke-virtual {p0, v7}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
 +
-+    filled-new-array {p1}, [Ljava/lang/Class;
++    move-result-object p0
 +
-+    move-result-object p1
++    sget-object v5, Ljava/lang/Integer;->TYPE:Ljava/lang/Class;
 +
-+    const-string v4, "longInteger"
++    filled-new-array {v5}, [Ljava/lang/Class;
 +
-+    invoke-virtual {v3, v4, p1}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++    move-result-object v5
 +
-+    move-result-object p1
++    const-string v7, "ecCurve"
 +
-+    const-wide/32 v3, 0x10001
++    invoke-virtual {v4, v7, v5}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 +
-+    invoke-static {v3, v4}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
++    move-result-object v4
 +
-+    move-result-object v3
-+
-+    filled-new-array {v3}, [Ljava/lang/Object;
-+
-+    move-result-object v3
-+
-+    invoke-virtual {p1, v6, v3}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++    invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 +
 +    move-result-object p1
 +
-+    :goto_97
-+    invoke-virtual {v5, v2, p1}, Ljava/lang/reflect/Field;->set(Ljava/lang/Object;Ljava/lang/Object;)V
++    filled-new-array {p1}, [Ljava/lang/Object;
 +
-+    invoke-interface {v0, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++    move-result-object p1
 +
++    invoke-virtual {v4, v6, p1}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object p1
++
++    invoke-virtual {p0, v3, p1}, Ljava/lang/reflect/Field;->set(Ljava/lang/Object;Ljava/lang/Object;)V
++
++    goto :goto_b7
++
++    :cond_90
++    invoke-static {p0}, Lio/mesalabs/unica/PifSoftwareKey;->rsaPublicExponent(Ljava/util/Collection;)J
++
++    move-result-wide p0
++
++    invoke-virtual {v3}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++
++    move-result-object v5
++
++    invoke-virtual {v5, v7}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++
++    move-result-object v5
++
++    sget-object v7, Ljava/lang/Long;->TYPE:Ljava/lang/Class;
++
++    filled-new-array {v7}, [Ljava/lang/Class;
++
++    move-result-object v7
++
++    const-string v8, "longInteger"
++
++    invoke-virtual {v4, v8, v7}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v4
++
++    invoke-static {p0, p1}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
++
++    move-result-object p0
++
++    filled-new-array {p0}, [Ljava/lang/Object;
++
++    move-result-object p0
++
++    invoke-virtual {v4, v6, p0}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object p0
++
++    invoke-virtual {v5, v3, p0}, Ljava/lang/reflect/Field;->set(Ljava/lang/Object;Ljava/lang/Object;)V
++
++    :goto_b7
++    invoke-interface {v0, v3}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    invoke-interface {v0}, Ljava/util/List;->size()I
++
++    move-result p0
++
++    invoke-static {v1, p0}, Ljava/lang/reflect/Array;->newInstance(Ljava/lang/Class;I)Ljava/lang/Object;
++
++    move-result-object p0
++
++    nop
++
++    :goto_c3
 +    invoke-interface {v0}, Ljava/util/List;->size()I
 +
 +    move-result p1
 +
-+    invoke-static {v1, p1}, Ljava/lang/reflect/Array;->newInstance(Ljava/lang/Class;I)Ljava/lang/Object;
++    if-ge v2, p1, :cond_d3
++
++    invoke-interface {v0, v2}, Ljava/util/List;->get(I)Ljava/lang/Object;
 +
 +    move-result-object p1
 +
-+    nop
++    invoke-static {p0, v2, p1}, Ljava/lang/reflect/Array;->set(Ljava/lang/Object;ILjava/lang/Object;)V
 +
-+    :goto_a6
-+    invoke-interface {v0}, Ljava/util/List;->size()I
++    add-int/lit8 v2, v2, 0x1
 +
-+    move-result v1
++    goto :goto_c3
 +
-+    if-ge p0, v1, :cond_b6
-+
-+    invoke-interface {v0, p0}, Ljava/util/List;->get(I)Ljava/lang/Object;
-+
-+    move-result-object v1
-+
-+    invoke-static {p1, p0, v1}, Ljava/lang/reflect/Array;->set(Ljava/lang/Object;ILjava/lang/Object;)V
-+
-+    add-int/lit8 p0, p0, 0x1
-+
-+    goto :goto_a6
-+
-+    :cond_b6
-+    return-object p1
++    :cond_d3
++    return-object p0
 +.end method
 +
 +.method public static challenge(Ljava/util/Collection;)[B
@@ -12203,6 +12928,47 @@ index 00000000..11111111
 +    check-cast p0, [B
 +
 +    return-object p0
++.end method
++
++.method public static ecCurve(Ljava/util/Collection;)I
++    .locals 2
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "(",
++            "Ljava/util/Collection<",
++            "*>;)I"
++        }
++    .end annotation
++
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/ReflectiveOperationException;
++        }
++    .end annotation
++
++    const v0, 0x1000000a
++
++    const-string v1, "getEcCurve"
++
++    invoke-static {p0, v0, v1}, Lio/mesalabs/unica/PifSoftwareKey;->value(Ljava/util/Collection;ILjava/lang/String;)Ljava/lang/Object;
++
++    move-result-object p0
++
++    check-cast p0, Ljava/lang/Integer;
++
++    if-nez p0, :cond_f
++
++    const/4 p0, -0x1
++
++    goto :goto_13
++
++    :cond_f
++    invoke-virtual {p0}, Ljava/lang/Integer;->intValue()I
++
++    move-result p0
++
++    :goto_13
++    return p0
 +.end method
 +
 +.method public static encodeChain(Ljava/util/List;)[B
@@ -12261,7 +13027,24 @@ index 00000000..11111111
 +.end method
 +
 +.method public static generateKeyPair(II)Ljava/security/KeyPair;
-+    .locals 2
++    .locals 1
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    const/4 v0, -0x1
++
++    invoke-static {p0, p1, v0}, Lio/mesalabs/unica/PifSoftwareKey;->generateKeyPair(III)Ljava/security/KeyPair;
++
++    move-result-object p0
++
++    return-object p0
++.end method
++
++.method public static generateKeyPair(III)Ljava/security/KeyPair;
++    .locals 1
 +    .annotation system Ldalvik/annotation/Throws;
 +        value = {
 +            Ljava/lang/Exception;
@@ -12270,65 +13053,83 @@ index 00000000..11111111
 +
 +    const/4 v0, 0x3
 +
-+    if-ne p0, v0, :cond_18
++    if-ne p0, v0, :cond_23
 +
-+    const-string p0, "EC"
++    const/4 p0, 0x2
 +
-+    invoke-static {p0}, Ljava/security/KeyPairGenerator;->getInstance(Ljava/lang/String;)Ljava/security/KeyPairGenerator;
++    if-eq p2, p0, :cond_e
 +
-+    move-result-object p0
++    const/16 p0, 0x180
 +
-+    new-instance p1, Ljava/security/spec/ECGenParameterSpec;
++    if-ne p1, p0, :cond_b
 +
-+    const-string v0, "secp256r1"
++    goto :goto_e
 +
-+    invoke-direct {p1, v0}, Ljava/security/spec/ECGenParameterSpec;-><init>(Ljava/lang/String;)V
++    :cond_b
++    const-string p0, "secp256r1"
 +
-+    invoke-virtual {p0, p1}, Ljava/security/KeyPairGenerator;->initialize(Ljava/security/spec/AlgorithmParameterSpec;)V
++    goto :goto_10
 +
-+    invoke-virtual {p0}, Ljava/security/KeyPairGenerator;->generateKeyPair()Ljava/security/KeyPair;
++    :cond_e
++    :goto_e
++    const-string p0, "secp384r1"
++
++    :goto_10
++    const-string p1, "EC"
++
++    invoke-static {p1}, Ljava/security/KeyPairGenerator;->getInstance(Ljava/lang/String;)Ljava/security/KeyPairGenerator;
++
++    move-result-object p1
++
++    new-instance p2, Ljava/security/spec/ECGenParameterSpec;
++
++    invoke-direct {p2, p0}, Ljava/security/spec/ECGenParameterSpec;-><init>(Ljava/lang/String;)V
++
++    invoke-virtual {p1, p2}, Ljava/security/KeyPairGenerator;->initialize(Ljava/security/spec/AlgorithmParameterSpec;)V
++
++    invoke-virtual {p1}, Ljava/security/KeyPairGenerator;->generateKeyPair()Ljava/security/KeyPair;
 +
 +    move-result-object p0
 +
 +    return-object p0
 +
-+    :cond_18
-+    const/4 v0, 0x1
++    :cond_23
++    const/4 p2, 0x1
 +
-+    if-ne p0, v0, :cond_3e
++    if-ne p0, p2, :cond_49
 +
 +    const/16 p0, 0x800
 +
-+    if-eq p1, p0, :cond_29
++    if-eq p1, p0, :cond_34
 +
-+    const/16 v0, 0xc00
++    const/16 p2, 0xc00
 +
-+    if-eq p1, v0, :cond_29
++    if-eq p1, p2, :cond_34
 +
-+    const/16 v0, 0x1000
++    const/16 p2, 0x1000
 +
-+    if-ne p1, v0, :cond_28
++    if-ne p1, p2, :cond_33
 +
-+    goto :goto_29
++    goto :goto_34
 +
-+    :cond_28
++    :cond_33
 +    move p1, p0
 +
-+    :cond_29
-+    :goto_29
++    :cond_34
++    :goto_34
 +    const-string p0, "RSA"
 +
 +    invoke-static {p0}, Ljava/security/KeyPairGenerator;->getInstance(Ljava/lang/String;)Ljava/security/KeyPairGenerator;
 +
 +    move-result-object p0
 +
-+    new-instance v0, Ljava/security/spec/RSAKeyGenParameterSpec;
++    new-instance p2, Ljava/security/spec/RSAKeyGenParameterSpec;
 +
-+    sget-object v1, Ljava/security/spec/RSAKeyGenParameterSpec;->F4:Ljava/math/BigInteger;
++    sget-object v0, Ljava/security/spec/RSAKeyGenParameterSpec;->F4:Ljava/math/BigInteger;
 +
-+    invoke-direct {v0, p1, v1}, Ljava/security/spec/RSAKeyGenParameterSpec;-><init>(ILjava/math/BigInteger;)V
++    invoke-direct {p2, p1, v0}, Ljava/security/spec/RSAKeyGenParameterSpec;-><init>(ILjava/math/BigInteger;)V
 +
-+    invoke-virtual {p0, v0}, Ljava/security/KeyPairGenerator;->initialize(Ljava/security/spec/AlgorithmParameterSpec;)V
++    invoke-virtual {p0, p2}, Ljava/security/KeyPairGenerator;->initialize(Ljava/security/spec/AlgorithmParameterSpec;)V
 +
 +    invoke-virtual {p0}, Ljava/security/KeyPairGenerator;->generateKeyPair()Ljava/security/KeyPair;
 +
@@ -12336,20 +13137,20 @@ index 00000000..11111111
 +
 +    return-object p0
 +
-+    :cond_3e
++    :cond_49
 +    new-instance p1, Ljava/lang/IllegalArgumentException;
 +
-+    new-instance v0, Ljava/lang/StringBuilder;
++    new-instance p2, Ljava/lang/StringBuilder;
 +
-+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++    invoke-direct {p2}, Ljava/lang/StringBuilder;-><init>()V
 +
-+    const-string v1, "Unsupported software key algorithm: "
++    const-string v0, "Unsupported software key algorithm: "
 +
-+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {p2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
-+    move-result-object v0
++    move-result-object p2
 +
-+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++    invoke-virtual {p2, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 +
 +    move-result-object p0
 +
@@ -12445,7 +13246,7 @@ index 00000000..11111111
 +
 +    if-eq p0, v0, :cond_71
 +
-+    const v0, -0x6ffffd30
++    const v0, 0x700002d0
 +
 +    if-eq p0, v0, :cond_71
 +
@@ -13185,6 +13986,47 @@ index 00000000..11111111
 +    return-void
 +.end method
 +
++.method public static rsaPublicExponent(Ljava/util/Collection;)J
++    .locals 2
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "(",
++            "Ljava/util/Collection<",
++            "*>;)J"
++        }
++    .end annotation
++
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/ReflectiveOperationException;
++        }
++    .end annotation
++
++    const v0, 0x500000c8
++
++    const-string v1, "getLongInteger"
++
++    invoke-static {p0, v0, v1}, Lio/mesalabs/unica/PifSoftwareKey;->value(Ljava/util/Collection;ILjava/lang/String;)Ljava/lang/Object;
++
++    move-result-object p0
++
++    check-cast p0, Ljava/lang/Long;
++
++    if-nez p0, :cond_11
++
++    const-wide/32 v0, 0x10001
++
++    goto :goto_15
++
++    :cond_11
++    invoke-virtual {p0}, Ljava/lang/Long;->longValue()J
++
++    move-result-wide v0
++
++    :goto_15
++    return-wide v0
++.end method
++
 +.method public static serial(Ljava/util/Collection;)Ljava/math/BigInteger;
 +    .locals 2
 +    .annotation system Ldalvik/annotation/Signature;
@@ -13657,7 +14499,7 @@ new file mode 100644
 index 00000000..11111111
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/X509CertBuilder.smali
-@@ -0,0 +1,1053 @@
+@@ -0,0 +1,1192 @@
 +.class public final Lio/mesalabs/unica/X509CertBuilder;
 +.super Ljava/lang/Object;
 +.source "X509CertBuilder.java"
@@ -13674,7 +14516,13 @@ index 00000000..11111111
 +# static fields
 +.field private static final ALG_ID_ECDSA_SHA256:[B
 +
++.field private static final ALG_ID_ECDSA_SHA384:[B
++
++.field private static final ALG_ID_ECDSA_SHA512:[B
++
 +.field private static final ALG_ID_RSA_SHA256:[B
++
++.field private static final EC_PARAMS_PEM:Ljava/util/regex/Pattern;
 +
 +.field private static final OID_AKI:[B
 +
@@ -13687,19 +14535,27 @@ index 00000000..11111111
 +
 +# direct methods
 +.method static constructor <clinit>()V
-+    .locals 2
++    .locals 3
++
++    const-string v0, "-----BEGIN EC PARAMETERS-----[\\s\\S]*?-----END EC PARAMETERS-----"
++
++    invoke-static {v0}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
++
++    move-result-object v0
++
++    sput-object v0, Lio/mesalabs/unica/X509CertBuilder;->EC_PARAMS_PEM:Ljava/util/regex/Pattern;
 +
 +    const/4 v0, 0x5
 +
 +    new-array v1, v0, [B
 +
-+    fill-array-data v1, :array_36
++    fill-array-data v1, :array_54
 +
 +    sput-object v1, Lio/mesalabs/unica/X509CertBuilder;->OID_KEY_USAGE:[B
 +
 +    new-array v0, v0, [B
 +
-+    fill-array-data v0, :array_3e
++    fill-array-data v0, :array_5c
 +
 +    sput-object v0, Lio/mesalabs/unica/X509CertBuilder;->OID_AKI:[B
 +
@@ -13707,31 +14563,51 @@ index 00000000..11111111
 +
 +    new-array v0, v0, [B
 +
-+    fill-array-data v0, :array_46
++    fill-array-data v0, :array_64
 +
 +    sput-object v0, Lio/mesalabs/unica/X509CertBuilder;->OID_ATTESTATION:[B
 +
 +    const/16 v0, 0xa
 +
++    new-array v1, v0, [B
++
++    fill-array-data v1, :array_6e
++
++    const/16 v2, 0x30
++
++    invoke-static {v2, v1}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++
++    move-result-object v1
++
++    sput-object v1, Lio/mesalabs/unica/X509CertBuilder;->ALG_ID_ECDSA_SHA256:[B
++
++    new-array v1, v0, [B
++
++    fill-array-data v1, :array_78
++
++    invoke-static {v2, v1}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++
++    move-result-object v1
++
++    sput-object v1, Lio/mesalabs/unica/X509CertBuilder;->ALG_ID_ECDSA_SHA384:[B
++
 +    new-array v0, v0, [B
 +
-+    fill-array-data v0, :array_50
++    fill-array-data v0, :array_82
 +
-+    const/16 v1, 0x30
-+
-+    invoke-static {v1, v0}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++    invoke-static {v2, v0}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
 +
 +    move-result-object v0
 +
-+    sput-object v0, Lio/mesalabs/unica/X509CertBuilder;->ALG_ID_ECDSA_SHA256:[B
++    sput-object v0, Lio/mesalabs/unica/X509CertBuilder;->ALG_ID_ECDSA_SHA512:[B
 +
 +    const/16 v0, 0xd
 +
 +    new-array v0, v0, [B
 +
-+    fill-array-data v0, :array_5a
++    fill-array-data v0, :array_8c
 +
-+    invoke-static {v1, v0}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++    invoke-static {v2, v0}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
 +
 +    move-result-object v0
 +
@@ -13741,7 +14617,7 @@ index 00000000..11111111
 +
 +    nop
 +
-+    :array_36
++    :array_54
 +    .array-data 1
 +        0x6t
 +        0x3t
@@ -13752,7 +14628,7 @@ index 00000000..11111111
 +
 +    nop
 +
-+    :array_3e
++    :array_5c
 +    .array-data 1
 +        0x6t
 +        0x3t
@@ -13763,7 +14639,7 @@ index 00000000..11111111
 +
 +    nop
 +
-+    :array_46
++    :array_64
 +    .array-data 1
 +        0x6t
 +        0xat
@@ -13779,7 +14655,7 @@ index 00000000..11111111
 +        0x11t
 +    .end array-data
 +
-+    :array_50
++    :array_6e
 +    .array-data 1
 +        0x6t
 +        0x8t
@@ -13795,7 +14671,39 @@ index 00000000..11111111
 +
 +    nop
 +
-+    :array_5a
++    :array_78
++    .array-data 1
++        0x6t
++        0x8t
++        0x2at
++        -0x7at
++        0x48t
++        -0x32t
++        0x3dt
++        0x4t
++        0x3t
++        0x3t
++    .end array-data
++
++    nop
++
++    :array_82
++    .array-data 1
++        0x6t
++        0x8t
++        0x2at
++        -0x7at
++        0x48t
++        -0x32t
++        0x3dt
++        0x4t
++        0x3t
++        0x4t
++    .end array-data
++
++    nop
++
++    :array_8c
 +    .array-data 1
 +        0x6t
 +        0x9t
@@ -13831,260 +14739,309 @@ index 00000000..11111111
 +
 +    move-object/from16 v0, p2
 +
-+    move-object/from16 v1, p8
++    move-object/from16 v1, p6
 +
-+    invoke-static/range {p6 .. p6}, Lio/mesalabs/unica/PifCertificatePolicy;->signatureAlgorithm(Ljava/security/PrivateKey;)Ljava/lang/String;
++    move-object/from16 v2, p8
 +
-+    move-result-object v2
-+
-+    const-string v3, "SHA256withECDSA"
-+
-+    invoke-virtual {v3, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-+
-+    move-result v3
-+
-+    if-eqz v3, :cond_13
-+
-+    sget-object v3, Lio/mesalabs/unica/X509CertBuilder;->ALG_ID_ECDSA_SHA256:[B
-+
-+    goto :goto_15
-+
-+    :cond_13
-+    sget-object v3, Lio/mesalabs/unica/X509CertBuilder;->ALG_ID_RSA_SHA256:[B
-+
-+    :goto_15
-+    move-object v6, v3
-+
-+    const-wide/16 v3, 0x2
-+
-+    invoke-static {v3, v4}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
++    invoke-virtual/range {p5 .. p5}, Ljava/security/cert/X509Certificate;->getPublicKey()Ljava/security/PublicKey;
 +
 +    move-result-object v3
 +
-+    const/4 v12, 0x0
++    invoke-static {v3, v1}, Lio/mesalabs/unica/PifCertificatePolicy;->signatureAlgorithm(Ljava/security/PublicKey;Ljava/security/PrivateKey;)Ljava/lang/String;
 +
-+    invoke-static {v12, v3}, Lio/mesalabs/unica/PifAttestation;->context(I[B)[B
++    move-result-object v3
++
++    const-string v4, "SHA512withECDSA"
++
++    invoke-virtual {v4, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v4
++
++    if-eqz v4, :cond_1a
++
++    sget-object v4, Lio/mesalabs/unica/X509CertBuilder;->ALG_ID_ECDSA_SHA512:[B
++
++    move-object v7, v4
++
++    goto :goto_35
++
++    :cond_1a
++    const-string v4, "SHA384withECDSA"
++
++    invoke-virtual {v4, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v4
++
++    if-eqz v4, :cond_26
++
++    sget-object v4, Lio/mesalabs/unica/X509CertBuilder;->ALG_ID_ECDSA_SHA384:[B
++
++    move-object v7, v4
++
++    goto :goto_35
++
++    :cond_26
++    const-string v4, "SHA256withECDSA"
++
++    invoke-virtual {v4, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v4
++
++    if-eqz v4, :cond_32
++
++    sget-object v4, Lio/mesalabs/unica/X509CertBuilder;->ALG_ID_ECDSA_SHA256:[B
++
++    move-object v7, v4
++
++    goto :goto_35
++
++    :cond_32
++    sget-object v4, Lio/mesalabs/unica/X509CertBuilder;->ALG_ID_RSA_SHA256:[B
++
++    move-object v7, v4
++
++    :goto_35
++    const-wide/16 v4, 0x2
++
++    invoke-static {v4, v5}, Lio/mesalabs/unica/PifAttestation;->integer(J)[B
 +
 +    move-result-object v4
 +
-+    invoke-virtual/range {p1 .. p1}, Ljava/math/BigInteger;->signum()I
++    const/4 v13, 0x0
 +
-+    move-result v3
-+
-+    if-lez v3, :cond_2a
-+
-+    move-object/from16 v3, p1
-+
-+    goto :goto_2c
-+
-+    :cond_2a
-+    sget-object v3, Ljava/math/BigInteger;->ONE:Ljava/math/BigInteger;
-+
-+    :goto_2c
-+    invoke-static {v3}, Lio/mesalabs/unica/PifAttestation;->integer(Ljava/math/BigInteger;)[B
++    invoke-static {v13, v4}, Lio/mesalabs/unica/PifAttestation;->context(I[B)[B
 +
 +    move-result-object v5
 +
++    invoke-virtual/range {p1 .. p1}, Ljava/math/BigInteger;->signum()I
++
++    move-result v4
++
++    if-lez v4, :cond_49
++
++    move-object/from16 v4, p1
++
++    goto :goto_4b
++
++    :cond_49
++    sget-object v4, Ljava/math/BigInteger;->ONE:Ljava/math/BigInteger;
++
++    :goto_4b
++    invoke-static {v4}, Lio/mesalabs/unica/PifAttestation;->integer(Ljava/math/BigInteger;)[B
++
++    move-result-object v6
++
 +    invoke-virtual/range {p5 .. p5}, Ljava/security/cert/X509Certificate;->getSubjectX500Principal()Ljavax/security/auth/x500/X500Principal;
 +
-+    move-result-object v3
++    move-result-object v4
 +
-+    invoke-virtual {v3}, Ljavax/security/auth/x500/X500Principal;->getEncoded()[B
++    invoke-virtual {v4}, Ljavax/security/auth/x500/X500Principal;->getEncoded()[B
 +
-+    move-result-object v7
++    move-result-object v8
 +
 +    nop
 +
 +    invoke-static/range {p3 .. p3}, Lio/mesalabs/unica/X509CertBuilder;->encodeTime(Ljava/util/Date;)[B
 +
-+    move-result-object v3
++    move-result-object v4
 +
 +    invoke-static/range {p4 .. p4}, Lio/mesalabs/unica/X509CertBuilder;->encodeTime(Ljava/util/Date;)[B
 +
-+    move-result-object v8
++    move-result-object v9
 +
-+    filled-new-array {v3, v8}, [[B
++    filled-new-array {v4, v9}, [[B
 +
-+    move-result-object v3
++    move-result-object v4
 +
-+    invoke-static {v3}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
++    invoke-static {v4}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
 +
-+    move-result-object v3
++    move-result-object v4
 +
-+    invoke-static {v3}, Lio/mesalabs/unica/PifAttestation;->join(Ljava/util/Collection;)[B
++    invoke-static {v4}, Lio/mesalabs/unica/PifAttestation;->join(Ljava/util/Collection;)[B
 +
-+    move-result-object v3
++    move-result-object v4
 +
-+    const/16 v13, 0x30
++    const/16 v14, 0x30
 +
-+    invoke-static {v13, v3}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++    invoke-static {v14, v4}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
 +
-+    move-result-object v8
++    move-result-object v9
 +
-+    if-eqz v0, :cond_5a
++    if-eqz v0, :cond_79
 +
-+    array-length v3, v0
++    array-length v4, v0
 +
-+    if-lez v3, :cond_5a
++    if-lez v4, :cond_79
 +
-+    move-object v9, v0
++    move-object v10, v0
 +
-+    goto :goto_66
++    goto :goto_85
 +
-+    :cond_5a
++    :cond_79
 +    new-instance v0, Ljavax/security/auth/x500/X500Principal;
 +
-+    const-string v3, "CN=Android Keystore Key"
++    const-string v4, "CN=Android Keystore Key"
 +
-+    invoke-direct {v0, v3}, Ljavax/security/auth/x500/X500Principal;-><init>(Ljava/lang/String;)V
++    invoke-direct {v0, v4}, Ljavax/security/auth/x500/X500Principal;-><init>(Ljava/lang/String;)V
 +
 +    invoke-virtual {v0}, Ljavax/security/auth/x500/X500Principal;->getEncoded()[B
 +
 +    move-result-object v0
 +
-+    move-object v9, v0
++    move-object v10, v0
 +
-+    :goto_66
++    :goto_85
 +    invoke-interface/range {p0 .. p0}, Ljava/security/PublicKey;->getEncoded()[B
 +
-+    move-result-object v10
++    move-result-object v11
 +
 +    new-instance v0, Ljava/util/ArrayList;
 +
 +    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 +
-+    move/from16 v3, p7
++    move/from16 v4, p7
 +
-+    and-int/lit16 v11, v3, 0xff
++    and-int/lit16 v12, v4, 0xff
 +
-+    const/4 v14, 0x4
++    const/4 v15, 0x4
 +
-+    const/4 v15, 0x3
++    const/4 v13, 0x3
 +
-+    if-eqz v11, :cond_99
++    if-eqz v12, :cond_ba
 +
-+    sget-object v11, Lio/mesalabs/unica/X509CertBuilder;->OID_KEY_USAGE:[B
++    sget-object v12, Lio/mesalabs/unica/X509CertBuilder;->OID_KEY_USAGE:[B
 +
-+    new-array v12, v15, [B
++    new-array v14, v13, [B
 +
-+    fill-array-data v12, :array_150
++    fill-array-data v14, :array_178
 +
-+    invoke-static {v3}, Lio/mesalabs/unica/X509CertBuilder;->encodeKeyUsageBitString(I)[B
++    invoke-static {v4}, Lio/mesalabs/unica/X509CertBuilder;->encodeKeyUsageBitString(I)[B
 +
-+    move-result-object v3
++    move-result-object v4
 +
-+    invoke-static {v14, v3}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++    invoke-static {v15, v4}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
 +
-+    move-result-object v3
++    move-result-object v4
 +
-+    filled-new-array {v11, v12, v3}, [[B
++    filled-new-array {v12, v14, v4}, [[B
 +
-+    move-result-object v3
++    move-result-object v4
 +
-+    invoke-static {v3}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
++    invoke-static {v4}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
 +
-+    move-result-object v3
++    move-result-object v4
 +
-+    invoke-static {v3}, Lio/mesalabs/unica/PifAttestation;->join(Ljava/util/Collection;)[B
++    invoke-static {v4}, Lio/mesalabs/unica/PifAttestation;->join(Ljava/util/Collection;)[B
 +
-+    move-result-object v3
++    move-result-object v4
 +
-+    invoke-static {v13, v3}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++    const/16 v12, 0x30
 +
-+    move-result-object v3
++    invoke-static {v12, v4}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
 +
-+    invoke-interface {v0, v3}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++    move-result-object v4
 +
-+    :cond_99
-+    if-eqz v1, :cond_b7
++    invoke-interface {v0, v4}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 +
-+    array-length v3, v1
++    :cond_ba
++    if-eqz v2, :cond_da
 +
-+    if-lez v3, :cond_b7
++    array-length v4, v2
 +
-+    sget-object v3, Lio/mesalabs/unica/X509CertBuilder;->OID_ATTESTATION:[B
++    if-lez v4, :cond_da
 +
-+    invoke-static {v14, v1}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++    sget-object v4, Lio/mesalabs/unica/X509CertBuilder;->OID_ATTESTATION:[B
 +
-+    move-result-object v1
++    invoke-static {v15, v2}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
 +
-+    filled-new-array {v3, v1}, [[B
++    move-result-object v2
 +
-+    move-result-object v1
++    filled-new-array {v4, v2}, [[B
 +
-+    invoke-static {v1}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
++    move-result-object v2
 +
-+    move-result-object v1
++    invoke-static {v2}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
 +
-+    invoke-static {v1}, Lio/mesalabs/unica/PifAttestation;->join(Ljava/util/Collection;)[B
++    move-result-object v2
 +
-+    move-result-object v1
++    invoke-static {v2}, Lio/mesalabs/unica/PifAttestation;->join(Ljava/util/Collection;)[B
 +
-+    invoke-static {v13, v1}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++    move-result-object v2
 +
-+    move-result-object v1
++    const/16 v12, 0x30
 +
-+    invoke-interface {v0, v1}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++    invoke-static {v12, v2}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
 +
-+    :cond_b7
++    move-result-object v2
++
++    invoke-interface {v0, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    :cond_da
 +    invoke-static/range {p5 .. p5}, Lio/mesalabs/unica/X509CertBuilder;->extractIssuerKeyIdentifier(Ljava/security/cert/X509Certificate;)[B
 +
-+    move-result-object v1
++    move-result-object v2
 +
-+    if-eqz v1, :cond_e3
++    if-eqz v2, :cond_109
 +
-+    array-length v3, v1
++    array-length v4, v2
 +
-+    if-lez v3, :cond_e3
++    if-lez v4, :cond_109
 +
-+    const/16 v3, 0x80
++    const/16 v4, 0x80
 +
-+    invoke-static {v3, v1}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++    invoke-static {v4, v2}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
 +
-+    move-result-object v1
++    move-result-object v2
 +
-+    invoke-static {v13, v1}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++    const/16 v4, 0x30
 +
-+    move-result-object v1
++    invoke-static {v4, v2}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
 +
-+    sget-object v3, Lio/mesalabs/unica/X509CertBuilder;->OID_AKI:[B
++    move-result-object v2
 +
-+    invoke-static {v14, v1}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++    sget-object v12, Lio/mesalabs/unica/X509CertBuilder;->OID_AKI:[B
 +
-+    move-result-object v1
++    invoke-static {v15, v2}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
 +
-+    filled-new-array {v3, v1}, [[B
++    move-result-object v2
 +
-+    move-result-object v1
++    filled-new-array {v12, v2}, [[B
 +
-+    invoke-static {v1}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
++    move-result-object v2
 +
-+    move-result-object v1
++    invoke-static {v2}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
 +
-+    invoke-static {v1}, Lio/mesalabs/unica/PifAttestation;->join(Ljava/util/Collection;)[B
++    move-result-object v2
 +
-+    move-result-object v1
++    invoke-static {v2}, Lio/mesalabs/unica/PifAttestation;->join(Ljava/util/Collection;)[B
 +
-+    invoke-static {v13, v1}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++    move-result-object v2
 +
-+    move-result-object v1
++    invoke-static {v4, v2}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
 +
-+    invoke-interface {v0, v1}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++    move-result-object v2
 +
-+    :cond_e3
++    invoke-interface {v0, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    goto :goto_10b
++
++    :cond_109
++    const/16 v4, 0x30
++
++    :goto_10b
 +    invoke-static {v0}, Lio/mesalabs/unica/PifAttestation;->join(Ljava/util/Collection;)[B
 +
 +    move-result-object v0
 +
-+    invoke-static {v13, v0}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++    invoke-static {v4, v0}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
 +
 +    move-result-object v0
 +
-+    invoke-static {v15, v0}, Lio/mesalabs/unica/PifAttestation;->context(I[B)[B
++    invoke-static {v13, v0}, Lio/mesalabs/unica/PifAttestation;->context(I[B)[B
 +
-+    move-result-object v11
++    move-result-object v12
 +
-+    filled-new-array/range {v4 .. v11}, [[B
++    filled-new-array/range {v5 .. v12}, [[B
 +
 +    move-result-object v0
 +
@@ -14096,21 +15053,19 @@ index 00000000..11111111
 +
 +    move-result-object v0
 +
-+    invoke-static {v13, v0}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++    invoke-static {v4, v0}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
 +
 +    move-result-object v0
 +
-+    invoke-static {v2}, Ljava/security/Signature;->getInstance(Ljava/lang/String;)Ljava/security/Signature;
++    invoke-static {v3}, Ljava/security/Signature;->getInstance(Ljava/lang/String;)Ljava/security/Signature;
 +
-+    move-result-object v1
++    move-result-object v2
 +
-+    move-object/from16 v2, p6
++    invoke-virtual {v2, v1}, Ljava/security/Signature;->initSign(Ljava/security/PrivateKey;)V
 +
-+    invoke-virtual {v1, v2}, Ljava/security/Signature;->initSign(Ljava/security/PrivateKey;)V
++    invoke-virtual {v2, v0}, Ljava/security/Signature;->update([B)V
 +
-+    invoke-virtual {v1, v0}, Ljava/security/Signature;->update([B)V
-+
-+    invoke-virtual {v1}, Ljava/security/Signature;->sign()[B
++    invoke-virtual {v2}, Ljava/security/Signature;->sign()[B
 +
 +    move-result-object v1
 +
@@ -14132,11 +15087,11 @@ index 00000000..11111111
 +
 +    move-result-object v1
 +
-+    invoke-static {v15, v1}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++    invoke-static {v13, v1}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
 +
 +    move-result-object v1
 +
-+    filled-new-array {v0, v6, v1}, [[B
++    filled-new-array {v0, v7, v1}, [[B
 +
 +    move-result-object v0
 +
@@ -14148,7 +15103,9 @@ index 00000000..11111111
 +
 +    move-result-object v0
 +
-+    invoke-static {v13, v0}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
++    const/16 v12, 0x30
++
++    invoke-static {v12, v0}, Lio/mesalabs/unica/PifAttestation;->der(I[B)[B
 +
 +    move-result-object v0
 +
@@ -14178,7 +15135,7 @@ index 00000000..11111111
 +
 +    nop
 +
-+    :array_150
++    :array_178
 +    .array-data 1
 +        0x1t
 +        0x1t
@@ -14189,11 +15146,35 @@ index 00000000..11111111
 +.method public static decodePemOrBase64(Ljava/lang/String;)[B
 +    .locals 2
 +
++    const-string v0, "BEGIN EC PARAMETERS"
++
++    invoke-virtual {p0, v0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
++
++    move-result v0
++
++    const-string v1, ""
++
++    if-eqz v0, :cond_15
++
++    sget-object v0, Lio/mesalabs/unica/X509CertBuilder;->EC_PARAMS_PEM:Ljava/util/regex/Pattern;
++
++    invoke-virtual {v0, p0}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object p0
++
++    invoke-virtual {p0, v1}, Ljava/util/regex/Matcher;->replaceAll(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p0
++
++    goto :goto_16
++
++    :cond_15
++    nop
++
++    :goto_16
 +    nop
 +
 +    const-string v0, "-----BEGIN [^-]+-----"
-+
-+    const-string v1, ""
 +
 +    invoke-virtual {p0, v0, v1}, Ljava/lang/String;->replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 +

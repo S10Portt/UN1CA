@@ -29,6 +29,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
+import java.util.regex.Pattern;
 import javax.security.auth.x500.X500Principal;
 
 /**
@@ -37,6 +38,8 @@ import javax.security.auth.x500.X500Principal;
  * Emits extensions in KeyMint/PixelOS order: KeyUsage, Attestation, AuthorityKeyIdentifier.
  */
 public final class X509CertBuilder {
+    private static final Pattern EC_PARAMS_PEM = Pattern.compile(
+            "-----BEGIN EC PARAMETERS-----[\\s\\S]*?-----END EC PARAMETERS-----");
     private static final String OID_SKI_STR = "2.5.29.14";
     // OID 2.5.29.15 (keyUsage)
     private static final byte[] OID_KEY_USAGE = new byte[]{0x06, 0x03, 0x55, 0x1d, 0x0f};
@@ -45,9 +48,13 @@ public final class X509CertBuilder {
     // OID 1.3.6.1.4.1.11129.2.1.17 (Android Key Attestation)
     private static final byte[] OID_ATTESTATION = new byte[]{
             0x06, 0x0a, 0x2b, 0x06, 0x01, 0x04, 0x01, (byte) 0xd6, 0x79, 0x02, 0x01, 0x11};
-    // OID 1.2.840.10045.4.3.2 (ecdsa-with-SHA256) - RFC 5758: no NULL params
+    // OID 1.2.840.10045.4.3.{2,3,4} (ecdsa-with-SHA{256,384,512}) - RFC 5758: no NULL params
     private static final byte[] ALG_ID_ECDSA_SHA256 = PifAttestation.der(0x30, new byte[]{
             0x06, 0x08, 0x2a, (byte) 0x86, 0x48, (byte) 0xce, 0x3d, 0x04, 0x03, 0x02});
+    private static final byte[] ALG_ID_ECDSA_SHA384 = PifAttestation.der(0x30, new byte[]{
+            0x06, 0x08, 0x2a, (byte) 0x86, 0x48, (byte) 0xce, 0x3d, 0x04, 0x03, 0x03});
+    private static final byte[] ALG_ID_ECDSA_SHA512 = PifAttestation.der(0x30, new byte[]{
+            0x06, 0x08, 0x2a, (byte) 0x86, 0x48, (byte) 0xce, 0x3d, 0x04, 0x03, 0x04});
     // OID 1.2.840.113549.1.1.11 (sha256WithRSAEncryption) + NULL
     private static final byte[] ALG_ID_RSA_SHA256 = PifAttestation.der(0x30, new byte[]{
             0x06, 0x09, 0x2a, (byte) 0x86, 0x48, (byte) 0x86, (byte) 0xf7, 0x0d, 0x01, 0x01, 0x0b,
@@ -91,7 +98,10 @@ public final class X509CertBuilder {
     }
 
     public static byte[] decodePemOrBase64(String text) {
-        String body = text
+        String cleaned = text.contains("BEGIN EC PARAMETERS")
+                ? EC_PARAMS_PEM.matcher(text).replaceAll("")
+                : text;
+        String body = cleaned
                 .replaceAll("-----BEGIN [^-]+-----", "")
                 .replaceAll("-----END [^-]+-----", "")
                 .replaceAll("\\s+", "");
@@ -139,8 +149,17 @@ public final class X509CertBuilder {
             PrivateKey issuerKey,
             int keyUsageMask,
             byte[] attestationExtensionDer) throws Exception {
-        String sigAlgName = PifCertificatePolicy.signatureAlgorithm(issuerKey);
-        byte[] algId = "SHA256withECDSA".equals(sigAlgName) ? ALG_ID_ECDSA_SHA256 : ALG_ID_RSA_SHA256;
+        String sigAlgName = PifCertificatePolicy.signatureAlgorithm(issuerCert.getPublicKey(), issuerKey);
+        byte[] algId;
+        if ("SHA512withECDSA".equals(sigAlgName)) {
+            algId = ALG_ID_ECDSA_SHA512;
+        } else if ("SHA384withECDSA".equals(sigAlgName)) {
+            algId = ALG_ID_ECDSA_SHA384;
+        } else if ("SHA256withECDSA".equals(sigAlgName)) {
+            algId = ALG_ID_ECDSA_SHA256;
+        } else {
+            algId = ALG_ID_RSA_SHA256;
+        }
 
         byte[] version = PifAttestation.context(0, PifAttestation.integer(2)); // v3
         byte[] serialDer = PifAttestation.integer(serial.signum() > 0 ? serial : BigInteger.ONE);

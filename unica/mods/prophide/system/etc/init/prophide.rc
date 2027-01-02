@@ -12,7 +12,7 @@ service pif_prop_sync /system/bin/pif_prop_sync
     oneshot
 
 # One-time boot migration from the old preview default profile to the
-# recommended Pixel 6a profile. Setting the props triggers pif_prop_sync.
+# recommended Pixel 8 (shiba) profile. Setting the props triggers pif_prop_sync.
 service pif_profile_migrate /system/bin/pif_prop_sync --migrate
     user root
     group root

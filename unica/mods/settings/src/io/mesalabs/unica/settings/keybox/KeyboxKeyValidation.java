@@ -55,7 +55,10 @@ final class KeyboxKeyValidation {
                 byte[] scalar = seq.read(4);
                 ECPublicKey ec = (ECPublicKey) publicKey;
                 BigInteger value = new BigInteger(1, scalar);
-                if (scalar.length != (ec.getParams().getOrder().bitLength() + 7) / 8
+                int width = (ec.getParams().getOrder().bitLength() + 7) / 8;
+                if (scalar.length == 0
+                        || scalar.length > width + 1
+                        || (scalar.length == width + 1 && scalar[0] != 0)
                         || value.signum() == 0
                         || value.compareTo(ec.getParams().getOrder()) >= 0) {
                     throw new GeneralSecurityException();
@@ -86,7 +89,15 @@ final class KeyboxKeyValidation {
 
         byte[] challenge = new byte[32];
         new SecureRandom().nextBytes(challenge);
-        Signature signer = Signature.getInstance("RSA".equals(name) ? "SHA256withRSA" : "SHA256withECDSA");
+        String sigAlg = "SHA256withRSA";
+        if (!"RSA".equals(name)) {
+            int bits = publicKey instanceof ECPublicKey
+                    ? ((ECPublicKey) publicKey).getParams().getCurve().getField().getFieldSize()
+                    : 256;
+            sigAlg = bits > 384 ? "SHA512withECDSA"
+                    : bits > 256 ? "SHA384withECDSA" : "SHA256withECDSA";
+        }
+        Signature signer = Signature.getInstance(sigAlg);
         signer.initSign(key);
         signer.update(challenge);
         byte[] proof = signer.sign();

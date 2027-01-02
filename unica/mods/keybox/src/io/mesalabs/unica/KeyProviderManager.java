@@ -10,12 +10,15 @@ import android.provider.Settings;
 import android.util.Log;
 import android.util.Xml;
 import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Pattern;
 import org.xmlpull.v1.XmlPullParser;
 
 /**
@@ -25,6 +28,8 @@ import org.xmlpull.v1.XmlPullParser;
 public final class KeyProviderManager {
     private static final String TAG = "KeyProviderManager";
     private static final String KEYBOX_SETTING = "unica_keybox_data";
+    private static final int MAX_KEYBOX_BYTES = 128 * 1024;
+    private static final Pattern XML_COMMENT = Pattern.compile("<!--.*?-->", Pattern.DOTALL);
     private static volatile IKeyboxProvider sInstance;
     private static String sCachedRawXml;
     private static boolean sHasCached;
@@ -120,6 +125,25 @@ public final class KeyProviderManager {
             if (trimmed.startsWith("\ufeff")) trimmed = trimmed.substring(1).trim();
             String upper = trimmed.toUpperCase(Locale.ROOT);
             if (upper.contains("<!DOCTYPE") || upper.contains("<!ENTITY")) return;
+            if (!trimmed.contains("<AndroidAttestation")) {
+                try {
+                    byte[] decoded = Base64.getDecoder().decode(trimmed.replaceAll("\\s+", ""));
+                    if (decoded.length > MAX_KEYBOX_BYTES) return;
+                    String asXml = new String(decoded, StandardCharsets.UTF_8).trim();
+                    if (asXml.startsWith("\ufeff")) asXml = asXml.substring(1).trim();
+                    String decodedUpper = asXml.toUpperCase(Locale.ROOT);
+                    if (decodedUpper.contains("<!DOCTYPE") || decodedUpper.contains("<!ENTITY")) return;
+                    trimmed = asXml;
+                } catch (IllegalArgumentException ignored) {
+                    return;
+                }
+            }
+            trimmed = XML_COMMENT.matcher(trimmed).replaceAll("").trim();
+            int rootStart = trimmed.indexOf("<AndroidAttestation");
+            int rootEnd = trimmed.lastIndexOf("</AndroidAttestation>");
+            if (rootStart >= 0 && rootEnd > rootStart) {
+                trimmed = trimmed.substring(rootStart, rootEnd + "</AndroidAttestation>".length());
+            }
 
             try {
                 XmlPullParser parser = Xml.newPullParser();

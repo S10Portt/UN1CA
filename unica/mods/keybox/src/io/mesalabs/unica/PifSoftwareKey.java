@@ -114,10 +114,25 @@ public final class PifSoftwareKey {
         return size == null ? -1 : size;
     }
 
+    public static int ecCurve(Collection<?> parameters) throws ReflectiveOperationException {
+        Integer curve = (Integer) value(parameters, 0x1000000a, "getEcCurve");
+        return curve == null ? -1 : curve;
+    }
+
+    public static long rsaPublicExponent(Collection<?> parameters) throws ReflectiveOperationException {
+        Long exp = (Long) value(parameters, 0x500000c8, "getLongInteger");
+        return exp == null ? 65537L : exp;
+    }
+
     public static KeyPair generateKeyPair(int algorithm, int keySize) throws Exception {
+        return generateKeyPair(algorithm, keySize, -1);
+    }
+
+    public static KeyPair generateKeyPair(int algorithm, int keySize, int ecCurve) throws Exception {
         if (algorithm == 3) {
+            String curve = (ecCurve == 2 || keySize == 384) ? "secp384r1" : "secp256r1";
             KeyPairGenerator kpg = KeyPairGenerator.getInstance("EC");
-            kpg.initialize(new ECGenParameterSpec("secp256r1"));
+            kpg.initialize(new ECGenParameterSpec(curve));
             return kpg.generateKeyPair();
         }
         if (algorithm == 1) {
@@ -150,7 +165,7 @@ public final class PifSoftwareKey {
                 || tag == 0x900002ca // ATTESTATION_ID_IMEI
                 || tag == 0x900002cb // ATTESTATION_ID_MEID
                 || tag == 0x900002d3 // ATTESTATION_ID_SECOND_IMEI
-                || tag == 0x900002d0 // DEVICE_UNIQUE_ATTESTATION
+                || tag == 0x700002d0 // DEVICE_UNIQUE_ATTESTATION
                 || tag == 0x700003ec; // RESET_SINCE_ID_ROTATION
     }
 
@@ -165,9 +180,16 @@ public final class PifSoftwareKey {
         Object extra = parameterClass.getConstructor().newInstance();
         extra.getClass().getField("tag").setInt(extra, algorithm == 3 ? 0x1000000a : 0x500000c8);
         Class<?> union = Class.forName(KM + "KeyParameterValue");
-        extra.getClass().getField("value").set(extra, algorithm == 3
-                ? union.getMethod("ecCurve", int.class).invoke(null, 1)
-                : union.getMethod("longInteger", long.class).invoke(null, 65537L));
+        if (algorithm == 3) {
+            int curve = ecCurve(parameters);
+            if (curve < 0) curve = keySize(parameters) == 384 ? 2 : 1;
+            extra.getClass().getField("value").set(extra,
+                    union.getMethod("ecCurve", int.class).invoke(null, curve));
+        } else {
+            long exp = rsaPublicExponent(parameters);
+            extra.getClass().getField("value").set(extra,
+                    union.getMethod("longInteger", long.class).invoke(null, exp));
+        }
         args.add(extra);
         Object array = Array.newInstance(parameterClass, args.size());
         for (int i = 0; i < args.size(); i++) Array.set(array, i, args.get(i));

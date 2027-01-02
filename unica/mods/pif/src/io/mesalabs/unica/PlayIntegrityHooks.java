@@ -47,7 +47,6 @@ public final class PlayIntegrityHooks {
     private static volatile String sProcessName;
     private static volatile Map<String, String> sDroidGuardProps;
     private static volatile String sDroidGuardPatch;
-    private static volatile String sDroidGuardFirstApi;
 
     private static final Object sUnsafeLock = new Object();
     private static boolean sUnsafeLookedUp;
@@ -121,10 +120,6 @@ public final class PlayIntegrityHooks {
             String patch = sDroidGuardPatch;
             if (patch != null && (key.endsWith(".security_patch") || key.endsWith(".real_security_patch"))) {
                 return patch;
-            }
-            String firstApi = sDroidGuardFirstApi;
-            if (firstApi != null && key.endsWith("api_level")) {
-                return firstApi;
             }
         }
         return null;
@@ -331,7 +326,9 @@ public final class PlayIntegrityHooks {
             map.put("ro.vendor.radio.first_api_level", api);
         }
         if (profile.sdkInt != null) {
-            map.put("ro.build.version.sdk", Integer.toString(profile.sdkInt));
+            String sdk = Integer.toString(profile.sdkInt);
+            map.put("ro.build.version.sdk", sdk);
+            map.put("ro.build.version.sdk_full", sdk + ".0");
         }
         if (profile.hardware != null) {
             map.put("ro.hardware", profile.hardware);
@@ -345,11 +342,9 @@ public final class PlayIntegrityHooks {
         if (profile == null || profile.isEmpty()) {
             sDroidGuardProps = null;
             sDroidGuardPatch = null;
-            sDroidGuardFirstApi = null;
             return;
         }
         sDroidGuardPatch = profile.securityPatch;
-        sDroidGuardFirstApi = profile.firstApiLevel == null ? null : Integer.toString(profile.firstApiLevel);
         sDroidGuardProps = buildPropertyOverrides(profile);
     }
 
@@ -388,11 +383,19 @@ public final class PlayIntegrityHooks {
         if (profile.fingerprint != null) setPropValue("FINGERPRINT", profile.fingerprint);
         if (profile.hardware != null) setPropValue("HARDWARE", profile.hardware);
 
-        if (profile.release != null) setVersionFieldString("RELEASE", profile.release);
+        if (profile.release != null) {
+            setVersionFieldString("RELEASE", profile.release);
+            setOptionalVersionFieldString("RELEASE_OR_CODENAME", profile.release);
+            setOptionalVersionFieldString("RELEASE_OR_PREVIEW_DISPLAY", profile.release);
+        }
         if (profile.incremental != null) setVersionFieldString("INCREMENTAL", profile.incremental);
         if (profile.securityPatch != null) setVersionFieldString("SECURITY_PATCH", profile.securityPatch);
         if (profile.firstApiLevel != null) setVersionFieldInt("DEVICE_INITIAL_SDK_INT", profile.firstApiLevel);
-        if (profile.sdkInt != null) setVersionFieldInt("SDK_INT", profile.sdkInt);
+        if (profile.sdkInt != null) {
+            setVersionFieldInt("SDK_INT", profile.sdkInt);
+            setOptionalVersionFieldString("SDK", Integer.toString(profile.sdkInt));
+            setOptionalVersionFieldInt("SDK_INT_FULL", profile.sdkInt * 100000);
+        }
     }
 
     private static void setPropValue(String key, Object value) {
@@ -421,11 +424,29 @@ public final class PlayIntegrityHooks {
         }
     }
 
+    private static void setOptionalVersionFieldString(String key, String value) {
+        try {
+            setStaticField(Build.VERSION.class.getDeclaredField(key), value);
+        } catch (NoSuchFieldException ignored) {
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to spoof optional Build.VERSION." + key, e);
+        }
+    }
+
     private static void setVersionFieldInt(String key, int value) {
         try {
             setStaticField(Build.VERSION.class.getDeclaredField(key), Integer.valueOf(value));
         } catch (Exception e) {
             Log.e(TAG, "Failed to spoof Build." + key, e);
+        }
+    }
+
+    private static void setOptionalVersionFieldInt(String key, int value) {
+        try {
+            setStaticField(Build.VERSION.class.getDeclaredField(key), Integer.valueOf(value));
+        } catch (NoSuchFieldException ignored) {
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to spoof optional Build.VERSION." + key, e);
         }
     }
 

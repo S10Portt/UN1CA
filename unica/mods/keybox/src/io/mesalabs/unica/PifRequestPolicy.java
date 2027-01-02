@@ -69,6 +69,7 @@ public final class PifRequestPolicy {
         boolean userAuth = false;
         int algorithm = -1;
         int keySize = -1;
+        int ecCurve = -1;
         try {
             for (Object parameter : arguments) {
                 Class<?> type = parameter.getClass();
@@ -94,8 +95,11 @@ public final class PifRequestPolicy {
                     case 0x900002cc:
                     case 0x900002cd:
                     case 0x700003ec: // RESET_SINCE_ID_ROTATION is generation-only
-                        // Public device properties and preserved certificate tags are allowed.
-                        // Serial/IMEI/MEID/second IMEI stay rejected intentionally.
+                    case 0x60000190: // ACTIVE_DATETIME
+                    case 0x60000191: // ORIGINATION_EXPIRE_DATETIME
+                    case 0x60000192: // USAGE_EXPIRE_DATETIME
+                        // Public device properties, key validity window and preserved
+                        // certificate tags are allowed. Serial/IMEI/MEID/second IMEI stay rejected.
                         break;
                     case 0x30000195: // USAGE_COUNT_LIMIT
                         if ((Integer) value.getClass().getMethod("getInteger").invoke(value) <= 0) {
@@ -124,11 +128,12 @@ public final class PifRequestPolicy {
                         int digest = (Integer) value.getClass().getMethod("getDigest").invoke(value);
                         if (digest < 0 || digest > 6) return false;
                         break;
-                    case 0x1000000a:
-                        if (((Integer) value.getClass().getMethod("getEcCurve").invoke(value)) != 1) {
-                            return false;
-                        }
+                    case 0x1000000a: {
+                        int curve = (Integer) value.getClass().getMethod("getEcCurve").invoke(value);
+                        if (curve != 1 && curve != 2) return false;
+                        ecCurve = curve;
                         break;
+                    }
                     case 0x500000c8:
                         if (((Long) value.getClass().getMethod("getLongInteger").invoke(value)) != 65537L) {
                             return false;
@@ -147,8 +152,13 @@ public final class PifRequestPolicy {
                         return false;
                 }
             }
-            return !userAuth && ((algorithm == 3 && keySize == 256 && !hasPadding)
-                    || (algorithm == 1 && (keySize == 2048 || keySize == 3072 || keySize == 4096)));
+            boolean validEc = algorithm == 3 && !hasPadding
+                    && ((keySize == 256 && (ecCurve == -1 || ecCurve == 1))
+                        || (keySize == 384 && (ecCurve == -1 || ecCurve == 2))
+                        || (keySize == -1 && (ecCurve == 1 || ecCurve == 2)));
+            boolean validRsa = algorithm == 1
+                    && (keySize == 2048 || keySize == 3072 || keySize == 4096);
+            return !userAuth && (validEc || validRsa);
         } catch (ReflectiveOperationException | RuntimeException e) {
             return false;
         }
@@ -187,8 +197,9 @@ public final class PifRequestPolicy {
                 } else if (tag == 0x10000130) {
                     strongBox |= ((Integer) value.getClass().getMethod("getSecurityLevel").invoke(value)) == 2;
                 } else if (tag == 0x1000000a) {
-                    // Software fallback supports P-256 only; Curve25519 stays native.
-                    supportedCurve &= ((Integer) value.getClass().getMethod("getEcCurve").invoke(value)) == 1;
+                    // Software fallback supports NIST P-256 and P-384 only; Curve25519 stays native.
+                    int curve = (Integer) value.getClass().getMethod("getEcCurve").invoke(value);
+                    supportedCurve &= (curve == 1 || curve == 2);
                 } else if (tag == 0x20000001) {
                     signing |= ((Integer) value.getClass().getMethod("getKeyPurpose").invoke(value)) == 2;
                 }

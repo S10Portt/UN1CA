@@ -12,10 +12,38 @@
 
 
 # static fields
+.field private static final EC_PARAMS_PEM:Ljava/util/regex/Pattern;
+
 .field public static final LIMIT:I = 0x20000
+
+.field private static final XML_COMMENT:Ljava/util/regex/Pattern;
 
 
 # direct methods
+.method static constructor <clinit>()V
+    .locals 2
+
+    const-string v0, "<!--.*?-->"
+
+    const/16 v1, 0x20
+
+    invoke-static {v0, v1}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;I)Ljava/util/regex/Pattern;
+
+    move-result-object v0
+
+    sput-object v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->XML_COMMENT:Ljava/util/regex/Pattern;
+
+    const-string v0, "-----BEGIN EC PARAMETERS-----[\\s\\S]*?-----END EC PARAMETERS-----"
+
+    invoke-static {v0}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
+
+    move-result-object v0
+
+    sput-object v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->EC_PARAMS_PEM:Ljava/util/regex/Pattern;
+
+    return-void
+.end method
+
 .method private constructor <init>()V
     .locals 0
 
@@ -25,92 +53,197 @@
 .end method
 
 .method public static decode([B)Ljava/lang/String;
-    .locals 6
+    .locals 7
 
     array-length v0, p0
 
     const/4 v1, -0x2
 
-    const/4 v2, -0x1
+    const-string v2, "\ufeff"
 
-    const/4 v3, 0x0
+    const/4 v3, -0x1
 
-    const/4 v4, 0x1
+    const/4 v4, 0x0
 
-    const/4 v5, 0x2
+    const/4 v5, 0x1
 
-    if-lt v0, v5, :cond_1a
+    const/4 v6, 0x2
 
-    aget-byte v0, p0, v3
-
-    if-ne v0, v2, :cond_1a
+    if-lt v0, v6, :cond_1c
 
     aget-byte v0, p0, v4
 
-    if-ne v0, v1, :cond_1a
+    if-ne v0, v3, :cond_1c
+
+    aget-byte v0, p0, v5
+
+    if-ne v0, v1, :cond_1c
 
     new-instance v0, Ljava/lang/String;
 
     array-length v1, p0
 
-    sub-int/2addr v1, v5
+    sub-int/2addr v1, v6
 
-    sget-object v2, Ljava/nio/charset/StandardCharsets;->UTF_16LE:Ljava/nio/charset/Charset;
+    sget-object v3, Ljava/nio/charset/StandardCharsets;->UTF_16LE:Ljava/nio/charset/Charset;
 
-    invoke-direct {v0, p0, v5, v1, v2}, Ljava/lang/String;-><init>([BIILjava/nio/charset/Charset;)V
+    invoke-direct {v0, p0, v6, v1, v3}, Ljava/lang/String;-><init>([BIILjava/nio/charset/Charset;)V
 
-    return-object v0
+    goto :goto_42
 
-    :cond_1a
+    :cond_1c
     array-length v0, p0
 
-    if-lt v0, v5, :cond_2f
-
-    aget-byte v0, p0, v3
-
-    if-ne v0, v1, :cond_2f
+    if-lt v0, v6, :cond_31
 
     aget-byte v0, p0, v4
 
-    if-ne v0, v2, :cond_2f
+    if-ne v0, v1, :cond_31
+
+    aget-byte v0, p0, v5
+
+    if-ne v0, v3, :cond_31
 
     new-instance v0, Ljava/lang/String;
 
     array-length v1, p0
 
-    sub-int/2addr v1, v5
+    sub-int/2addr v1, v6
 
-    sget-object v2, Ljava/nio/charset/StandardCharsets;->UTF_16BE:Ljava/nio/charset/Charset;
+    sget-object v3, Ljava/nio/charset/StandardCharsets;->UTF_16BE:Ljava/nio/charset/Charset;
 
-    invoke-direct {v0, p0, v5, v1, v2}, Ljava/lang/String;-><init>([BIILjava/nio/charset/Charset;)V
+    invoke-direct {v0, p0, v6, v1, v3}, Ljava/lang/String;-><init>([BIILjava/nio/charset/Charset;)V
 
-    return-object v0
+    goto :goto_42
 
-    :cond_2f
+    :cond_31
     new-instance v0, Ljava/lang/String;
 
     sget-object v1, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
 
     invoke-direct {v0, p0, v1}, Ljava/lang/String;-><init>([BLjava/nio/charset/Charset;)V
 
-    const-string p0, "\ufeff"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+    invoke-virtual {v0, v2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
     move-result p0
 
     if-eqz p0, :cond_42
 
-    invoke-virtual {v0, v4}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+    invoke-virtual {v0, v5}, Ljava/lang/String;->substring(I)Ljava/lang/String;
 
     move-result-object v0
 
     :cond_42
+    :goto_42
+    invoke-virtual {v0}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v1
+
+    if-nez v1, :cond_9f
+
+    const-string v1, "<AndroidAttestation"
+
+    invoke-virtual {p0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v3
+
+    if-nez v3, :cond_9f
+
+    sget-object v3, Ljava/util/Locale;->ROOT:Ljava/util/Locale;
+
+    invoke-virtual {p0, v3}, Ljava/lang/String;->toUpperCase(Ljava/util/Locale;)Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v4, "<!DOCTYPE"
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v3
+
+    if-nez v3, :cond_9f
+
+    sget-object v3, Ljava/util/Locale;->ROOT:Ljava/util/Locale;
+
+    invoke-virtual {p0, v3}, Ljava/lang/String;->toUpperCase(Ljava/util/Locale;)Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v4, "<!ENTITY"
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v3
+
+    if-nez v3, :cond_9f
+
+    :try_start_70
+    invoke-static {}, Ljava/util/Base64;->getDecoder()Ljava/util/Base64$Decoder;
+
+    move-result-object v3
+
+    const-string v4, "\\s"
+
+    const-string v6, ""
+
+    invoke-virtual {p0, v4, v6}, Ljava/lang/String;->replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-virtual {v3, p0}, Ljava/util/Base64$Decoder;->decode(Ljava/lang/String;)[B
+
+    move-result-object p0
+
+    array-length v3, p0
+
+    const/high16 v4, 0x20000
+
+    if-gt v3, v4, :cond_9d
+
+    new-instance v3, Ljava/lang/String;
+
+    sget-object v4, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
+
+    invoke-direct {v3, p0, v4}, Ljava/lang/String;-><init>([BLjava/nio/charset/Charset;)V
+
+    invoke-virtual {v3, v2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result p0
+
+    if-eqz p0, :cond_96
+
+    invoke-virtual {v3, v5}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v3
+
+    :cond_96
+    invoke-virtual {v3, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result p0
+    :try_end_9a
+    .catch Ljava/lang/IllegalArgumentException; {:try_start_70 .. :try_end_9a} :catch_9e
+
+    if-eqz p0, :cond_9d
+
+    return-object v3
+
+    :cond_9d
+    goto :goto_9f
+
+    :catch_9e
+    move-exception p0
+
+    :cond_9f
+    :goto_9f
     return-object v0
 .end method
 
 .method private static der(Ljava/lang/String;Ljava/lang/String;)[B
-    .locals 5
+    .locals 6
     .annotation system Ldalvik/annotation/Throws;
         value = {
             Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
@@ -121,49 +254,82 @@
 
     move-result-object p0
 
+    const-string v0, "EC PRIVATE KEY"
+
+    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    const-string v1, ""
+
+    if-eqz v0, :cond_24
+
+    const-string v0, "BEGIN EC PARAMETERS"
+
+    invoke-virtual {p0, v0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_24
+
+    sget-object v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->EC_PARAMS_PEM:Ljava/util/regex/Pattern;
+
+    invoke-virtual {v0, p0}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
+
+    move-result-object p0
+
+    invoke-virtual {p0, v1}, Ljava/util/regex/Matcher;->replaceAll(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object p0
+
+    :cond_24
     const-string v0, "-----"
 
     invoke-virtual {p0, v0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
-    move-result v1
+    move-result v2
 
-    const-string v2, "K15"
+    const-string v3, "K15"
 
-    if-eqz v1, :cond_62
+    if-eqz v2, :cond_8c
 
-    new-instance v1, Ljava/lang/StringBuilder;
+    new-instance v2, Ljava/lang/StringBuilder;
 
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v3, "-----BEGIN "
+    const-string v4, "-----BEGIN "
 
-    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v1
+    move-result-object v2
 
-    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v1
+    move-result-object v2
 
-    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v1
+    move-result-object v2
 
-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    move-result-object v1
+    move-result-object v2
 
-    new-instance v3, Ljava/lang/StringBuilder;
+    new-instance v4, Ljava/lang/StringBuilder;
 
-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v4, "-----END "
+    const-string v5, "-----END "
 
-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v3
+    move-result-object v4
 
-    invoke-virtual {v3, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object p1
 
@@ -175,58 +341,66 @@
 
     move-result-object p1
 
-    invoke-virtual {p0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+    invoke-virtual {p0, v2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
     move-result v0
 
-    if-eqz v0, :cond_5a
+    if-eqz v0, :cond_84
 
     invoke-virtual {p0, p1}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
 
     move-result v0
 
-    if-eqz v0, :cond_5a
+    if-eqz v0, :cond_84
 
-    invoke-virtual {v1}, Ljava/lang/String;->length()I
+    invoke-virtual {v2}, Ljava/lang/String;->length()I
+
+    move-result v0
+
+    invoke-virtual {p0, v2, v0}, Ljava/lang/String;->indexOf(Ljava/lang/String;I)I
+
+    move-result v0
+
+    if-gez v0, :cond_84
+
+    invoke-virtual {v2}, Ljava/lang/String;->length()I
 
     move-result v0
 
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
-    move-result v1
+    move-result v2
 
     invoke-virtual {p1}, Ljava/lang/String;->length()I
 
     move-result p1
 
-    sub-int/2addr v1, p1
+    sub-int/2addr v2, p1
 
-    invoke-virtual {p0, v0, v1}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+    invoke-virtual {p0, v0, v2}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
     move-result-object p0
 
-    goto :goto_62
+    goto :goto_8c
 
-    :cond_5a
+    :cond_84
     new-instance p0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string p1, "Mismatched PEM headers"
 
-    invoke-direct {p0, v2, p1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {p0, v3, p1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
     throw p0
 
-    :cond_62
-    :goto_62
+    :cond_8c
+    :goto_8c
     const-string p1, "\\s"
 
-    const-string v0, ""
-
-    invoke-virtual {p0, p1, v0}, Ljava/lang/String;->replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-virtual {p0, p1, v1}, Ljava/lang/String;->replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0
 
-    :try_start_6a
+    :try_start_92
     invoke-static {}, Ljava/util/Base64;->getDecoder()Ljava/util/Base64$Decoder;
 
     move-result-object p1
@@ -239,7 +413,7 @@
 
     const/16 v0, 0x10
 
-    if-lt p1, v0, :cond_7f
+    if-lt p1, v0, :cond_a7
 
     const/4 p1, 0x0
 
@@ -247,33 +421,91 @@
 
     const/16 v0, 0x30
 
-    if-ne p1, v0, :cond_7f
+    if-ne p1, v0, :cond_a7
 
     return-object p0
 
-    :cond_7f
+    :cond_a7
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
     invoke-direct {p0}, Ljava/lang/IllegalArgumentException;-><init>()V
 
     throw p0
-    :try_end_85
-    .catch Ljava/lang/Exception; {:try_start_6a .. :try_end_85} :catch_85
+    :try_end_ad
+    .catch Ljava/lang/Exception; {:try_start_92 .. :try_end_ad} :catch_ad
 
-    :catch_85
+    :catch_ad
     move-exception p0
 
     new-instance p0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string p1, "Invalid PEM or Base64 DER encoding"
 
-    invoke-direct {p0, v2, p1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {p0, v3, p1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
     throw p0
 .end method
 
+.method private static findRootStart(Ljava/lang/String;I)I
+    .locals 3
+
+    nop
+
+    const-string v0, "<AndroidAttestation"
+
+    :goto_3
+    invoke-virtual {p0, v0, p1}, Ljava/lang/String;->indexOf(Ljava/lang/String;I)I
+
+    move-result p1
+
+    if-ltz p1, :cond_2a
+
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    add-int/2addr v1, p1
+
+    invoke-virtual {p0}, Ljava/lang/String;->length()I
+
+    move-result v2
+
+    if-ge v1, v2, :cond_27
+
+    invoke-virtual {p0, v1}, Ljava/lang/String;->charAt(I)C
+
+    move-result v1
+
+    const/16 v2, 0x3e
+
+    if-eq v1, v2, :cond_26
+
+    const/16 v2, 0x2f
+
+    if-eq v1, v2, :cond_26
+
+    invoke-static {v1}, Ljava/lang/Character;->isWhitespace(C)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_27
+
+    :cond_26
+    return p1
+
+    :cond_27
+    add-int/lit8 p1, p1, 0x1
+
+    goto :goto_3
+
+    :cond_2a
+    const/4 p0, -0x1
+
+    return p0
+.end method
+
 .method public static normalize(Ljava/lang/String;Z)Ljava/lang/String;
-    .locals 31
+    .locals 30
     .annotation system Ldalvik/annotation/Throws;
         value = {
             Ljava/lang/Exception;
@@ -284,7 +516,7 @@
 
     const-string v1, "K01"
 
-    if-eqz v0, :cond_443
+    if-eqz v0, :cond_482
 
     sget-object v2, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
 
@@ -296,7 +528,7 @@
 
     const/high16 v3, 0x20000
 
-    if-gt v2, v3, :cond_443
+    if-gt v2, v3, :cond_482
 
     sget-object v2, Ljava/util/Locale;->ROOT:Ljava/util/Locale;
 
@@ -310,7 +542,7 @@
 
     move-result v4
 
-    if-nez v4, :cond_439
+    if-nez v4, :cond_478
 
     const-string v4, "<!ENTITY"
 
@@ -318,26 +550,78 @@
 
     move-result v2
 
-    if-nez v2, :cond_439
+    if-nez v2, :cond_478
 
-    :try_start_27
+    sget-object v2, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->XML_COMMENT:Ljava/util/regex/Pattern;
+
+    invoke-virtual {v2, v0}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
+
+    move-result-object v0
+
+    const-string v2, ""
+
+    invoke-virtual {v0, v2}, Ljava/util/regex/Matcher;->replaceAll(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    const/4 v4, 0x0
+
+    invoke-static {v0, v4}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->findRootStart(Ljava/lang/String;I)I
+
+    move-result v5
+
+    const-string v6, "</AndroidAttestation>"
+
+    invoke-virtual {v0, v6}, Ljava/lang/String;->lastIndexOf(Ljava/lang/String;)I
+
+    move-result v7
+
+    const-string v8, "Not an AndroidAttestation XML"
+
+    const-string v9, "K04"
+
+    if-ltz v5, :cond_472
+
+    if-lt v7, v5, :cond_472
+
+    add-int/lit8 v10, v5, 0x1
+
+    invoke-static {v0, v10}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->findRootStart(Ljava/lang/String;I)I
+
+    move-result v10
+
+    if-gez v10, :cond_46a
+
+    invoke-virtual {v6}, Ljava/lang/String;->length()I
+
+    move-result v6
+
+    add-int/2addr v7, v6
+
+    invoke-virtual {v0, v5, v7}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+
+    move-result-object v0
+
+    :try_start_57
     invoke-static {}, Lorg/xmlpull/v1/XmlPullParserFactory;->newInstance()Lorg/xmlpull/v1/XmlPullParserFactory;
 
-    move-result-object v2
+    move-result-object v5
 
-    const/4 v4, 0x1
+    const/4 v6, 0x1
 
-    invoke-virtual {v2, v4}, Lorg/xmlpull/v1/XmlPullParserFactory;->setNamespaceAware(Z)V
+    invoke-virtual {v5, v6}, Lorg/xmlpull/v1/XmlPullParserFactory;->setNamespaceAware(Z)V
 
-    invoke-virtual {v2}, Lorg/xmlpull/v1/XmlPullParserFactory;->newPullParser()Lorg/xmlpull/v1/XmlPullParser;
+    invoke-virtual {v5}, Lorg/xmlpull/v1/XmlPullParserFactory;->newPullParser()Lorg/xmlpull/v1/XmlPullParser;
 
-    move-result-object v2
+    move-result-object v5
 
-    new-instance v5, Ljava/io/StringReader;
+    new-instance v7, Ljava/io/StringReader;
 
-    invoke-direct {v5, v0}, Ljava/io/StringReader;-><init>(Ljava/lang/String;)V
+    invoke-direct {v7, v0}, Ljava/io/StringReader;-><init>(Ljava/lang/String;)V
 
-    invoke-interface {v2, v5}, Lorg/xmlpull/v1/XmlPullParser;->setInput(Ljava/io/Reader;)V
+    invoke-interface {v5, v7}, Lorg/xmlpull/v1/XmlPullParser;->setInput(Ljava/io/Reader;)V
+
+    nop
 
     nop
 
@@ -351,271 +635,296 @@
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
-    new-instance v5, Ljava/util/HashSet;
+    new-instance v7, Ljava/util/HashSet;
 
-    invoke-direct {v5}, Ljava/util/HashSet;-><init>()V
+    invoke-direct {v7}, Ljava/util/HashSet;-><init>()V
 
-    new-instance v6, Ljava/util/ArrayDeque;
+    new-instance v10, Ljava/util/ArrayDeque;
 
-    invoke-direct {v6}, Ljava/util/ArrayDeque;-><init>()V
-
-    nop
+    invoke-direct {v10}, Ljava/util/ArrayDeque;-><init>()V
 
     nop
 
     nop
 
-    new-instance v7, Ljava/lang/StringBuilder;
+    nop
 
-    const-string v8, "<AndroidAttestation><NumberOfKeyboxes>1</NumberOfKeyboxes><Keybox DeviceID=\"local\">"
+    new-instance v11, Ljava/lang/StringBuilder;
 
-    invoke-direct {v7, v8}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    const-string v12, "<AndroidAttestation><NumberOfKeyboxes>1</NumberOfKeyboxes><Keybox DeviceID=\"local\">"
 
-    invoke-interface {v2}, Lorg/xmlpull/v1/XmlPullParser;->getEventType()I
+    invoke-direct {v11, v12}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    move-result v8
-    :try_end_5c
-    .catch Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid; {:try_start_27 .. :try_end_5c} :catch_437
-    .catch Ljava/lang/Exception; {:try_start_27 .. :try_end_5c} :catch_42c
+    invoke-interface {v5}, Lorg/xmlpull/v1/XmlPullParser;->getEventType()I
 
-    const/4 v12, 0x0
+    move-result v12
+    :try_end_8d
+    .catch Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid; {:try_start_57 .. :try_end_8d} :catch_468
+    .catch Ljava/lang/Exception; {:try_start_57 .. :try_end_8d} :catch_45d
 
-    const/4 v13, -0x1
+    move v15, v4
 
-    const/4 v14, 0x0
+    move/from16 v17, v15
 
-    const/4 v15, 0x0
+    move/from16 v18, v17
+
+    move/from16 v19, v18
+
+    const/4 v4, -0x1
 
     const/16 v16, 0x0
 
-    const/16 v17, 0x0
+    const/16 v20, -0x1
 
-    const/16 v18, -0x1
+    const/16 v21, 0x0
 
-    :goto_66
-    const-string v3, "K13"
+    :goto_9b
+    const-string v13, "K13"
 
-    if-eq v8, v4, :cond_3e0
+    if-eq v12, v6, :cond_41c
 
-    :try_start_6a
-    invoke-interface {v2}, Lorg/xmlpull/v1/XmlPullParser;->getDepth()I
+    :try_start_9f
+    invoke-interface {v5}, Lorg/xmlpull/v1/XmlPullParser;->getDepth()I
 
-    move-result v10
-    :try_end_6e
-    .catch Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid; {:try_start_6a .. :try_end_6e} :catch_437
-    .catch Ljava/lang/Exception; {:try_start_6a .. :try_end_6e} :catch_42c
+    move-result v6
+    :try_end_a3
+    .catch Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid; {:try_start_9f .. :try_end_a3} :catch_468
+    .catch Ljava/lang/Exception; {:try_start_9f .. :try_end_a3} :catch_45d
 
-    const/16 v4, 0xc
+    const/16 v14, 0xc
 
-    if-gt v10, v4, :cond_3d6
+    if-gt v6, v14, :cond_412
 
-    const/4 v4, 0x4
+    const/4 v6, 0x4
 
-    if-ne v8, v4, :cond_7e
-
-    move-object/from16 v25, v1
-
-    move-object/from16 v29, v2
-
-    move-object/from16 v30, v5
-
-    move-object v4, v7
-
-    goto/16 :goto_3c6
-
-    :cond_7e
-    const-string v4, "EC PRIVATE KEY"
-
-    const-string v10, "RSA PRIVATE KEY"
-
-    const-string v11, "BEGIN EC PRIVATE KEY"
-
-    const-string v9, "BEGIN RSA PRIVATE KEY"
-
-    const-string v20, "X.509"
-
-    move-object/from16 v21, v4
-
-    const-string v4, "Key"
-
-    move-object/from16 v22, v10
-
-    const-string v10, "CertificateChain"
-
-    move-object/from16 v23, v14
-
-    const-string v14, "PRIVATE KEY"
-
-    move/from16 v24, v15
-
-    const-string v15, "CERTIFICATE"
+    if-ne v12, v6, :cond_b3
 
     move-object/from16 v25, v1
 
-    const-string v1, "K12"
+    move-object/from16 v23, v2
 
-    move/from16 v26, v12
+    move-object/from16 v28, v10
 
-    const-string v12, "K17"
+    move-object v6, v11
 
-    move-object/from16 v27, v7
+    goto/16 :goto_402
 
-    const/4 v7, 0x2
+    :cond_b3
+    const-string v6, "X.509"
 
-    if-ne v8, v7, :cond_2b9
+    const-string v14, "Key"
 
-    :try_start_a5
-    invoke-interface {v2}, Lorg/xmlpull/v1/XmlPullParser;->getName()Ljava/lang/String;
+    const-string v3, "PRIVATE KEY"
 
-    move-result-object v7
+    move-object/from16 v23, v2
 
-    invoke-interface {v6}, Ljava/util/Deque;->peek()Ljava/lang/Object;
+    const-string v2, "CERTIFICATE"
 
-    move-result-object v19
+    move-object/from16 v24, v6
 
-    move-object/from16 v28, v14
+    const-string v6, "K12"
 
-    move-object/from16 v14, v19
+    move-object/from16 v25, v1
 
-    check-cast v14, Ljava/lang/String;
+    const/4 v1, 0x2
 
-    invoke-interface {v2}, Lorg/xmlpull/v1/XmlPullParser;->getNamespace()Ljava/lang/String;
+    if-ne v12, v1, :cond_30c
 
-    move-result-object v19
+    :try_start_c6
+    invoke-interface {v5}, Lorg/xmlpull/v1/XmlPullParser;->getName()Ljava/lang/String;
 
-    if-eqz v19, :cond_cc
+    move-result-object v1
 
-    invoke-interface {v2}, Lorg/xmlpull/v1/XmlPullParser;->getNamespace()Ljava/lang/String;
+    invoke-interface {v10}, Ljava/util/Deque;->peek()Ljava/lang/Object;
 
-    move-result-object v19
+    move-result-object v22
 
-    invoke-virtual/range {v19 .. v19}, Ljava/lang/String;->isEmpty()Z
+    move/from16 v26, v15
 
-    move-result v19
+    move-object/from16 v15, v22
 
-    if-eqz v19, :cond_c4
+    check-cast v15, Ljava/lang/String;
 
-    goto :goto_cc
+    invoke-interface {v5}, Lorg/xmlpull/v1/XmlPullParser;->getNamespace()Ljava/lang/String;
 
-    :cond_c4
+    move-result-object v22
+    :try_end_d8
+    .catch Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid; {:try_start_c6 .. :try_end_d8} :catch_468
+    .catch Ljava/lang/Exception; {:try_start_c6 .. :try_end_d8} :catch_45d
+
+    move-object/from16 v27, v11
+
+    const-string v11, "K17"
+
+    if-eqz v22, :cond_f1
+
+    :try_start_de
+    invoke-interface {v5}, Lorg/xmlpull/v1/XmlPullParser;->getNamespace()Ljava/lang/String;
+
+    move-result-object v22
+
+    invoke-virtual/range {v22 .. v22}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v22
+
+    if-eqz v22, :cond_e9
+
+    goto :goto_f1
+
+    :cond_e9
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string v1, "XML namespaces are unsupported"
 
-    invoke-direct {v0, v12, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v0, v11, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
     throw v0
+    :try_end_f1
+    .catch Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid; {:try_start_de .. :try_end_f1} :catch_468
+    .catch Ljava/lang/Exception; {:try_start_de .. :try_end_f1} :catch_45d
 
-    :cond_cc
-    :goto_cc
-    if-nez v14, :cond_e5
+    :cond_f1
+    :goto_f1
+    move-object/from16 v22, v3
 
-    if-nez v24, :cond_db
+    const-string v3, "AndroidAttestation"
 
-    const-string v14, "AndroidAttestation"
+    if-nez v15, :cond_108
 
-    invoke-virtual {v14, v7}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    if-nez v17, :cond_102
 
-    move-result v14
+    :try_start_f9
+    invoke-virtual {v3, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    if-eqz v14, :cond_db
+    move-result v17
 
-    const/16 v24, 0x1
+    if-eqz v17, :cond_102
 
-    goto :goto_eb
+    const/16 v17, 0x1
 
-    :cond_db
+    goto :goto_10e
+
+    :cond_102
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
-    const-string v1, "K04"
-
-    const-string v2, "Not an AndroidAttestation XML"
-
-    invoke-direct {v0, v1, v2}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v0, v9, v8}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
     throw v0
 
-    :cond_e5
-    invoke-static {v7, v14}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->validParent(Ljava/lang/String;Ljava/lang/String;)Z
+    :cond_108
+    invoke-static {v1, v15}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->validParent(Ljava/lang/String;Ljava/lang/String;)Z
 
-    move-result v14
+    move-result v28
 
-    if-eqz v14, :cond_2b1
+    if-eqz v28, :cond_304
 
-    :goto_eb
-    invoke-interface {v6, v7}, Ljava/util/Deque;->push(Ljava/lang/Object;)V
+    :goto_10e
+    invoke-interface {v10, v1}, Ljava/util/Deque;->push(Ljava/lang/Object;)V
 
-    const-string v14, "NumberOfKeyboxes"
+    move-object/from16 v28, v10
 
-    invoke-virtual {v14, v7}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    const-string v10, "NumberOfKeyboxes"
 
-    move-result v14
+    invoke-virtual {v10, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    if-eqz v14, :cond_11e
+    move-result v10
 
-    const/4 v14, -0x1
+    if-eqz v10, :cond_143
 
-    if-ne v13, v14, :cond_116
+    const/4 v10, -0x1
 
-    if-nez v26, :cond_116
+    if-ne v4, v10, :cond_13b
 
-    invoke-interface {v2}, Lorg/xmlpull/v1/XmlPullParser;->nextText()Ljava/lang/String;
+    if-nez v26, :cond_13b
 
-    move-result-object v13
+    invoke-interface {v5}, Lorg/xmlpull/v1/XmlPullParser;->nextText()Ljava/lang/String;
 
-    invoke-virtual {v13}, Ljava/lang/String;->trim()Ljava/lang/String;
+    move-result-object v4
 
-    move-result-object v13
+    invoke-virtual {v4}, Ljava/lang/String;->trim()Ljava/lang/String;
 
-    invoke-static {v13}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+    move-result-object v4
 
-    move-result v13
+    invoke-static {v4}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
 
-    const/4 v14, 0x1
+    move-result v4
 
-    if-ne v13, v14, :cond_10e
+    const/4 v10, 0x1
 
-    invoke-interface {v6}, Ljava/util/Deque;->pop()Ljava/lang/Object;
+    if-lt v4, v10, :cond_133
 
-    goto :goto_11e
+    invoke-interface/range {v28 .. v28}, Ljava/util/Deque;->pop()Ljava/lang/Object;
 
-    :cond_10e
+    goto :goto_143
+
+    :cond_133
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string v1, "Single keybox required"
 
-    invoke-direct {v0, v3, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v0, v13, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
     throw v0
 
-    :cond_116
+    :cond_13b
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string v1, "Duplicate or misplaced NumberOfKeyboxes"
 
-    invoke-direct {v0, v12, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v0, v11, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
     throw v0
 
-    :cond_11e
-    :goto_11e
-    const-string v3, "Keybox"
+    :cond_143
+    :goto_143
+    const-string v10, "Keybox"
 
-    invoke-virtual {v3, v7}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v10, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    move-result v3
+    move-result v10
+    :try_end_149
+    .catch Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid; {:try_start_f9 .. :try_end_149} :catch_468
+    .catch Ljava/lang/Exception; {:try_start_f9 .. :try_end_149} :catch_45d
 
-    if-eqz v3, :cond_136
+    const-string v13, "K06"
 
-    add-int/lit8 v3, v26, 0x1
+    if-eqz v10, :cond_171
 
-    const/4 v14, 0x1
+    if-nez v18, :cond_15a
 
-    if-gt v3, v14, :cond_12c
+    if-gtz v26, :cond_152
 
-    goto :goto_138
+    goto :goto_15a
 
-    :cond_12c
+    :cond_152
+    :try_start_152
+    new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
+
+    const-string v1, "Mixed implicit and explicit Keybox"
+
+    invoke-direct {v0, v13, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+
+    throw v0
+
+    :cond_15a
+    :goto_15a
+    nop
+
+    add-int/lit8 v10, v26, 0x1
+
+    move/from16 v29, v4
+
+    const/4 v4, 0x1
+
+    if-gt v10, v4, :cond_167
+
+    move/from16 v26, v10
+
+    const/16 v18, 0x1
+
+    goto :goto_173
+
+    :cond_167
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string v1, "K05"
@@ -626,86 +935,105 @@
 
     throw v0
 
-    :cond_136
+    :cond_171
+    move/from16 v29, v4
+
+    :goto_173
+    invoke-virtual {v14, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_1f6
+
+    invoke-virtual {v3, v15}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_18d
+
+    if-nez v18, :cond_185
+
+    if-nez v26, :cond_18d
+
+    const/4 v3, 0x1
+
+    goto :goto_18f
+
+    :cond_185
+    new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
+
+    const-string v1, "Invalid Key position"
+
+    invoke-direct {v0, v13, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+
+    throw v0
+
+    :cond_18d
     move/from16 v3, v26
 
-    :goto_138
-    invoke-virtual {v4, v7}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    :goto_18f
+    const/4 v4, 0x1
 
-    move-result v14
+    if-ne v3, v4, :cond_1ee
 
-    if-eqz v14, :cond_1a6
+    if-nez v16, :cond_1ee
 
-    const/4 v14, 0x1
+    const-string v4, "algorithm"
 
-    if-ne v3, v14, :cond_19c
+    const/4 v10, 0x0
 
-    if-nez v23, :cond_19c
+    invoke-interface {v5, v10, v4}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
-    const-string v14, "algorithm"
+    move-result-object v4
 
-    move/from16 v19, v3
+    if-nez v4, :cond_1a0
 
-    const/4 v3, 0x0
+    move-object/from16 v4, v23
 
-    invoke-interface {v2, v3, v14}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    goto :goto_1aa
 
-    move-result-object v14
+    :cond_1a0
+    invoke-virtual {v4}, Ljava/lang/String;->trim()Ljava/lang/String;
 
-    if-nez v14, :cond_151
+    move-result-object v4
 
-    const-string v14, ""
+    sget-object v13, Ljava/util/Locale;->ROOT:Ljava/util/Locale;
 
-    goto :goto_15b
+    invoke-virtual {v4, v13}, Ljava/lang/String;->toLowerCase(Ljava/util/Locale;)Ljava/lang/String;
 
-    :cond_151
-    invoke-virtual {v14}, Ljava/lang/String;->trim()Ljava/lang/String;
+    move-result-object v4
 
-    move-result-object v14
+    :goto_1aa
+    const-string v13, "ec"
 
-    sget-object v3, Ljava/util/Locale;->ROOT:Ljava/util/Locale;
+    invoke-virtual {v13, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    invoke-virtual {v14, v3}, Ljava/lang/String;->toLowerCase(Ljava/util/Locale;)Ljava/lang/String;
+    move-result v13
 
-    move-result-object v14
+    if-eqz v13, :cond_1b4
 
-    :goto_15b
-    const-string v3, "ec"
+    const-string v4, "ecdsa"
 
-    invoke-virtual {v3, v14}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    :cond_1b4
+    const-string v13, "rsa"
 
-    move-result v3
-    :try_end_161
-    .catch Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid; {:try_start_a5 .. :try_end_161} :catch_437
-    .catch Ljava/lang/Exception; {:try_start_a5 .. :try_end_161} :catch_42c
+    invoke-virtual {v13, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    move-object/from16 v29, v2
+    move-result v13
 
-    const-string v2, "ecdsa"
+    if-nez v13, :cond_1cf
 
-    if-eqz v3, :cond_168
+    const-string v13, "ecdsa"
 
-    move-object v14, v2
+    invoke-virtual {v13, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    :cond_168
-    :try_start_168
-    const-string v3, "rsa"
+    move-result v13
 
-    invoke-virtual {v3, v14}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    if-eqz v13, :cond_1c5
 
-    move-result v3
+    goto :goto_1cf
 
-    if-nez v3, :cond_181
-
-    invoke-virtual {v2, v14}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v2
-
-    if-eqz v2, :cond_177
-
-    goto :goto_181
-
-    :cond_177
+    :cond_1c5
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string v1, "K07"
@@ -716,13 +1044,13 @@
 
     throw v0
 
-    :cond_181
-    :goto_181
-    invoke-interface {v5, v14}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
+    :cond_1cf
+    :goto_1cf
+    invoke-interface {v7, v4}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
 
-    move-result v2
+    move-result v13
 
-    if-eqz v2, :cond_192
+    if-eqz v13, :cond_1e4
 
     nop
 
@@ -730,15 +1058,19 @@
 
     nop
 
-    const/4 v2, -0x1
+    move/from16 v26, v3
 
-    const/16 v16, 0x0
+    move-object/from16 v16, v4
 
-    const/16 v17, 0x0
+    move-object/from16 v21, v10
 
-    goto :goto_1ae
+    const/4 v3, -0x1
 
-    :cond_192
+    const/16 v19, 0x0
+
+    goto :goto_1f9
+
+    :cond_1e4
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string v1, "K08"
@@ -749,99 +1081,95 @@
 
     throw v0
 
-    :cond_19c
+    :cond_1ee
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
-    const-string v1, "K06"
+    const-string v1, "Invalid Key position"
 
-    const-string v2, "Invalid Key position"
-
-    invoke-direct {v0, v1, v2}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v0, v13, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
     throw v0
 
-    :cond_1a6
-    move-object/from16 v29, v2
+    :cond_1f6
+    const/4 v10, 0x0
 
-    move/from16 v19, v3
+    move/from16 v3, v20
 
-    move/from16 v2, v18
+    :goto_1f9
+    const-string v4, "PrivateKey"
 
-    move-object/from16 v14, v23
+    invoke-virtual {v4, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    :goto_1ae
-    const-string v3, "PrivateKey"
+    move-result v4
 
-    invoke-virtual {v3, v7}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    if-eqz v4, :cond_251
 
-    move-result v3
+    if-eqz v16, :cond_247
 
-    if-eqz v3, :cond_204
+    if-nez v21, :cond_247
 
-    if-eqz v14, :cond_1fa
+    if-nez v19, :cond_247
 
-    if-nez v16, :cond_1fa
+    invoke-interface {v5}, Lorg/xmlpull/v1/XmlPullParser;->nextText()Ljava/lang/String;
 
-    if-nez v17, :cond_1fa
+    move-result-object v4
 
-    invoke-interface/range {v29 .. v29}, Lorg/xmlpull/v1/XmlPullParser;->nextText()Ljava/lang/String;
+    invoke-virtual {v4}, Ljava/lang/String;->trim()Ljava/lang/String;
 
-    move-result-object v3
+    move-result-object v4
 
-    invoke-virtual {v3}, Ljava/lang/String;->trim()Ljava/lang/String;
+    const-string v13, "ENCRYPTED"
 
-    move-result-object v3
+    invoke-virtual {v4, v13}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
-    move-object/from16 v30, v5
+    move-result v13
 
-    const-string v5, "ENCRYPTED"
+    if-nez v13, :cond_23d
 
-    invoke-virtual {v3, v5}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    const-string v13, "BEGIN RSA PRIVATE KEY"
 
-    move-result v5
+    invoke-virtual {v4, v13}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
-    if-nez v5, :cond_1f0
+    move-result v13
 
-    invoke-virtual {v3, v9}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    if-eqz v13, :cond_222
 
-    move-result v5
+    const-string v13, "RSA PRIVATE KEY"
 
-    if-eqz v5, :cond_1d7
+    goto :goto_22f
 
-    move-object/from16 v5, v22
+    :cond_222
+    const-string v13, "BEGIN EC PRIVATE KEY"
 
-    goto :goto_1e2
+    invoke-virtual {v4, v13}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
-    :cond_1d7
-    invoke-virtual {v3, v11}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v13
 
-    move-result v5
+    if-eqz v13, :cond_22d
 
-    if-eqz v5, :cond_1e0
+    const-string v13, "EC PRIVATE KEY"
 
-    move-object/from16 v5, v21
+    goto :goto_22f
 
-    goto :goto_1e2
+    :cond_22d
+    move-object/from16 v13, v22
 
-    :cond_1e0
-    move-object/from16 v5, v28
+    :goto_22f
+    invoke-static {v4, v13}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->der(Ljava/lang/String;Ljava/lang/String;)[B
 
-    :goto_1e2
-    invoke-static {v3, v5}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->der(Ljava/lang/String;Ljava/lang/String;)[B
+    move-result-object v4
 
-    move-result-object v3
+    invoke-static {v13, v4}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->pem(Ljava/lang/String;[B)Ljava/lang/String;
 
-    invoke-static {v5, v3}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->pem(Ljava/lang/String;[B)Ljava/lang/String;
+    move-result-object v4
 
-    move-result-object v3
+    invoke-interface/range {v28 .. v28}, Ljava/util/Deque;->pop()Ljava/lang/Object;
 
-    invoke-interface {v6}, Ljava/util/Deque;->pop()Ljava/lang/Object;
+    move-object/from16 v21, v4
 
-    move-object/from16 v16, v3
+    goto :goto_251
 
-    goto :goto_206
-
-    :cond_1f0
+    :cond_23d
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string v1, "K10"
@@ -852,7 +1180,7 @@
 
     throw v0
 
-    :cond_1fa
+    :cond_247
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string v1, "K09"
@@ -863,165 +1191,167 @@
 
     throw v0
 
-    :cond_204
-    move-object/from16 v30, v5
+    :cond_251
+    :goto_251
+    const-string v4, "CertificateChain"
 
-    :goto_206
-    invoke-virtual {v10, v7}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v4, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    move-result v3
+    move-result v4
 
-    if-eqz v3, :cond_21b
+    if-eqz v4, :cond_268
 
-    if-nez v17, :cond_213
+    if-nez v19, :cond_260
 
-    if-eqz v16, :cond_213
+    if-eqz v21, :cond_260
 
-    const/16 v17, 0x1
+    const/16 v19, 0x1
 
-    goto :goto_21b
+    goto :goto_268
 
-    :cond_213
+    :cond_260
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string v1, "Invalid CertificateChain position"
 
-    invoke-direct {v0, v12, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v0, v11, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
     throw v0
 
-    :cond_21b
-    :goto_21b
-    const-string v3, "NumberOfCertificates"
+    :cond_268
+    :goto_268
+    const-string v4, "NumberOfCertificates"
 
-    invoke-virtual {v3, v7}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v4, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    move-result v3
+    move-result v4
 
-    if-eqz v3, :cond_253
+    if-eqz v4, :cond_2a0
 
-    const/4 v3, -0x1
+    const/4 v13, -0x1
 
-    if-ne v2, v3, :cond_24b
+    if-ne v3, v13, :cond_298
 
     invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
 
-    move-result v2
+    move-result v3
 
-    if-eqz v2, :cond_24b
+    if-eqz v3, :cond_298
 
-    invoke-interface/range {v29 .. v29}, Lorg/xmlpull/v1/XmlPullParser;->nextText()Ljava/lang/String;
+    invoke-interface {v5}, Lorg/xmlpull/v1/XmlPullParser;->nextText()Ljava/lang/String;
 
-    move-result-object v2
+    move-result-object v3
 
-    invoke-virtual {v2}, Ljava/lang/String;->trim()Ljava/lang/String;
+    invoke-virtual {v3}, Ljava/lang/String;->trim()Ljava/lang/String;
 
-    move-result-object v2
+    move-result-object v3
 
-    invoke-static {v2}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+    invoke-static {v3}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
 
-    move-result v2
+    move-result v3
 
-    invoke-interface {v6}, Ljava/util/Deque;->pop()Ljava/lang/Object;
+    invoke-interface/range {v28 .. v28}, Ljava/util/Deque;->pop()Ljava/lang/Object;
 
-    const/4 v3, 0x1
+    const/4 v4, 0x1
 
-    if-lt v2, v3, :cond_243
+    if-lt v3, v4, :cond_290
 
-    const/16 v3, 0x9
+    const/16 v4, 0x9
 
-    if-gt v2, v3, :cond_243
+    if-gt v3, v4, :cond_290
 
-    goto :goto_253
+    goto :goto_2a1
 
-    :cond_243
+    :cond_290
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
-    const-string v2, "1 to 9 certificates required"
+    const-string v1, "1 to 9 certificates required"
 
-    invoke-direct {v0, v1, v2}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v0, v6, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
     throw v0
 
-    :cond_24b
+    :cond_298
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string v1, "Duplicate or misplaced NumberOfCertificates"
 
-    invoke-direct {v0, v12, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v0, v11, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
     throw v0
 
-    :cond_253
-    :goto_253
-    const-string v3, "Certificate"
+    :cond_2a0
+    const/4 v13, -0x1
 
-    invoke-virtual {v3, v7}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    :goto_2a1
+    const-string v4, "Certificate"
 
-    move-result v3
+    invoke-virtual {v4, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    if-eqz v3, :cond_2ab
+    move-result v1
 
-    if-eqz v14, :cond_2a1
+    if-eqz v1, :cond_2f9
 
-    invoke-interface/range {v29 .. v29}, Lorg/xmlpull/v1/XmlPullParser;->nextText()Ljava/lang/String;
+    if-eqz v16, :cond_2ef
 
-    move-result-object v3
+    invoke-interface {v5}, Lorg/xmlpull/v1/XmlPullParser;->nextText()Ljava/lang/String;
 
-    invoke-static {v3, v15}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->der(Ljava/lang/String;Ljava/lang/String;)[B
+    move-result-object v1
 
-    move-result-object v3
+    invoke-static {v1, v2}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->der(Ljava/lang/String;Ljava/lang/String;)[B
 
-    invoke-interface {v6}, Ljava/util/Deque;->pop()Ljava/lang/Object;
+    move-result-object v1
 
-    new-instance v5, Ljava/io/ByteArrayInputStream;
+    invoke-interface/range {v28 .. v28}, Ljava/util/Deque;->pop()Ljava/lang/Object;
 
-    invoke-direct {v5, v3}, Ljava/io/ByteArrayInputStream;-><init>([B)V
+    new-instance v4, Ljava/io/ByteArrayInputStream;
 
-    invoke-static/range {v20 .. v20}, Ljava/security/cert/CertificateFactory;->getInstance(Ljava/lang/String;)Ljava/security/cert/CertificateFactory;
+    invoke-direct {v4, v1}, Ljava/io/ByteArrayInputStream;-><init>([B)V
 
-    move-result-object v3
+    invoke-static/range {v24 .. v24}, Ljava/security/cert/CertificateFactory;->getInstance(Ljava/lang/String;)Ljava/security/cert/CertificateFactory;
 
-    invoke-virtual {v3, v5}, Ljava/security/cert/CertificateFactory;->generateCertificate(Ljava/io/InputStream;)Ljava/security/cert/Certificate;
+    move-result-object v1
 
-    move-result-object v3
+    invoke-virtual {v1, v4}, Ljava/security/cert/CertificateFactory;->generateCertificate(Ljava/io/InputStream;)Ljava/security/cert/Certificate;
 
-    invoke-virtual {v5}, Ljava/io/ByteArrayInputStream;->available()I
+    move-result-object v1
 
-    move-result v5
+    invoke-virtual {v4}, Ljava/io/ByteArrayInputStream;->available()I
 
-    if-nez v5, :cond_297
+    move-result v4
 
-    invoke-virtual {v3}, Ljava/security/cert/Certificate;->getEncoded()[B
+    if-nez v4, :cond_2e5
 
-    move-result-object v3
+    invoke-virtual {v1}, Ljava/security/cert/Certificate;->getEncoded()[B
 
-    invoke-static {v15, v3}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->pem(Ljava/lang/String;[B)Ljava/lang/String;
+    move-result-object v1
 
-    move-result-object v3
+    invoke-static {v2, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->pem(Ljava/lang/String;[B)Ljava/lang/String;
 
-    invoke-interface {v0, v3}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+    move-result-object v1
+
+    invoke-interface {v0, v1}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
     invoke-interface {v0}, Ljava/util/List;->size()I
 
-    move-result v3
+    move-result v1
 
-    const/16 v5, 0x9
+    const/16 v4, 0x9
 
-    if-gt v3, v5, :cond_28f
+    if-gt v1, v4, :cond_2dd
 
-    goto :goto_2ab
+    goto :goto_2f9
 
-    :cond_28f
+    :cond_2dd
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
-    const-string v2, "1 to 9 certificates required"
+    const-string v1, "1 to 9 certificates required"
 
-    invoke-direct {v0, v1, v2}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v0, v6, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
     throw v0
 
-    :cond_297
+    :cond_2e5
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string v1, "K15"
@@ -1032,7 +1362,7 @@
 
     throw v0
 
-    :cond_2a1
+    :cond_2ef
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string v1, "K11"
@@ -1043,282 +1373,265 @@
 
     throw v0
 
-    :cond_2ab
-    :goto_2ab
-    move v3, v2
+    :cond_2f9
+    :goto_2f9
+    move/from16 v20, v3
 
-    move/from16 v26, v19
+    move/from16 v4, v29
 
-    move-object/from16 v2, v16
+    move-object/from16 v1, v16
 
-    goto :goto_2c5
+    move-object/from16 v3, v21
 
-    :cond_2b1
+    move/from16 v15, v26
+
+    goto :goto_31a
+
+    :cond_304
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string v1, "Invalid XML element nesting"
 
-    invoke-direct {v0, v12, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v0, v11, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
     throw v0
 
-    :cond_2b9
-    move-object/from16 v29, v2
+    :cond_30c
+    move-object/from16 v22, v3
 
-    move-object/from16 v30, v5
+    move-object/from16 v28, v10
 
-    move-object/from16 v28, v14
+    move-object/from16 v27, v11
 
-    move/from16 v3, v18
+    move/from16 v26, v15
 
-    move-object/from16 v14, v23
+    const/4 v10, 0x0
 
-    move-object/from16 v2, v16
+    const/4 v13, -0x1
 
-    :goto_2c5
-    const/4 v5, 0x3
+    move-object/from16 v1, v16
 
-    if-ne v8, v5, :cond_2e4
+    move-object/from16 v3, v21
 
-    invoke-interface/range {v29 .. v29}, Lorg/xmlpull/v1/XmlPullParser;->getName()Ljava/lang/String;
+    :goto_31a
+    const/4 v11, 0x3
 
-    move-result-object v7
+    if-ne v12, v11, :cond_3f6
 
-    invoke-virtual {v10, v7}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-interface {v5}, Lorg/xmlpull/v1/XmlPullParser;->getName()Ljava/lang/String;
 
-    move-result v7
+    move-result-object v10
 
-    if-eqz v7, :cond_2e4
-
-    const/4 v7, -0x1
-
-    if-eq v3, v7, :cond_2e4
-
-    invoke-interface {v0}, Ljava/util/List;->size()I
-
-    move-result v7
-
-    if-ne v3, v7, :cond_2dc
-
-    goto :goto_2e4
-
-    :cond_2dc
-    new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
-
-    const-string v1, "Certificate count mismatch"
-
-    invoke-direct {v0, v12, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
-
-    throw v0
-
-    :cond_2e4
-    :goto_2e4
-    if-ne v8, v5, :cond_3b7
-
-    invoke-interface/range {v29 .. v29}, Lorg/xmlpull/v1/XmlPullParser;->getName()Ljava/lang/String;
-
-    move-result-object v7
-
-    invoke-virtual {v4, v7}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v4
-
-    if-eqz v4, :cond_3b7
-
-    if-eqz v2, :cond_3af
-
-    invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
-
-    move-result v4
-
-    if-nez v4, :cond_3af
-
-    invoke-interface {v0}, Ljava/util/List;->size()I
-
-    move-result v4
-    :try_end_2fc
-    .catch Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid; {:try_start_168 .. :try_end_2fc} :catch_437
-    .catch Ljava/lang/Exception; {:try_start_168 .. :try_end_2fc} :catch_42c
-
-    const/16 v7, 0x9
-
-    if-gt v4, v7, :cond_3af
-
-    :try_start_300
-    new-instance v1, Ljava/util/ArrayList;
-
-    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
-
-    invoke-static/range {v20 .. v20}, Ljava/security/cert/CertificateFactory;->getInstance(Ljava/lang/String;)Ljava/security/cert/CertificateFactory;
-
-    move-result-object v4
-
-    invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
-
-    move-result-object v7
-
-    :goto_30d
-    invoke-interface {v7}, Ljava/util/Iterator;->hasNext()Z
+    invoke-virtual {v14, v10}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v10
 
-    if-eqz v10, :cond_32c
+    if-eqz v10, :cond_3f6
 
-    invoke-interface {v7}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    if-eqz v3, :cond_3ee
 
-    move-result-object v10
+    invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
 
-    check-cast v10, Ljava/lang/String;
+    move-result v10
 
-    new-instance v12, Ljava/io/ByteArrayInputStream;
-
-    invoke-static {v10, v15}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->der(Ljava/lang/String;Ljava/lang/String;)[B
-
-    move-result-object v10
-
-    invoke-direct {v12, v10}, Ljava/io/ByteArrayInputStream;-><init>([B)V
-
-    invoke-virtual {v4, v12}, Ljava/security/cert/CertificateFactory;->generateCertificate(Ljava/io/InputStream;)Ljava/security/cert/Certificate;
-
-    move-result-object v10
-
-    check-cast v10, Ljava/security/cert/X509Certificate;
-
-    invoke-interface {v1, v10}, Ljava/util/List;->add(Ljava/lang/Object;)Z
-
-    goto :goto_30d
-
-    :cond_32c
-    invoke-virtual {v2, v9}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
-
-    move-result v4
-
-    if-eqz v4, :cond_335
-
-    move-object/from16 v4, v22
-
-    goto :goto_340
-
-    :cond_335
-    invoke-virtual {v2, v11}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
-
-    move-result v4
-
-    if-eqz v4, :cond_33e
-
-    move-object/from16 v4, v21
-
-    goto :goto_340
-
-    :cond_33e
-    move-object/from16 v4, v28
-
-    :goto_340
-    invoke-static {v2, v4}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->der(Ljava/lang/String;Ljava/lang/String;)[B
-
-    move-result-object v2
-
-    invoke-static {v14, v2, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxKeyValidation;->validate(Ljava/lang/String;[BLjava/util/List;)[B
-
-    move-result-object v1
-
-    move-object/from16 v2, v28
-
-    invoke-static {v2, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->pem(Ljava/lang/String;[B)Ljava/lang/String;
-
-    move-result-object v1
-    :try_end_34e
-    .catch Ljava/lang/Exception; {:try_start_300 .. :try_end_34e} :catch_3a1
-    .catch Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid; {:try_start_300 .. :try_end_34e} :catch_437
-
-    nop
-
-    :try_start_34f
-    const-string v2, "<Key algorithm=\""
-
-    move-object/from16 v4, v27
-
-    invoke-virtual {v4, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v2
-
-    invoke-virtual {v2, v14}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v2
-
-    const-string v7, "\"><PrivateKey format=\"pem\">"
-
-    invoke-virtual {v2, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v2
-
-    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v2
-
-    const-string v7, "</PrivateKey><CertificateChain><NumberOfCertificates>"
-
-    invoke-virtual {v2, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v2
+    if-nez v10, :cond_3ee
 
     invoke-interface {v0}, Ljava/util/List;->size()I
 
-    move-result v7
+    move-result v10
+    :try_end_333
+    .catch Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid; {:try_start_152 .. :try_end_333} :catch_468
+    .catch Ljava/lang/Exception; {:try_start_152 .. :try_end_333} :catch_45d
 
-    invoke-virtual {v2, v7}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const/16 v14, 0x9
 
-    move-result-object v2
+    if-gt v10, v14, :cond_3ee
 
-    const-string v7, "</NumberOfCertificates>"
+    :try_start_337
+    new-instance v6, Ljava/util/ArrayList;
 
-    invoke-virtual {v2, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v6}, Ljava/util/ArrayList;-><init>()V
+
+    invoke-static/range {v24 .. v24}, Ljava/security/cert/CertificateFactory;->getInstance(Ljava/lang/String;)Ljava/security/cert/CertificateFactory;
+
+    move-result-object v10
 
     invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
+    move-result-object v14
+
+    :goto_344
+    invoke-interface {v14}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v16
+
+    if-eqz v16, :cond_367
+
+    invoke-interface {v14}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v16
+
+    move-object/from16 v13, v16
+
+    check-cast v13, Ljava/lang/String;
+
+    new-instance v11, Ljava/io/ByteArrayInputStream;
+
+    invoke-static {v13, v2}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->der(Ljava/lang/String;Ljava/lang/String;)[B
+
+    move-result-object v13
+
+    invoke-direct {v11, v13}, Ljava/io/ByteArrayInputStream;-><init>([B)V
+
+    invoke-virtual {v10, v11}, Ljava/security/cert/CertificateFactory;->generateCertificate(Ljava/io/InputStream;)Ljava/security/cert/Certificate;
+
+    move-result-object v11
+
+    check-cast v11, Ljava/security/cert/X509Certificate;
+
+    invoke-interface {v6, v11}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    const/4 v11, 0x3
+
+    const/4 v13, -0x1
+
+    goto :goto_344
+
+    :cond_367
+    const-string v2, "BEGIN RSA PRIVATE KEY"
+
+    invoke-virtual {v3, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_372
+
+    const-string v2, "RSA PRIVATE KEY"
+
+    goto :goto_37f
+
+    :cond_372
+    const-string v2, "BEGIN EC PRIVATE KEY"
+
+    invoke-virtual {v3, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_37d
+
+    const-string v2, "EC PRIVATE KEY"
+
+    goto :goto_37f
+
+    :cond_37d
+    move-object/from16 v2, v22
+
+    :goto_37f
+    invoke-static {v3, v2}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->der(Ljava/lang/String;Ljava/lang/String;)[B
+
     move-result-object v2
 
-    :goto_37c
-    invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
+    invoke-static {v1, v2, v6}, Lio/mesalabs/unica/settings/keybox/KeyboxKeyValidation;->validate(Ljava/lang/String;[BLjava/util/List;)[B
 
-    move-result v7
+    move-result-object v2
 
-    if-eqz v7, :cond_398
+    move-object/from16 v3, v22
 
-    invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    invoke-static {v3, v2}, Lio/mesalabs/unica/settings/keybox/KeyboxImport;->pem(Ljava/lang/String;[B)Ljava/lang/String;
 
-    move-result-object v7
+    move-result-object v2
+    :try_end_38d
+    .catch Ljava/lang/Exception; {:try_start_337 .. :try_end_38d} :catch_3e0
+    .catch Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid; {:try_start_337 .. :try_end_38d} :catch_468
 
-    check-cast v7, Ljava/lang/String;
+    nop
 
-    const-string v9, "<Certificate format=\"pem\">"
+    :try_start_38e
+    const-string v3, "<Key algorithm=\""
 
-    invoke-virtual {v4, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-object/from16 v6, v27
 
-    move-result-object v9
+    invoke-virtual {v6, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v9, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v3
 
-    move-result-object v7
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    const-string v9, "</Certificate>"
+    move-result-object v1
 
-    invoke-virtual {v7, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v3, "\"><PrivateKey format=\"pem\">"
 
-    goto :goto_37c
+    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    :cond_398
-    const-string v2, "</CertificateChain></Key>"
+    move-result-object v1
 
-    invoke-virtual {v4, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-object/from16 v16, v1
+    move-result-object v1
 
-    const/4 v14, 0x0
+    const-string v3, "</PrivateKey><CertificateChain><NumberOfCertificates>"
+
+    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-interface {v0}, Ljava/util/List;->size()I
+
+    move-result v3
+
+    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    const-string v3, "</NumberOfCertificates>"
+
+    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v1
+
+    :goto_3bb
+    invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v3
+
+    if-eqz v3, :cond_3d7
+
+    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v3
+
+    check-cast v3, Ljava/lang/String;
+
+    const-string v10, "<Certificate format=\"pem\">"
+
+    invoke-virtual {v6, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v10
+
+    invoke-virtual {v10, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    const-string v10, "</Certificate>"
+
+    invoke-virtual {v3, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     goto :goto_3bb
 
-    :catch_3a1
+    :cond_3d7
+    const-string v1, "</CertificateChain></Key>"
+
+    invoke-virtual {v6, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-object/from16 v21, v2
+
+    const/4 v1, 0x0
+
+    goto :goto_3fa
+
+    :catch_3e0
     move-exception v0
 
     new-instance v1, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
@@ -1333,52 +1646,50 @@
 
     throw v1
 
-    :cond_3af
+    :cond_3ee
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
-    const-string v2, "Each key needs a private key and 1-9 certificates"
+    const-string v1, "Each key needs a private key and 1-9 certificates"
 
-    invoke-direct {v0, v1, v2}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v0, v6, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
     throw v0
 
-    :cond_3b7
-    move-object/from16 v4, v27
+    :cond_3f6
+    move-object/from16 v6, v27
 
-    move-object/from16 v16, v2
+    move-object/from16 v21, v3
 
-    :goto_3bb
-    if-ne v8, v5, :cond_3c0
+    :goto_3fa
+    const/4 v2, 0x3
 
-    invoke-interface {v6}, Ljava/util/Deque;->pop()Ljava/lang/Object;
+    if-ne v12, v2, :cond_400
 
-    :cond_3c0
-    move/from16 v18, v3
+    invoke-interface/range {v28 .. v28}, Ljava/util/Deque;->pop()Ljava/lang/Object;
 
-    move/from16 v15, v24
+    :cond_400
+    move-object/from16 v16, v1
 
-    move/from16 v12, v26
+    :goto_402
+    invoke-interface {v5}, Lorg/xmlpull/v1/XmlPullParser;->next()I
 
-    :goto_3c6
-    invoke-interface/range {v29 .. v29}, Lorg/xmlpull/v1/XmlPullParser;->next()I
+    move-result v12
 
-    move-result v8
+    move-object v11, v6
 
-    move-object v7, v4
+    move-object/from16 v2, v23
 
     move-object/from16 v1, v25
 
-    move-object/from16 v2, v29
-
-    move-object/from16 v5, v30
+    move-object/from16 v10, v28
 
     const/high16 v3, 0x20000
 
-    const/4 v4, 0x1
+    const/4 v6, 0x1
 
-    goto/16 :goto_66
+    goto/16 :goto_9b
 
-    :cond_3d6
+    :cond_412
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string v1, "K03"
@@ -1389,57 +1700,44 @@
 
     throw v0
 
-    :cond_3e0
+    :cond_41c
     move-object/from16 v25, v1
 
-    move-object/from16 v30, v5
+    move-object v6, v11
 
-    move-object v4, v7
+    move/from16 v26, v15
 
-    move/from16 v26, v12
+    const/4 v4, 0x1
 
-    move-object/from16 v23, v14
+    if-ne v15, v4, :cond_455
 
-    move/from16 v9, v26
+    if-eqz p1, :cond_42d
 
-    const/4 v14, 0x1
-
-    if-ne v9, v14, :cond_424
-
-    const/4 v7, -0x1
-
-    if-eq v13, v7, :cond_3f3
-
-    if-ne v13, v14, :cond_424
-
-    :cond_3f3
-    if-eqz p1, :cond_3fc
-
-    invoke-interface/range {v30 .. v30}, Ljava/util/Set;->isEmpty()Z
+    invoke-interface {v7}, Ljava/util/Set;->isEmpty()Z
 
     move-result v0
 
-    if-nez v0, :cond_424
+    if-nez v0, :cond_455
 
-    goto :goto_403
+    goto :goto_434
 
-    :cond_3fc
-    invoke-interface/range {v30 .. v30}, Ljava/util/Set;->size()I
+    :cond_42d
+    invoke-interface {v7}, Ljava/util/Set;->size()I
 
     move-result v0
 
-    const/4 v7, 0x2
+    const/4 v1, 0x2
 
-    if-ne v0, v7, :cond_424
+    if-ne v0, v1, :cond_455
 
-    :goto_403
-    if-nez v23, :cond_424
+    :goto_434
+    if-nez v16, :cond_455
 
     const-string v0, "</Keybox></AndroidAttestation>"
 
-    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v6, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
 
@@ -1453,11 +1751,11 @@
 
     const/high16 v2, 0x20000
 
-    if-gt v1, v2, :cond_41a
+    if-gt v1, v2, :cond_44b
 
     return-object v0
 
-    :cond_41a
+    :cond_44b
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string v1, "Normalized keybox exceeds 128 KiB limit"
@@ -1468,19 +1766,19 @@
 
     throw v0
 
-    :cond_424
+    :cond_455
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string v1, "Valid single keybox required"
 
-    invoke-direct {v0, v3, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v0, v13, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
     throw v0
-    :try_end_42c
-    .catch Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid; {:try_start_34f .. :try_end_42c} :catch_437
-    .catch Ljava/lang/Exception; {:try_start_34f .. :try_end_42c} :catch_42c
+    :try_end_45d
+    .catch Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid; {:try_start_38e .. :try_end_45d} :catch_468
+    .catch Ljava/lang/Exception; {:try_start_38e .. :try_end_45d} :catch_45d
 
-    :catch_42c
+    :catch_45d
     move-exception v0
 
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
@@ -1493,12 +1791,28 @@
 
     throw v0
 
-    :catch_437
+    :catch_468
     move-exception v0
 
     throw v0
 
-    :cond_439
+    :cond_46a
+    new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
+
+    const-string v1, "Duplicate AndroidAttestation root"
+
+    invoke-direct {v0, v9, v1}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+
+    throw v0
+
+    :cond_472
+    new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
+
+    invoke-direct {v0, v9, v8}, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+
+    throw v0
+
+    :cond_478
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
 
     const-string v1, "K02"
@@ -1509,7 +1823,7 @@
 
     throw v0
 
-    :cond_443
+    :cond_482
     move-object v2, v1
 
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxImport$Invalid;
@@ -1590,7 +1904,7 @@
 .end method
 
 .method private static validParent(Ljava/lang/String;Ljava/lang/String;)Z
-    .locals 4
+    .locals 5
 
     const-string v0, "AndroidAttestation"
 
@@ -1602,9 +1916,11 @@
 
     const/4 v2, 0x1
 
-    const/4 v3, 0x0
+    const-string v3, "Key"
 
-    if-eqz v0, :cond_1d
+    const/4 v4, 0x0
+
+    if-eqz v0, :cond_25
 
     const-string p1, "NumberOfKeyboxes"
 
@@ -1612,46 +1928,50 @@
 
     move-result p1
 
-    if-nez p1, :cond_1c
+    if-nez p1, :cond_24
 
     invoke-virtual {v1, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
+    move-result p1
+
+    if-nez p1, :cond_24
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
     move-result p0
 
-    if-eqz p0, :cond_1b
+    if-eqz p0, :cond_23
 
-    goto :goto_1c
+    goto :goto_24
 
-    :cond_1b
-    move v2, v3
+    :cond_23
+    move v2, v4
 
-    :cond_1c
-    :goto_1c
+    :cond_24
+    :goto_24
     return v2
 
-    :cond_1d
+    :cond_25
     invoke-virtual {v1, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
 
-    const-string v1, "Key"
+    if-eqz v0, :cond_30
 
-    if-eqz v0, :cond_2a
-
-    invoke-virtual {v1, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v3, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p0
 
     return p0
 
-    :cond_2a
-    invoke-virtual {v1, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    :cond_30
+    invoke-virtual {v3, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
 
     const-string v1, "CertificateChain"
 
-    if-eqz v0, :cond_43
+    if-eqz v0, :cond_49
 
     const-string p1, "PrivateKey"
 
@@ -1659,29 +1979,29 @@
 
     move-result p1
 
-    if-nez p1, :cond_42
+    if-nez p1, :cond_48
 
     invoke-virtual {v1, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p0
 
-    if-eqz p0, :cond_41
+    if-eqz p0, :cond_47
 
-    goto :goto_42
+    goto :goto_48
 
-    :cond_41
-    move v2, v3
+    :cond_47
+    move v2, v4
 
-    :cond_42
-    :goto_42
+    :cond_48
+    :goto_48
     return v2
 
-    :cond_43
+    :cond_49
     invoke-virtual {v1, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p1
 
-    if-eqz p1, :cond_5c
+    if-eqz p1, :cond_62
 
     const-string p1, "NumberOfCertificates"
 
@@ -1689,7 +2009,7 @@
 
     move-result p1
 
-    if-nez p1, :cond_5b
+    if-nez p1, :cond_61
 
     const-string p1, "Certificate"
 
@@ -1697,17 +2017,17 @@
 
     move-result p0
 
-    if-eqz p0, :cond_5a
+    if-eqz p0, :cond_60
 
-    goto :goto_5b
+    goto :goto_61
 
-    :cond_5a
-    move v2, v3
+    :cond_60
+    move v2, v4
 
-    :cond_5b
-    :goto_5b
+    :cond_61
+    :goto_61
     return v2
 
-    :cond_5c
-    return v3
+    :cond_62
+    return v4
 .end method

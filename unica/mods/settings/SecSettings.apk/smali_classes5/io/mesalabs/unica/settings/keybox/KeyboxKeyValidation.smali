@@ -85,7 +85,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_1f7
+    if-eqz v0, :cond_22a
 
     new-instance v0, Lio/mesalabs/unica/settings/keybox/KeyboxKeyValidation$Reader;
 
@@ -112,7 +112,7 @@
     :try_end_44
     .catch Ljava/security/spec/InvalidKeySpecException; {:try_start_3b .. :try_end_44} :catch_46
 
-    goto/16 :goto_15d
+    goto/16 :goto_168
 
     :catch_46
     move-exception v0
@@ -195,7 +195,7 @@
 
     invoke-virtual {v1}, Lio/mesalabs/unica/settings/keybox/KeyboxKeyValidation$Reader;->end()V
 
-    goto/16 :goto_15d
+    goto/16 :goto_168
 
     :cond_9c
     new-instance v0, Ljava/security/GeneralSecurityException;
@@ -211,11 +211,11 @@
 
     move-result v8
 
-    if-eqz v8, :cond_1f1
+    if-eqz v8, :cond_224
 
     instance-of v8, v6, Ljava/security/interfaces/ECPublicKey;
 
-    if-eqz v8, :cond_1f1
+    if-eqz v8, :cond_224
 
     const/4 v8, 0x4
 
@@ -233,31 +233,46 @@
 
     invoke-direct {v10, v11, v8}, Ljava/math/BigInteger;-><init>(I[B)V
 
-    array-length v8, v8
-
     invoke-interface {v9}, Ljava/security/interfaces/ECPublicKey;->getParams()Ljava/security/spec/ECParameterSpec;
 
-    move-result-object v11
+    move-result-object v12
 
-    invoke-virtual {v11}, Ljava/security/spec/ECParameterSpec;->getOrder()Ljava/math/BigInteger;
+    invoke-virtual {v12}, Ljava/security/spec/ECParameterSpec;->getOrder()Ljava/math/BigInteger;
 
-    move-result-object v11
+    move-result-object v12
 
-    invoke-virtual {v11}, Ljava/math/BigInteger;->bitLength()I
+    invoke-virtual {v12}, Ljava/math/BigInteger;->bitLength()I
 
-    move-result v11
+    move-result v12
 
-    add-int/lit8 v11, v11, 0x7
+    add-int/lit8 v12, v12, 0x7
 
-    div-int/lit8 v11, v11, 0x8
+    div-int/lit8 v12, v12, 0x8
 
-    if-ne v8, v11, :cond_1eb
+    array-length v13, v8
 
+    if-eqz v13, :cond_21e
+
+    array-length v13, v8
+
+    add-int/2addr v12, v11
+
+    if-gt v13, v12, :cond_21e
+
+    array-length v11, v8
+
+    if-ne v11, v12, :cond_da
+
+    aget-byte v8, v8, v5
+
+    if-nez v8, :cond_21e
+
+    :cond_da
     invoke-virtual {v10}, Ljava/math/BigInteger;->signum()I
 
     move-result v8
 
-    if-eqz v8, :cond_1eb
+    if-eqz v8, :cond_21e
 
     invoke-interface {v9}, Ljava/security/interfaces/ECPublicKey;->getParams()Ljava/security/spec/ECParameterSpec;
 
@@ -271,7 +286,7 @@
 
     move-result v8
 
-    if-gez v8, :cond_1eb
+    if-gez v8, :cond_21e
 
     const/16 v8, 0xa0
 
@@ -279,7 +294,7 @@
 
     move-result v11
 
-    if-eqz v11, :cond_131
+    if-eqz v11, :cond_13c
 
     new-instance v11, Lio/mesalabs/unica/settings/keybox/KeyboxKeyValidation$Reader;
 
@@ -335,26 +350,26 @@
 
     move-result v7
 
-    if-eqz v7, :cond_12b
+    if-eqz v7, :cond_136
 
-    goto :goto_131
+    goto :goto_13c
 
-    :cond_12b
+    :cond_136
     new-instance v0, Ljava/security/GeneralSecurityException;
 
     invoke-direct {v0}, Ljava/security/GeneralSecurityException;-><init>()V
 
     throw v0
 
-    :cond_131
-    :goto_131
+    :cond_13c
+    :goto_13c
     const/16 v7, 0xa1
 
     invoke-virtual {v1, v7}, Lio/mesalabs/unica/settings/keybox/KeyboxKeyValidation$Reader;->has(I)Z
 
     move-result v8
 
-    if-eqz v8, :cond_14d
+    if-eqz v8, :cond_158
 
     new-instance v8, Lio/mesalabs/unica/settings/keybox/KeyboxKeyValidation$Reader;
 
@@ -374,7 +389,7 @@
 
     invoke-static {v7, v9}, Lio/mesalabs/unica/settings/keybox/KeyboxKeyValidation;->verifyPoint([BLjava/security/interfaces/ECPublicKey;)V
 
-    :cond_14d
+    :cond_158
     invoke-virtual {v1}, Lio/mesalabs/unica/settings/keybox/KeyboxKeyValidation$Reader;->end()V
 
     new-instance v1, Ljava/security/spec/ECPrivateKeySpec;
@@ -389,7 +404,7 @@
 
     move-result-object v0
 
-    :goto_15d
+    :goto_168
     const/16 v1, 0x20
 
     new-array v1, v1, [B
@@ -400,20 +415,71 @@
 
     invoke-virtual {v7, v1}, Ljava/security/SecureRandom;->nextBytes([B)V
 
+    nop
+
     invoke-virtual {v3, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v3
 
-    if-eqz v3, :cond_172
+    if-nez v3, :cond_1a5
 
-    const-string v3, "SHA256withRSA"
+    instance-of v3, v6, Ljava/security/interfaces/ECPublicKey;
 
-    goto :goto_174
+    const/16 v4, 0x100
 
-    :cond_172
+    if-eqz v3, :cond_195
+
+    move-object v3, v6
+
+    check-cast v3, Ljava/security/interfaces/ECPublicKey;
+
+    invoke-interface {v3}, Ljava/security/interfaces/ECPublicKey;->getParams()Ljava/security/spec/ECParameterSpec;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Ljava/security/spec/ECParameterSpec;->getCurve()Ljava/security/spec/EllipticCurve;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Ljava/security/spec/EllipticCurve;->getField()Ljava/security/spec/ECField;
+
+    move-result-object v3
+
+    invoke-interface {v3}, Ljava/security/spec/ECField;->getFieldSize()I
+
+    move-result v3
+
+    goto :goto_196
+
+    :cond_195
+    move v3, v4
+
+    :goto_196
+    const/16 v7, 0x180
+
+    if-le v3, v7, :cond_19d
+
+    const-string v3, "SHA512withECDSA"
+
+    goto :goto_1a4
+
+    :cond_19d
+    if-le v3, v4, :cond_1a2
+
+    const-string v3, "SHA384withECDSA"
+
+    goto :goto_1a4
+
+    :cond_1a2
     const-string v3, "SHA256withECDSA"
 
-    :goto_174
+    :goto_1a4
+    goto :goto_1a7
+
+    :cond_1a5
+    const-string v3, "SHA256withRSA"
+
+    :goto_1a7
     invoke-static {v3}, Ljava/security/Signature;->getInstance(Ljava/lang/String;)Ljava/security/Signature;
 
     move-result-object v3
@@ -434,18 +500,18 @@
 
     move-result v1
 
-    if-eqz v1, :cond_1e5
+    if-eqz v1, :cond_218
 
     invoke-interface {v2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v1
 
-    :goto_192
+    :goto_1c5
     invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v3
 
-    if-eqz v3, :cond_1a2
+    if-eqz v3, :cond_1d5
 
     invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -455,19 +521,19 @@
 
     invoke-virtual {v3}, Ljava/security/cert/X509Certificate;->checkValidity()V
 
-    goto :goto_192
+    goto :goto_1c5
 
-    :cond_1a2
+    :cond_1d5
     nop
 
-    :goto_1a3
+    :goto_1d6
     add-int/lit8 v1, v5, 0x1
 
     invoke-interface {v2}, Ljava/util/List;->size()I
 
     move-result v3
 
-    if-ge v1, v3, :cond_1e0
+    if-ge v1, v3, :cond_213
 
     invoke-interface {v2, v5}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
@@ -493,7 +559,7 @@
 
     move-result v3
 
-    if-eqz v3, :cond_1da
+    if-eqz v3, :cond_20d
 
     invoke-interface {v2, v5}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
@@ -515,44 +581,44 @@
 
     move v5, v1
 
-    goto :goto_1a3
+    goto :goto_1d6
 
-    :cond_1da
+    :cond_20d
     new-instance v0, Ljava/security/GeneralSecurityException;
 
     invoke-direct {v0}, Ljava/security/GeneralSecurityException;-><init>()V
 
     throw v0
 
-    :cond_1e0
+    :cond_213
     invoke-interface {v0}, Ljava/security/PrivateKey;->getEncoded()[B
 
     move-result-object v0
 
     return-object v0
 
-    :cond_1e5
+    :cond_218
     new-instance v0, Ljava/security/GeneralSecurityException;
 
     invoke-direct {v0}, Ljava/security/GeneralSecurityException;-><init>()V
 
     throw v0
 
-    :cond_1eb
+    :cond_21e
     new-instance v0, Ljava/security/GeneralSecurityException;
 
     invoke-direct {v0}, Ljava/security/GeneralSecurityException;-><init>()V
 
     throw v0
 
-    :cond_1f1
+    :cond_224
     new-instance v0, Ljava/security/GeneralSecurityException;
 
     invoke-direct {v0}, Ljava/security/GeneralSecurityException;-><init>()V
 
     throw v0
 
-    :cond_1f7
+    :cond_22a
     new-instance v0, Ljava/security/GeneralSecurityException;
 
     invoke-direct {v0}, Ljava/security/GeneralSecurityException;-><init>()V

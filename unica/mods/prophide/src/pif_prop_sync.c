@@ -716,7 +716,12 @@ int main(int argc, char **argv) {
     add_override(entries, &count, "ro.board.api_level", first_api);
     add_override(entries, &count, "ro.vendor.api_level", first_api);
     add_override(entries, &count, "ro.vendor.radio.first_api_level", first_api);
-    add_override(entries, &count, "ro.build.version.sdk", sdk_int);
+    if (sdk_int[0]) {
+        add_override(entries, &count, "ro.build.version.sdk", sdk_int);
+        char sdk_full[MAX_VAL_LEN];
+        snprintf(sdk_full, sizeof(sdk_full), "%s.0", sdk_int);
+        add_override(entries, &count, "ro.build.version.sdk_full", sdk_full);
+    }
     add_override(entries, &count, "ro.hardware", hardware);
     add_override(entries, &count, "init.svc.adbd", "stopped");
     add_override(entries, &count, "sys.usb.state", "mtp");
