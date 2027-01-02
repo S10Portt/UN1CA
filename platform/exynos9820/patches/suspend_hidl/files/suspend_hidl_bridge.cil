@@ -1,2 +1,7 @@
 ;; UN1CA suspend bridge: both processes use the system_suspend domain.
 (allow system_suspend self (binder (call transfer)))
+;; Some wakeup sources of the S10 don't have the sysfs_wakeup label. Let the
+;; suspend service read them instead of changing the label for everyone.
+(allow system_suspend sysfs (file (read getattr open)))
+(optional unica_abox_suspend
+    (allow system_suspend abox_sysfs (file (read getattr open))))
