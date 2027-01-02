@@ -1,0 +1,6 @@
+id=cutout
+name=Right camera cutout support
+version=v1
+versionCode=1
+author=Salvo Giangri, ExtremeXT, GoRhanHee
+description=The One UI 9 SystemUI only places the status bar around cutouts in the center. Keep the battery and the other icons to the left of the camera hole of the S10.
