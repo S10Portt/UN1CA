@@ -1,0 +1,6 @@
+id=gesture_boost
+name=CPU boost for scroll gestures
+version=v1
+versionCode=1
+author=Xenith
+description=Raises the CPU clock floor for the short time after a scroll or fling gesture, to avoid dropped frames at the start of the movement.
