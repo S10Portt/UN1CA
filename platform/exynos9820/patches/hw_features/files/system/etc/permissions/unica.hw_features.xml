@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <!-- Since Android 13 a phone declares each part of its telephony support next to
+         android.hardware.telephony. The vendor of the S10 is older and only has the main one.
+         Without the calling feature the lock screen hides the emergency call button. -->
+    <feature name="android.software.telecom" />
+    <feature name="android.hardware.telephony.calling" />
+    <feature name="android.hardware.telephony.data" />
+    <feature name="android.hardware.telephony.messaging" />
+    <feature name="android.hardware.telephony.radio.access" />
+    <feature name="android.hardware.telephony.subscription" />
+
+    <!-- The stock S10 declares these in the system partition, the S26 in the vendor one. -->
+    <feature name="android.hardware.security.model.compatible" />
+    <feature name="android.hardware.sensor.hifi_sensors" />
+    <feature name="android.software.controls" />
+</permissions>

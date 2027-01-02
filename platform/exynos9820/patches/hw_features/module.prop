@@ -1,0 +1,6 @@
+id=hw_features
+name=Missing feature declarations
+version=v1
+versionCode=1
+author=Robertgarciaa
+description=Declares the features that Android 17 expects in the vendor partition and the Android 12 vendor of the S10 doesn't have.
