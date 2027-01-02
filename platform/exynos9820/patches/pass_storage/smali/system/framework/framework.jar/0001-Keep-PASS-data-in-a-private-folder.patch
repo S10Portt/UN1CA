@@ -1,0 +1,478 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GoRhanHee <gorhanhee01@gmail.com>
+Date: Fri, 01 Jan 2027 19:15:13 +0900
+Subject: [PATCH] Keep PASS data in a private folder without file encryption
+
+diff --git a/smali_classes6/com/samsung/android/security/PlainPassStorage.smali b/smali_classes6/com/samsung/android/security/PlainPassStorage.smali
+new file mode 100644
+index 0000000..761abde
+--- /dev/null
++++ b/smali_classes6/com/samsung/android/security/PlainPassStorage.smali
+@@ -0,0 +1,199 @@
++.class final Lcom/samsung/android/security/PlainPassStorage;
++.super Ljava/lang/Object;
++
++
++# direct methods
++.method private constructor blacklist <init>()V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method static blacklist create(I)I
++    .locals 1
++
++    invoke-static {p0}, Lcom/samsung/android/security/PlainPassStorage;->getDir(I)Ljava/io/File;
++
++    move-result-object p0
++
++    if-eqz p0, :cond_1
++
++    invoke-virtual {p0}, Ljava/io/File;->isDirectory()Z
++
++    move-result v0
++
++    if-nez v0, :cond_0
++
++    invoke-virtual {p0}, Ljava/io/File;->mkdir()Z
++
++    move-result p0
++
++    if-eqz p0, :cond_1
++
++    :cond_0
++    const/4 p0, 0x0
++
++    return p0
++
++    :cond_1
++    const/4 p0, -0x8
++
++    return p0
++.end method
++
++.method static blacklist exists(I)Z
++    .locals 0
++
++    invoke-static {p0}, Lcom/samsung/android/security/PlainPassStorage;->getPath(I)Ljava/lang/String;
++
++    move-result-object p0
++
++    if-eqz p0, :cond_0
++
++    const/4 p0, 0x1
++
++    return p0
++
++    :cond_0
++    const/4 p0, 0x0
++
++    return p0
++.end method
++
++.method private static blacklist getDir(I)Ljava/io/File;
++    .locals 3
++
++    const/4 v0, 0x1
++
++    if-eq p0, v0, :cond_0
++
++    const/4 v0, 0x2
++
++    if-ne p0, v0, :cond_1
++
++    :cond_0
++    invoke-static {}, Landroid/app/ActivityThread;->currentPackageName()Ljava/lang/String;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_1
++
++    new-instance v1, Ljava/lang/StringBuilder;
++
++    invoke-direct {v1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
++
++    const-string v0, "_"
++
++    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    new-instance v1, Ljava/io/File;
++
++    const-string v2, "/data/sec_pass"
++
++    invoke-direct {v1, v2, v0}, Ljava/io/File;-><init>(Ljava/lang/String;Ljava/lang/String;)V
++
++    return-object v1
++
++    :cond_1
++    const/4 v0, 0x0
++
++    return-object v0
++.end method
++
++.method static blacklist getPath(I)Ljava/lang/String;
++    .locals 1
++
++    invoke-static {p0}, Lcom/samsung/android/security/PlainPassStorage;->getDir(I)Ljava/io/File;
++
++    move-result-object p0
++
++    if-eqz p0, :cond_0
++
++    invoke-virtual {p0}, Ljava/io/File;->isDirectory()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_0
++
++    invoke-virtual {p0}, Ljava/io/File;->getPath()Ljava/lang/String;
++
++    move-result-object p0
++
++    return-object p0
++
++    :cond_0
++    const/4 p0, 0x0
++
++    return-object p0
++.end method
++
++.method static blacklist isNeeded()Z
++    .locals 1
++
++    invoke-static {}, Landroid/os/storage/StorageManager;->isFileEncrypted()Z
++
++    move-result v0
++
++    xor-int/lit8 v0, v0, 0x1
++
++    return v0
++.end method
++
++.method static blacklist release(I)I
++    .locals 1
++
++    invoke-static {p0}, Lcom/samsung/android/security/PlainPassStorage;->getDir(I)Ljava/io/File;
++
++    move-result-object p0
++
++    if-eqz p0, :cond_0
++
++    invoke-virtual {p0}, Ljava/io/File;->exists()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_0
++
++    invoke-static {p0}, Landroid/os/FileUtils;->deleteContentsAndDir(Ljava/io/File;)Z
++
++    move-result p0
++
++    if-eqz p0, :cond_1
++
++    :cond_0
++    const/4 p0, 0x0
++
++    return p0
++
++    :cond_1
++    const/4 p0, -0x7
++
++    return p0
++.end method
++
++.method static blacklist unlock(I)I
++    .locals 0
++
++    invoke-static {p0}, Lcom/samsung/android/security/PlainPassStorage;->exists(I)Z
++
++    move-result p0
++
++    if-eqz p0, :cond_0
++
++    const/4 p0, 0x0
++
++    return p0
++
++    :cond_0
++    const/4 p0, -0x1
++
++    return p0
++.end method
+diff --git a/smali_classes6/com/samsung/android/security/SemPassStorageManager.smali b/smali_classes6/com/samsung/android/security/SemPassStorageManager.smali
+index d36dbb3..71b8df0 100644
+--- a/smali_classes6/com/samsung/android/security/SemPassStorageManager.smali
++++ b/smali_classes6/com/samsung/android/security/SemPassStorageManager.smali
+@@ -139,6 +139,21 @@
+     .annotation runtime Ljava/lang/Deprecated;
+     .end annotation
+ 
++    invoke-static {}, Lcom/samsung/android/security/PlainPassStorage;->isNeeded()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_plain
++
++    const/4 v0, 0x1
++
++    invoke-static {v0}, Lcom/samsung/android/security/PlainPassStorage;->create(I)I
++
++    move-result p0
++
++    return p0
++
++    :cond_plain
+     const-string p0, "create()"
+ 
+     const-string v0, "SemPassStorageManager"
+@@ -182,6 +197,19 @@
+ .method public whitelist create(I)I
+     .locals 4
+ 
++    invoke-static {}, Lcom/samsung/android/security/PlainPassStorage;->isNeeded()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_plain
++
++    invoke-static {p1}, Lcom/samsung/android/security/PlainPassStorage;->create(I)I
++
++    move-result p0
++
++    return p0
++
++    :cond_plain
+     const-string p0, "Storage index is invalid : "
+ 
+     new-instance v0, Ljava/lang/StringBuilder;
+@@ -270,6 +298,21 @@
+     .annotation runtime Ljava/lang/Deprecated;
+     .end annotation
+ 
++    invoke-static {}, Lcom/samsung/android/security/PlainPassStorage;->isNeeded()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_plain
++
++    const/4 v0, 0x1
++
++    invoke-static {v0}, Lcom/samsung/android/security/PlainPassStorage;->getPath(I)Ljava/lang/String;
++
++    move-result-object p0
++
++    return-object p0
++
++    :cond_plain
+     const-string/jumbo p0, "getPath()"
+ 
+     const-string v0, "SemPassStorageManager"
+@@ -313,6 +356,19 @@
+ .method public whitelist getPath(I)Ljava/lang/String;
+     .locals 4
+ 
++    invoke-static {}, Lcom/samsung/android/security/PlainPassStorage;->isNeeded()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_plain
++
++    invoke-static {p1}, Lcom/samsung/android/security/PlainPassStorage;->getPath(I)Ljava/lang/String;
++
++    move-result-object p0
++
++    return-object p0
++
++    :cond_plain
+     const-string p0, "Storage index is invalid : "
+ 
+     new-instance v0, Ljava/lang/StringBuilder;
+@@ -401,6 +457,21 @@
+     .annotation runtime Ljava/lang/Deprecated;
+     .end annotation
+ 
++    invoke-static {}, Lcom/samsung/android/security/PlainPassStorage;->isNeeded()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_plain
++
++    const/4 v0, 0x1
++
++    invoke-static {v0}, Lcom/samsung/android/security/PlainPassStorage;->exists(I)Z
++
++    move-result p0
++
++    return p0
++
++    :cond_plain
+     const-string/jumbo p0, "isUnlocked()"
+ 
+     const-string v0, "SemPassStorageManager"
+@@ -444,6 +515,19 @@
+ .method public whitelist isUnlocked(I)Z
+     .locals 4
+ 
++    invoke-static {}, Lcom/samsung/android/security/PlainPassStorage;->isNeeded()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_plain
++
++    invoke-static {p1}, Lcom/samsung/android/security/PlainPassStorage;->exists(I)Z
++
++    move-result p0
++
++    return p0
++
++    :cond_plain
+     const-string p0, "Storage index is invalid : "
+ 
+     new-instance v0, Ljava/lang/StringBuilder;
+@@ -532,6 +616,17 @@
+     .annotation runtime Ljava/lang/Deprecated;
+     .end annotation
+ 
++    invoke-static {}, Lcom/samsung/android/security/PlainPassStorage;->isNeeded()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_plain
++
++    const/4 p0, 0x0
++
++    return p0
++
++    :cond_plain
+     const-string/jumbo p0, "lock()"
+ 
+     const-string v0, "SemPassStorageManager"
+@@ -575,6 +670,17 @@
+ .method public whitelist lock(I)I
+     .locals 4
+ 
++    invoke-static {}, Lcom/samsung/android/security/PlainPassStorage;->isNeeded()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_plain
++
++    const/4 p0, 0x0
++
++    return p0
++
++    :cond_plain
+     const-string p0, "Storage index is invalid : "
+ 
+     new-instance v0, Ljava/lang/StringBuilder;
+@@ -661,6 +767,17 @@
+ .method public whitelist prepareStorage()I
+     .locals 2
+ 
++    invoke-static {}, Lcom/samsung/android/security/PlainPassStorage;->isNeeded()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_plain
++
++    const/4 p0, 0x0
++
++    return p0
++
++    :cond_plain
+     const/16 p0, -0xd
+ 
+     :try_start_0
+@@ -700,6 +817,21 @@
+     .annotation runtime Ljava/lang/Deprecated;
+     .end annotation
+ 
++    invoke-static {}, Lcom/samsung/android/security/PlainPassStorage;->isNeeded()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_plain
++
++    const/4 v0, 0x1
++
++    invoke-static {v0}, Lcom/samsung/android/security/PlainPassStorage;->release(I)I
++
++    move-result p0
++
++    return p0
++
++    :cond_plain
+     const-string/jumbo p0, "release()"
+ 
+     const-string v0, "SemPassStorageManager"
+@@ -743,6 +875,19 @@
+ .method public whitelist release(I)I
+     .locals 4
+ 
++    invoke-static {}, Lcom/samsung/android/security/PlainPassStorage;->isNeeded()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_plain
++
++    invoke-static {p1}, Lcom/samsung/android/security/PlainPassStorage;->release(I)I
++
++    move-result p0
++
++    return p0
++
++    :cond_plain
+     const-string p0, "Storage index is invalid : "
+ 
+     new-instance v0, Ljava/lang/StringBuilder;
+@@ -831,6 +976,21 @@
+     .annotation runtime Ljava/lang/Deprecated;
+     .end annotation
+ 
++    invoke-static {}, Lcom/samsung/android/security/PlainPassStorage;->isNeeded()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_plain
++
++    const/4 v0, 0x1
++
++    invoke-static {v0}, Lcom/samsung/android/security/PlainPassStorage;->unlock(I)I
++
++    move-result p0
++
++    return p0
++
++    :cond_plain
+     const-string/jumbo p0, "unlock()"
+ 
+     const-string v0, "SemPassStorageManager"
+@@ -874,6 +1034,19 @@
+ .method public whitelist unlock(I)I
+     .locals 4
+ 
++    invoke-static {}, Lcom/samsung/android/security/PlainPassStorage;->isNeeded()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_plain
++
++    invoke-static {p1}, Lcom/samsung/android/security/PlainPassStorage;->unlock(I)I
++
++    move-result p0
++
++    return p0
++
++    :cond_plain
+     const-string p0, "Storage index is invalid : "
+ 
+     new-instance v0, Ljava/lang/StringBuilder;

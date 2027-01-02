@@ -1,0 +1,6 @@
+id=pass_storage
+name=PASS storage without file encryption
+version=v1
+versionCode=1
+author=GoRhanHee
+description=Lets the Gallery private album and other PASS apps keep their files in /data/sec_pass when /data is not encrypted.

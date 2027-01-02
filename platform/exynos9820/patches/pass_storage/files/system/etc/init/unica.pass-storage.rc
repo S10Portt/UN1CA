@@ -1,0 +1,4 @@
+# Apps create their own 0700 folder in here (PlainPassStorage in framework.jar).
+# Only without encryption, vold makes this folder with its own policy otherwise.
+on post-fs-data && property:ro.crypto.state=unsupported
+    mkdir /data/sec_pass 01733 system system
