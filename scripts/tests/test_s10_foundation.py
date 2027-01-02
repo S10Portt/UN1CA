@@ -125,7 +125,7 @@ source "$1"
 
     def test_s26_stagefright_profile_and_legacy_dedup(self):
         module = self.load_module('unica/patches/camera/s10_stagefright.py', 's10_stagefright_test')
-        size = 0xf0000
+        size = 0xf4000
         image = bytearray(size)
         image[:6] = b'\x7fELF\x02\x01'
         struct.pack_into('<H', image, 18, 183)
@@ -134,9 +134,9 @@ source "$1"
         struct.pack_into('<H', image, 56, 1)
         struct.pack_into('<IIQQQQQQ', image, 64, 1, 5, 0, 0, size, size, 0, 0x1000)
         old = {0xec86c: '47feff17', 0xec1c0: '00470034',
-               0xec1cc: 'e0460054', 0xefcec: '02408052'}
+               0xec1cc: 'e0460054', 0xefcec: '02408052', 0xf3118: '02408052'}
         new = {0xec86c: '18000014', 0xec1c0: '1f2003d5',
-               0xec1cc: '1f2003d5', 0xefcec: 'c21f8052'}
+               0xec1cc: '1f2003d5', 0xefcec: 'c21f8052', 0xf3118: 'c21f8052'}
         old = {offset: bytes.fromhex(value) for offset, value in old.items()}
         new = {offset: bytes.fromhex(value) for offset, value in new.items()}
         # Smart View and wireless DeX need the buffer path to the 32-bit OMX service.

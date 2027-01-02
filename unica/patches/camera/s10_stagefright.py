@@ -24,13 +24,16 @@ CHANGES = ((0xddbc0, bytes.fromhex('22feff17'), bytes.fromhex('19000014')),
 # Galaxy S26 (Android 17) profile. The camera rewrite alone produces
 # S26_CAMERA_BEFORE; folding the former legacy 0xec1c8 NOP into this profile
 # produces S26_BEFORE. Both converge on S26_AFTER.
-S26_AFTER = '4281584ffe7bfe2397e66ce7433189ec2cb30227ffccd6ada9a0de857f509db2'
+S26_AFTER = '8a87166b1492ddc2cc9429bccfe508cb9b6c7b2d78a23d39ab7645f5c16c7734'
 S26_CAMERA_BEFORE = '0ae3b080c74ccc5559eb203e66c21d25a7f38d5840d2528680dc92a397751287'
 S26_BEFORE = 'a96c1fd94f4044af1e7547b01ca202eb26ce490676ad7fd9e2764090aaf108cb'
 S26_CHANGES = (
     (0xec86c, bytes.fromhex('47feff17'), bytes.fromhex('18000014')),
     (0xec1c0, bytes.fromhex('00470034'), bytes.fromhex('1f2003d5')),
     (0xefcec, bytes.fromhex('02408052'), bytes.fromhex('c21f8052')),
+    # Same read in ACodec::reconfigEncoder4OtherApps, which every H.264 encoder runs. There __fread_chk sees
+    # 512 > 255 and aborts the process before reading anything.
+    (0xf3118, bytes.fromhex('02408052'), bytes.fromhex('c21f8052')),
 )
 # Smart View and wireless DeX fill the encoder with ANativeWindowBuffer metadata. The S26 is 64-bit only, so
 # its ACodec refuses to hand those buffers to a 32-bit OMX service ("Can't marshall DynamicANWBuffer data").
